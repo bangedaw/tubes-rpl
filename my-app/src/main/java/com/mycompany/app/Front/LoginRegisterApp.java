@@ -191,7 +191,7 @@ public class LoginRegisterApp extends Application {
         forgotLabel.setStyle("-fx-font-size: 16;");
         forgotRow.getChildren().add(forgotLabel);
 
-        Button registerButton = new Button("Login");
+        Button registerButton = new Button("Register");
         registerButton.setPrefWidth(170);
         registerButton.setPrefHeight(40);
 

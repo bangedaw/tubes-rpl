@@ -1,10 +1,10 @@
 package com.mycompany.app;
 
-/**
- * Hello world!
- */
+import javafx.application.Application;
+import com.mycompany.app.Front.LoginRegisterApp;
+
 public class App {
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        Application.launch(LoginRegisterApp.class, args);
     }
 }

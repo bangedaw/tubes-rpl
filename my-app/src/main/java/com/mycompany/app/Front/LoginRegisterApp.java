@@ -49,6 +49,7 @@ public class LoginRegisterApp extends Application {
         );
         card.setMaxWidth(520);
         card.setMaxHeight(400);
+        card.setTranslateX(300);
 
         // header
         loginTitle = new Label("Login");

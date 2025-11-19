@@ -128,6 +128,26 @@ public class PenjualDAO {
         return null;
     }
 
+    public Penjual searchPenjualByName(String namaPenjual) {
+        String command = "SELECT idPenjual, namaPenjual, passwordPenjual, statusPenjual, postPenjual FROM penjual WHERE namaPenjual = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setString(1, namaPenjual);
+
+            try (ResultSet hasil = input.executeQuery()) {
+                if (hasil.next()) {
+                    return SQLToPenjual(hasil);
+                }
+            }
+        } 
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public List<Penjual> getAllPenjual() {
         String command = "SELECT idPenjual, namaPenjual, passwordPenjual, statusPenjual, postPenjual FROM penjual";
         List<Penjual> hasil = new ArrayList<>();

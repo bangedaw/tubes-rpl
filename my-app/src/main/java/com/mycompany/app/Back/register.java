@@ -1,13 +1,104 @@
 package com.mycompany.app.Back;
 
 public class register {
-    public static Pelanggan registerPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan) {
-        PelangganDAO pelangganDAO = new PelangganDAO();
-        return pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan);
+    private PelangganDAO pelangganDAO;
+    private PenjualDAO penjualDAO;
+
+    public register() {
+        this.pelangganDAO = new PelangganDAO();
+        this.penjualDAO = new PenjualDAO();
     }
 
-    public static Penjual registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual) {
-        PenjualDAO penjualDAO = new PenjualDAO();
-        return penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual);
+    /**
+     * @return
+     * 1 : success
+     * 2 : akun sudah ada
+     * 3 : nama pengguna null
+     * 4 : password pengguna null
+     */
+    public int registerPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan) {
+        int hasil = checkNamePelanggan(namaPelanggan, passwordPelanggan);
+
+        if (hasil == 1) {
+            pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan);
+            return 1;
+        }
+        else if (hasil == 2) {
+            // error : nama sudah ada 
+            return 2;
+        }
+        else if (hasil == 3) {
+            // error : name null
+            return 3;
+        }
+        else {
+            // error : password null
+            return 4;
+        }
+    }
+
+    /**
+     * @return
+     * 1 : success
+     * 2 : akun sudah ada
+     * 3 : nama pengguna null
+     * 4 : password pengguna null
+     */
+    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual) {
+        int hasil = checkNamePenjual(namaPenjual, passwordPenjual);
+
+        if (hasil == 1) {
+            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual);
+            return 1;
+        }
+        else if (hasil == 2) {
+            // error : nama sudah ada 
+            return 2;
+        }
+        else if (hasil == 3) {
+            // error : name null
+            return 3;
+        }
+        else {
+            // error : password null
+            return 4;
+        }
+    }
+    
+    private int checkNamePelanggan(String namaPelanggan, String passwordPelanggan) {
+        if (namaPelanggan == null || namaPelanggan.isEmpty()) {
+            return 3;
+        }
+        else if (passwordPelanggan == null || passwordPelanggan.isEmpty()) {
+            return 4;
+        }
+        else {
+            Pelanggan hasil = pelangganDAO.searchPelangganByName(namaPelanggan);
+            if (hasil == null) {
+                return 1;
+            }
+            else {
+                return 2;
+            }
+        }
+        
+    }
+
+    private int checkNamePenjual(String namaPenjual, String passwordPenjual) {
+        if (namaPenjual == null || namaPenjual == "") {
+            return 3;
+        }
+        else if (passwordPenjual == null || passwordPenjual == "") {
+            return 4;
+        }
+        else {
+            Penjual hasil = penjualDAO.searchPenjualByName(namaPenjual);
+            if (hasil == null) {
+                return 1;
+            }
+            else {
+                return 2;
+            }
+        }
     }
 }

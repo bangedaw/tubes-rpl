@@ -28,7 +28,8 @@ public class LoginRegisterApp {
         card.getChildren().addAll(loginButton);
 
         root.getChildren().add(card);
-        return new Scene(root, 900, 700);
+        Scene scene = new Scene(root, 900, 700);
+        return scene;
     }
 
     public static void main(String[] args) {

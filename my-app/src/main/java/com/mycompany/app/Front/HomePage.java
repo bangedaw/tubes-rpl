@@ -25,6 +25,7 @@ public class HomePage {
 
         root.getChildren().addAll(backButton);
 
-        return new Scene(root, 800, 600);
+        Scene scene = new Scene(root, 900, 700); // Ensure fixed size for home page
+        return scene;
     }
 }

@@ -1,1 +1,5 @@
 com\mycompany\app\App.class
+com\mycompany\app\Front\LoginRegisterApp$1.class
+com\mycompany\app\Front\LoginRegisterApp.class
+com\mycompany\app\Front\MainPage$CircleIcon.class
+com\mycompany\app\Front\MainPage.class

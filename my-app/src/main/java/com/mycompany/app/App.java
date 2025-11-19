@@ -2,16 +2,21 @@ package com.mycompany.app;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-
+import javafx.stage.Stage;
 import com.mycompany.app.Front.LoginRegisterApp;
-import com.mycompany.app.Front.MainPage;
-import com.mycompany.app.Front.FoodReview;
 
-public class App {
-        public static void main(String[] args) {
-        // Application.launch(LoginRegisterApp.class, args); //buat jalanin LoginRegister
-        //  Application.launch(MainPage.class,args); //buat jalanin MainPage
-        Application.launch(FoodReview.class, args); // buat jalanin FoodReview
+public class App extends Application {
+
+    @Override
+    public void start(Stage primaryStage) {
+        LoginRegisterApp loginApp = new LoginRegisterApp();
+        Scene loginScene = loginApp.getLoginScene(primaryStage);  // Dapatkan scene login
+        primaryStage.setTitle("Login / Register");
+        primaryStage.setScene(loginScene);
+        primaryStage.show();
     }
 
+    public static void main(String[] args) {
+        launch(args);
+    }
 }

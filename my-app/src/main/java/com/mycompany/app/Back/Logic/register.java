@@ -1,5 +1,5 @@
-package com.mycompany.app.Back;
-
+package com.mycompany.app.Back.Logic;
+import com.mycompany.app.Back.DAO.*;
 public class register {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
@@ -16,11 +16,11 @@ public class register {
      * 3 : nama pengguna null
      * 4 : password pengguna null
      */
-    public int registerPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan) {
+    public int registerPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan, int saldoPelanggan) {
         int hasil = checkNamePelanggan(namaPelanggan, passwordPelanggan);
 
         if (hasil == 1) {
-            pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan);
+            pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan, saldoPelanggan);
             return 1;
         }
         else if (hasil == 2) {
@@ -44,11 +44,11 @@ public class register {
      * 3 : nama pengguna null
      * 4 : password pengguna null
      */
-    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual) {
+    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual, int saldoPenjual) {
         int hasil = checkNamePenjual(namaPenjual, passwordPenjual);
 
         if (hasil == 1) {
-            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual);
+            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual, saldoPenjual);
             return 1;
         }
         else if (hasil == 2) {

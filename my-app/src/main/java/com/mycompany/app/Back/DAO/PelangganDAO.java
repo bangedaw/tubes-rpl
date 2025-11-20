@@ -1,4 +1,4 @@
-package com.mycompany.app.Back;
+package com.mycompany.app.Back.DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -17,7 +17,8 @@ public class PelangganDAO {
                     idPelanggan      INTEGER PRIMARY KEY AUTOINCREMENT,
                     namaPelanggan    TEXT NOT NULL,
                     passwordPelanggan TEXT NOT NULL,
-                    postPelanggan    INTEGER
+                    postPelanggan    INTEGER,
+                    saldoPelanggan   INTEGER NOT NULL
                 );
                 """;
         try (
@@ -36,12 +37,13 @@ public class PelangganDAO {
         String namaPelanggan = res.getString("namaPelanggan");
         String passwordPelanggan = res.getString("passwordPelanggan");
         int postPelanggan = res.getInt("postPelanggan");
+        int saldoPelanggan = res.getInt("saldoPelanggan");
 
-        return new Pelanggan(idPelanggan, namaPelanggan, passwordPelanggan, postPelanggan);
+        return new Pelanggan(idPelanggan, namaPelanggan, passwordPelanggan, postPelanggan, saldoPelanggan);
     }
 
-    public Pelanggan createPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan) {
-        String command = "INSERT INTO pelanggan(namaPelanggan, passwordPelanggan, postPelanggan) VALUES (?, ?, ?)";
+    public Pelanggan createPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan, int saldoPelanggan) {
+        String command = "INSERT INTO pelanggan(namaPelanggan, passwordPelanggan, postPelanggan, saldoPelanggan) VALUES (?, ?, ?, ?)";
 
         Pelanggan temp = null;
 
@@ -52,12 +54,13 @@ public class PelangganDAO {
             input.setString(1, namaPelanggan);
             input.setString(2, passwordPelanggan);
             input.setInt(3, postPelanggan);
+            input.setInt(4, saldoPelanggan);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new Pelanggan(id, namaPelanggan, passwordPelanggan, postPelanggan);
+                    temp = new Pelanggan(id, namaPelanggan, passwordPelanggan, postPelanggan, saldoPelanggan);
                 }
             }
         } 
@@ -85,7 +88,7 @@ public class PelangganDAO {
     }
 
     public boolean editPelanggan(Pelanggan pelanggan) {
-        String command = "UPDATE pelanggan SET namaPelanggan = ?, passwordPelanggan = ?, postPelanggan = ? WHERE idPelanggan = ?";
+        String command = "UPDATE pelanggan SET namaPelanggan = ?, passwordPelanggan = ?, postPelanggan = ?, saldoPelanggan = ? WHERE idPelanggan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -93,7 +96,8 @@ public class PelangganDAO {
             input.setString(1, pelanggan.getNamaPelanggan());
             input.setString(2, pelanggan.getPasswordPelanggan());
             input.setInt(3, pelanggan.getPostPelanggan());
-            input.setInt(4, pelanggan.getIdPelanggan());
+            input.setInt(4, pelanggan.getSaldoPelanggan());  // Update saldoPelanggan
+            input.setInt(5, pelanggan.getIdPelanggan());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -105,7 +109,7 @@ public class PelangganDAO {
     }
 
     public Pelanggan searchPelangganByID(int id) {
-        String command = "SELECT idPelanggan, namaPelanggan, passwordPelanggan, postPelanggan FROM pelanggan WHERE idPelanggan = ?";
+        String command = "SELECT * FROM pelanggan WHERE idPelanggan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -117,14 +121,15 @@ public class PelangganDAO {
                     return SQLToPelanggan(hasil);
                 }
             }
-        } catch (SQLException e) {
+        } 
+        catch (SQLException e) {
             e.printStackTrace();
         }
         return null;
     }
 
     public Pelanggan searchPelangganByName(String namaPelanggan) {
-        String command = "SELECT idPelanggan, namaPelanggan, passwordPelanggan, postPelanggan FROM pelanggan WHERE namaPelanggan = ?";
+        String command = "SELECT * FROM pelanggan WHERE namaPelanggan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command);
@@ -144,7 +149,7 @@ public class PelangganDAO {
     }
 
     public List<Pelanggan> getAllPelanggan() {
-        String command = "SELECT idPelanggan, namaPelanggan, passwordPelanggan, postPelanggan FROM pelanggan";
+        String command = "SELECT * FROM pelanggan";
         List<Pelanggan> hasil = new ArrayList<>();
         try (
             Connection connect = DriverManager.getConnection(path);
@@ -154,7 +159,8 @@ public class PelangganDAO {
             while (success.next()) {
                 hasil.add(SQLToPelanggan(success));
             }
-        } catch (SQLException e) {
+        } 
+        catch (SQLException e) {
             e.printStackTrace();
         }
 

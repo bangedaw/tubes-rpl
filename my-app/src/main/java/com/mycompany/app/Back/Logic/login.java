@@ -1,5 +1,5 @@
-package com.mycompany.app.Back;
-
+package com.mycompany.app.Back.Logic;
+import com.mycompany.app.Back.DAO.*;
 public class login {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;

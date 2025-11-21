@@ -1,5 +1,6 @@
 package com.mycompany.app.Back.Logic;
 import com.mycompany.app.Back.DAO.*;
+import javafx.geometry.Point2D;
 public class register {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
@@ -16,11 +17,12 @@ public class register {
      * 3 : nama pengguna null
      * 4 : password pengguna null
      */
-    public int registerPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan, int saldoPelanggan) {
+    public int registerPelanggan(String namaPelanggan, String passwordPelanggan, Point2D postPelanggan, int saldoPelanggan) {
         int hasil = checkNamePelanggan(namaPelanggan, passwordPelanggan);
 
         if (hasil == 1) {
-            pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan, saldoPelanggan);
+
+            pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan.getX(), postPelanggan.getY(), saldoPelanggan);
             return 1;
         }
         else if (hasil == 2) {
@@ -44,11 +46,11 @@ public class register {
      * 3 : nama pengguna null
      * 4 : password pengguna null
      */
-    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual, int saldoPenjual) {
+    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, Point2D postPenjual, int saldoPenjual) {
         int hasil = checkNamePenjual(namaPenjual, passwordPenjual);
 
         if (hasil == 1) {
-            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual, saldoPenjual);
+            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual.getX(), postPenjual.getY(), saldoPenjual);
             return 1;
         }
         else if (hasil == 2) {

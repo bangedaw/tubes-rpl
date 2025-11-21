@@ -1,17 +1,22 @@
 package com.mycompany.app.Back.Logic;
 
 import com.mycompany.app.Back.DAO.*;
+
+import javafx.geometry.Point2D;
+
 import java.util.List;
 
 public class PengirimanController {
     private PesananDAO pesananDAO;
     private PengirimanDAO pengirimanDAO;
     private PelangganDAO pelangganDAO;
+    private PenjualDAO penjualDAO;
 
     public PengirimanController() {
         this.pesananDAO = new PesananDAO();
         this.pengirimanDAO = new PengirimanDAO();
         this.pelangganDAO = new PelangganDAO();
+        this.penjualDAO = new PenjualDAO();
     }
 
     public int timerCounter(String namaPelanggan) {
@@ -33,4 +38,18 @@ public class PengirimanController {
 
         return (int) Math.round(waktu);
     }
+
+    public Point2D getPointPelanggan(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        return new Point2D(pelanggan.getCoorX(), pelanggan.getCoorY());
+    }
+
+    public Point2D getPointPenjual(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
+
+        return new Point2D(penjual.getCoorX(), penjual.getCoorY());
+    }
+
 }

@@ -16,7 +16,7 @@ public class PengirimanController {
 
     public int timerCounter(String namaPelanggan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
-        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPenjual(pelanggan.getIdPelanggan());
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
 
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 

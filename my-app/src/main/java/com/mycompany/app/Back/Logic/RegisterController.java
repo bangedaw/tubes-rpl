@@ -94,7 +94,8 @@ public class RegisterController {
         }
         else {
             Pelanggan hasil = pelangganDAO.searchPelangganByName(namaPelanggan);
-            if (hasil == null) {
+            Penjual penjual = penjualDAO.searchPenjualByName(namaPelanggan);
+            if (hasil == null && penjual == null) {
                 return 1;
             }
             else {
@@ -113,7 +114,8 @@ public class RegisterController {
         }
         else {
             Penjual hasil = penjualDAO.searchPenjualByName(namaPenjual);
-            if (hasil == null) {
+            Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPenjual);
+            if (hasil == null && pelanggan == null) {
                 return 1;
             }
             else {

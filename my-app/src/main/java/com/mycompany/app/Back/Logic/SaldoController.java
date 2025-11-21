@@ -49,4 +49,16 @@ public class SaldoController {
         }
     }
 
+    public int getSaldoPengguna(String namaPengguna) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPengguna);
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPengguna);
+
+        if (pelanggan != null) {
+            return pelanggan.getSaldoPelanggan(); 
+        }
+        else {
+            return penjual.getSaldoPenjual();
+        }
+    }
+
 }

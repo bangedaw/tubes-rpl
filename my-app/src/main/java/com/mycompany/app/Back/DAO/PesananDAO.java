@@ -194,5 +194,24 @@ public class PesananDAO {
             e.printStackTrace();
         }
         return hasil;
-    } 
+    }
+
+    public Pesanan getPesananOngoingByIDPenjual(int idPenjual) {
+        String command = "SELECT * FROM pesanan WHERE idPenjual = ? AND statusPesanan = 1";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command);
+        ) {
+            input.setInt(1, idPenjual);
+            try (ResultSet hasil = input.executeQuery()) {
+                if (hasil.next()) {
+                    return SQLToPesanan(hasil);
+                }
+            }
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 }

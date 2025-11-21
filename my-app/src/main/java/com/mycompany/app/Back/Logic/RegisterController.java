@@ -21,12 +21,12 @@ public class RegisterController {
     public int registerPelanggan(String namaPelanggan, String passwordPelanggan, Point2D postPelanggan, int saldoPelanggan) {
         int hasil = checkNamePelanggan(namaPelanggan, passwordPelanggan);
 
-        if (postPelanggan == null) {
-            return 5;
-        }
+
 
         if (hasil == 1) {
-
+            if (postPelanggan == null) {
+                return 5;
+            }
             pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan.getX(), postPelanggan.getY(), saldoPelanggan);
             return 1;
         }
@@ -59,11 +59,12 @@ public class RegisterController {
     public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, Point2D postPenjual, int saldoPenjual) {
         int hasil = checkNamePenjual(namaPenjual, passwordPenjual);
 
-        if (postPenjual == null) {
-            return 5;
-        }
-
         if (hasil == 1) {
+
+            if (postPenjual == null) {
+                return 5;
+            }
+            
             penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual.getX(), postPenjual.getY(), saldoPenjual);
             return 1;
         }

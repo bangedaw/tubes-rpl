@@ -20,7 +20,8 @@ public class BahanDAO {
                     namaBahan      TEXT NOT NULL,
                     stok           INTEGER NOT NULL,
                     harga          INTEGER NOT NULL,
-                    imagePath      TEXT
+                    imagePath      TEXT,
+                    viewBahan      INTEGER NOT NULL DEFAULT 0
                 );
                 """;
         try (
@@ -42,12 +43,13 @@ public class BahanDAO {
         int stok = res.getInt("stok");
         int harga = res.getInt("harga");
         String imagePath = res.getString("imagePath");
+        int viewBahan = res.getInt("viewBahan");
 
-        return new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath);
+        return new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath, viewBahan);
     }
 
-    public Bahan createBahan(int idPenjual, String namaPenjual, String namaBahan, int stok, int harga, String imagePath) {
-        String command = "INSERT INTO bahan(idPenjual, namaPenjual, namaBahan, stok, harga, imagePath) VALUES (?, ?, ?, ?, ?, ?)";
+    public Bahan createBahan(int idPenjual, String namaPenjual, String namaBahan, int stok, int harga, String imagePath, int viewBahan) {
+        String command = "INSERT INTO bahan(idPenjual, namaPenjual, namaBahan, stok, harga, imagePath, viewBahan) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         Bahan temp = null;
 
@@ -61,12 +63,13 @@ public class BahanDAO {
             input.setInt(4, stok);
             input.setInt(5, harga);
             input.setString(6, imagePath);
+            input.setInt(7, viewBahan);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int idBahan = hasil.getInt(1);
-                    temp = new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath);
+                    temp = new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath, viewBahan);
                 }
             }
         } 
@@ -94,7 +97,7 @@ public class BahanDAO {
     }
 
     public boolean editBahan(Bahan bahan) {
-        String command = "UPDATE bahan SET idPenjual = ?, namaPenjual = ?, namaBahan = ?, stok = ?, harga = ?, imagePath = ? WHERE idBahan = ?";
+        String command = "UPDATE bahan SET idPenjual = ?, namaPenjual = ?, namaBahan = ?, stok = ?, harga = ?, imagePath = ?, viewBahan = ? WHERE idBahan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -105,7 +108,8 @@ public class BahanDAO {
             input.setInt(4, bahan.getStok());
             input.setInt(5, bahan.getHarga());
             input.setString(6, bahan.getImagePath());
-            input.setInt(7, bahan.getIdBahan());
+            input.setInt(7, bahan.getViewBahan());
+            input.setInt(8, bahan.getIdBahan());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -136,11 +140,11 @@ public class BahanDAO {
     }
 
     public List<Bahan> searchBahanByPartialName(String namaBahan) {
-        String command = "SEARCH * FROM bahan WHERE namaBahan LIKE ? COLLATE NOCASE";
+        String command = "SELECT * FROM bahan WHERE namaBahan LIKE ? COLLATE NOCASE";
         List<Bahan> hasil = new ArrayList<>();
         try (
             Connection connect = DriverManager.getConnection(path);
-            PreparedStatement input = connect.prepareStatement(command);
+            PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setString(1, "%" + namaBahan + "%");
 
@@ -180,13 +184,14 @@ public class BahanDAO {
 
         try (
             Connection connect = DriverManager.getConnection(path);
-            PreparedStatement input = connect.prepareStatement(command);
-            ResultSet success = input.executeQuery()
+            PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setInt(1, idPenjual);
 
-            while (success.next()) {
-                hasil.add(SQLToBahan(success));
+            try (ResultSet success = input.executeQuery()) {
+                while (success.next()) {
+                    hasil.add(SQLToBahan(success));
+                }
             }
         }
         catch (SQLException e) {

@@ -10,6 +10,8 @@ public class Pengiriman {
     private double coorYPenjual;
     private int statusPengiriman;
 
+    // status pengiriman : 1 - ongoing, 2 - selesai
+
     public Pengiriman(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
         this.idPengiriman = idPengiriman;
         this.idPesanan = idPesanan;

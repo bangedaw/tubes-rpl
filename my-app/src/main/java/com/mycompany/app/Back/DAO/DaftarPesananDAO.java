@@ -95,6 +95,22 @@ public class DaftarPesananDAO {
         }
     }
 
+    public boolean deleteAllDaftarPesananFromIDPesanan(int idPesanan) {
+        String command = "DELETE FROM daftarPesanan WHERE idPesanan = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command);
+        ) {
+            input.setInt(1, idPesanan);
+            int success = input.executeUpdate();
+            return success > 0;
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public boolean editDaftarPesanan(DaftarPesanan pesanan) {
         String command = "UPDATE daftarPesanan SET idPesanan = ?, idBahan = ?, namaBahan = ?, jumlahBahan = ?, hargaBahan = ? WHERE idDaftarPesanan = ?";
         try (
@@ -115,6 +131,25 @@ public class DaftarPesananDAO {
             e.printStackTrace();
             return false;
         }
+    }
+
+    public DaftarPesanan searchDaftarPesananByIDBahan(int idBahan) {
+        String command = "SELECT * FROM daftarPesanan WHERE idBahan = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setInt(1, idBahan);
+
+            try (ResultSet hasil = input.executeQuery()) {
+                if (hasil.next()) {
+                    return SQLToDaftarPesanan(hasil);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public List<DaftarPesanan> getAllDaftarPesanan() {

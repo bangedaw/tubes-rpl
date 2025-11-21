@@ -139,6 +139,26 @@ public class BahanDAO {
         return null;
     }
 
+    public Bahan searchBahanByNameAndIDPenjual(String namaBahan, int idPenjual) {
+        String command = "SELECT * FROM bahan WHERE namaBahan = ? AND idPenjual = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setString(1, namaBahan);
+            input.setInt(2, idPenjual);
+
+            try (ResultSet hasil = input.executeQuery()) {
+                if (hasil.next()) {
+                    return SQLToBahan(hasil);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public List<Bahan> searchBahanByPartialName(String namaBahan) {
         String command = "SELECT * FROM bahan WHERE namaBahan LIKE ? COLLATE NOCASE";
         List<Bahan> hasil = new ArrayList<>();

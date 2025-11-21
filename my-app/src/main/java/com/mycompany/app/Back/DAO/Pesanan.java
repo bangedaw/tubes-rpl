@@ -8,7 +8,7 @@ public class Pesanan {
     private int statusPesanan;
     private int totalHargaPesanan;
 
-    // status pesanan : 1 - ongoing, 2 - selesai
+    // status pesanan : 1 - ongoing, 2 - selesai, 3 - dikirim
 
     public Pesanan(int idPesanan, int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan) {
         this.idPesanan = idPesanan;

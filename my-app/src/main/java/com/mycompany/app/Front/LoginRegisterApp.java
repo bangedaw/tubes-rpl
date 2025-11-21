@@ -370,6 +370,7 @@ public class LoginRegisterApp {
                         password,
                         selectedLocation,
                         0
+                        
                 );
             } else {
                 resultCode = registerService.registerPenjual(

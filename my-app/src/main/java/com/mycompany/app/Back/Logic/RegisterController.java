@@ -34,13 +34,21 @@ public class RegisterController {
             // error : name null
             return 3;
         }
-        else {
+        else if (hasil == 4){
             // error : password null
             return 4;
+        }
+        else if (postPelanggan == null) {
+            return 5;
+        }
+        else {
+            return 6;
         }
     }
 
     /**
+     * @param
+     * statusPenjual : 0 tutup, 1 buka
      * @return
      * 1 : success
      * 2 : akun sudah ada
@@ -62,9 +70,15 @@ public class RegisterController {
             // error : name null
             return 3;
         }
-        else {
+        else if (hasil == 4) {
             // error : password null
             return 4;
+        }
+        else if (postPenjual == null) {
+            return 5;
+        }
+        else {
+            return 6;
         }
     }
     

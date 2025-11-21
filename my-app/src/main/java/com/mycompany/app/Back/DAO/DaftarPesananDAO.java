@@ -19,11 +19,12 @@ public class DaftarPesananDAO {
     private void initTable() {
         String command = """
                 CREATE TABLE IF NOT EXISTS daftarPesanan(
-                    idPesanan    INTEGER PRIMARY KEY AUTOINCREMENT,
-                    idBahan      INTEGER NOT NULL,
-                    namaBahan    TEXT NOT NULL,
-                    jumlahBahan  INTEGER NOT NULL,
-                    hargaBahan   INTEGER NOT NULL
+                    idDaftarPesanan INTEGER PRIMARY KEY AUTOINCREMENT,
+                    idPesanan       INTEGER NOT NULL,
+                    idBahan         INTEGER NOT NULL,
+                    namaBahan       TEXT NOT NULL,
+                    jumlahBahan     INTEGER NOT NULL,
+                    hargaBahan      INTEGER NOT NULL
                 );
                 """;
         try (
@@ -38,33 +39,36 @@ public class DaftarPesananDAO {
     }
 
     private DaftarPesanan SQLToDaftarPesanan(ResultSet res) throws SQLException {
+        int idDaftarPesanan = res.getInt("idDaftarPesanan");
         int idPesanan = res.getInt("idPesanan");
         int idBahan = res.getInt("idBahan");
         String namaBahan = res.getString("namaBahan");
         int jumlahBahan = res.getInt("jumlahBahan");
         int hargaBahan = res.getInt("hargaBahan");
 
-        return new DaftarPesanan(idPesanan, idBahan, namaBahan, jumlahBahan, hargaBahan);
+        return new DaftarPesanan(idDaftarPesanan, idPesanan, idBahan, namaBahan, jumlahBahan, hargaBahan);
     }
 
-    public DaftarPesanan createDaftarPesanan(int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
-        String command = "INSERT INTO daftarPesanan(idBahan, namaBahan, jumlahBahan, hargaBahan) VALUES (?, ?, ?, ?)";
+    public DaftarPesanan createDaftarPesanan(int idPesanan, int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
+        String command = "INSERT INTO daftarPesanan(idPesanan, idBahan, namaBahan, jumlahBahan, hargaBahan) VALUES (?, ?, ?, ?, ?)";
+
         DaftarPesanan temp = null;
 
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command, Statement.RETURN_GENERATED_KEYS)
         ) {
-            input.setInt(1, idBahan);
-            input.setString(2, namaBahan);
-            input.setInt(3, jumlahBahan);
-            input.setInt(4, hargaBahan);
+            input.setInt(1, idPesanan);
+            input.setInt(2, idBahan);
+            input.setString(3, namaBahan);
+            input.setInt(4, jumlahBahan);
+            input.setInt(5, hargaBahan);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
-                    int id = hasil.getInt(1);
-                    temp = new DaftarPesanan(id, idBahan, namaBahan, jumlahBahan, hargaBahan);
+                    int idDaftarPesanan = hasil.getInt(1);
+                    temp = new DaftarPesanan(idDaftarPesanan, idPesanan, idBahan, namaBahan, jumlahBahan, hargaBahan);
                 }
             }
         } 
@@ -75,13 +79,13 @@ public class DaftarPesananDAO {
         return temp;
     }
 
-    public boolean deleteDaftarPesanan(int idPesanan) {
-        String command = "DELETE FROM daftarPesanan WHERE idPesanan = ?";
+    public boolean deleteDaftarPesanan(int idDaftarPesanan) {
+        String command = "DELETE FROM daftarPesanan WHERE idDaftarPesanan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
         ) {
-            input.setInt(1, idPesanan);
+            input.setInt(1, idDaftarPesanan);
             int success = input.executeUpdate();
             return success > 0;
         } 
@@ -92,16 +96,17 @@ public class DaftarPesananDAO {
     }
 
     public boolean editDaftarPesanan(DaftarPesanan pesanan) {
-        String command = "UPDATE daftarPesanan SET idBahan = ?, namaBahan = ?, jumlahBahan = ?, hargaBahan = ? WHERE idPesanan = ?";
+        String command = "UPDATE daftarPesanan SET idPesanan = ?, idBahan = ?, namaBahan = ?, jumlahBahan = ?, hargaBahan = ? WHERE idDaftarPesanan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
         ) {
-            input.setInt(1, pesanan.getIdBahan());
-            input.setString(2, pesanan.getNamaBahan());
-            input.setInt(3, pesanan.getJumlahBahan());
-            input.setInt(4, pesanan.getHargaBahan());
-            input.setInt(5, pesanan.getIdPesanan());
+            input.setInt(1, pesanan.getIdPesanan());
+            input.setInt(2, pesanan.getIdBahan());
+            input.setString(3, pesanan.getNamaBahan());
+            input.setInt(4, pesanan.getJumlahBahan());
+            input.setInt(5, pesanan.getHargaBahan());
+            input.setInt(6, pesanan.getIdDaftarPesanan());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -124,25 +129,28 @@ public class DaftarPesananDAO {
             while (success.next()) {
                 hasil.add(SQLToDaftarPesanan(success));
             }
-        } catch (SQLException e) {
+        } 
+        catch (SQLException e) {
             e.printStackTrace();
         }
 
         return hasil;
     }
 
-    public List<DaftarPesanan> getAllDaftarPesananFromID (int idPesanan) {
+    public List<DaftarPesanan> getAllDaftarPesananFromID(int idPesanan) {
         String command = "SELECT * FROM daftarPesanan WHERE idPesanan = ?";
         List<DaftarPesanan> hasil = new ArrayList<>();
+
         try (
             Connection connect = DriverManager.getConnection(path);
-            PreparedStatement input = connect.prepareStatement(command);
-            ResultSet success = input.executeQuery();
+            PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setInt(1, idPesanan);
-            
-            while (success.next()) {
-                hasil.add(SQLToDaftarPesanan(success));
+
+            try (ResultSet success = input.executeQuery()) {
+                while (success.next()) {
+                    hasil.add(SQLToDaftarPesanan(success));
+                }
             }
         }
         catch (SQLException e) {

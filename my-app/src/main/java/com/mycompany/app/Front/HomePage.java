@@ -25,6 +25,12 @@ import javafx.stage.Stage;
 
 public class HomePage {
 
+    /**
+     * @param stage       stage utama
+     * @param userType    "Pelanggan" atau "Penjual" (atau lainnya)
+     * @param usernameStr nama user yang ditampilkan di navbar
+     * @param idStr       id user (bisa kosong kalau nggak perlu)
+     */
     public Scene getHomeScene(Stage stage, String userType, String usernameStr, String idStr) {
 
         BorderPane root = new BorderPane();
@@ -65,7 +71,7 @@ public class HomePage {
         homeLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
         homeLabel.setStyle("-fx-underline: true;");
 
-        Label riwayatLabel = new Label("Riwayat Transaksi");
+        Label riwayatLabel = new Label("Data Pesanan");
         riwayatLabel.setTextFill(Color.WHITE);
         riwayatLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -92,6 +98,15 @@ public class HomePage {
         HBox.setHgrow(rightSpacer, Priority.ALWAYS);
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
+
+        homeLabel.setCursor(Cursor.DEFAULT);
+        riwayatLabel.setCursor(Cursor.HAND);
+        saldoLabel.setCursor(Cursor.HAND);
+
+        saldoLabel.setOnMouseClicked(e -> {
+            SaldoPage saldoPage = new SaldoPage();
+            stage.setScene(saldoPage.getSaldoScene(stage, userType, usernameStr, idStr));
+        });
 
         Popup profilePopup = createProfilePopup(stage, usernameStr, idStr, userType);
 
@@ -260,6 +275,11 @@ public class HomePage {
         return scene;
     }
 
+    /**
+     * Popup profile:
+     * - Kalau userType "Pelanggan" → username, id, Logout
+     * - Selain itu (Penjual) → Profile, Logout
+     */
     private Popup createProfilePopup(Stage stage,
                                      String usernameText,
                                      String idText,
@@ -285,8 +305,13 @@ public class HomePage {
 
             Label logoutLabel = new Label("Logout");
             logoutLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
-            logoutLabel.setTextFill(Color.RED);
-
+            logoutLabel.setStyle("-fx-text-fill: #ff0000ff;");
+            logoutLabel.setOnMouseEntered(e ->
+                    logoutLabel.setStyle("-fx-text-fill: #cc0000;")
+            );
+            logoutLabel.setOnMouseExited(e ->
+                    logoutLabel.setStyle("-fx-text-fill: #ff0000ff;")
+            );
             logoutLabel.setOnMouseClicked(e -> {
                 popup.hide();
                 LoginRegisterApp login = new LoginRegisterApp();
@@ -306,7 +331,6 @@ public class HomePage {
             Label logoutLabel = new Label("Logout");
             logoutLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
             logoutLabel.setTextFill(Color.RED);
-
             logoutLabel.setOnMouseClicked(e -> {
                 popup.hide();
                 LoginRegisterApp login = new LoginRegisterApp();
@@ -317,7 +341,6 @@ public class HomePage {
         }
 
         box.setOnMouseClicked(e -> e.consume());
-
         popup.getContent().add(box);
         popup.setAutoHide(true);
 

@@ -20,7 +20,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
 
-import com.mycompany.app.Back.register;
+import com.mycompany.app.Back.Logic.login;
+import com.mycompany.app.Back.Logic.register;
 
 public class LoginRegisterApp {
 
@@ -37,11 +38,13 @@ public class LoginRegisterApp {
 
     private enum MapRole { PELANGGAN, PENJUAL }
 
+    private login loginService;
     private register registerService;
 
     public Scene getLoginScene(Stage stage) {
         this.stage = stage;
         this.registerService = new register();
+        this.loginService = new login();
 
         root = new StackPane();
         String imageUrl = getClass().getResource("/MainBackground.jpg").toExternalForm();
@@ -144,8 +147,75 @@ public class LoginRegisterApp {
         loginButton.setOnAction(e -> {
             String username = usernameField.getText();
             String password = passwordField.getText();
-            String userType = "Pelanggan";
-            switchToHome(stage, userType, username);
+
+            if (username == null || username.trim().isEmpty()) {
+                showRegisterResultPopup(
+                        "Login Gagal",
+                        "Nama pengguna tidak boleh kosong.",
+                        false,
+                        null
+                );
+                return;
+            }
+
+            if (password == null || password.trim().isEmpty()) {
+                showRegisterResultPopup(
+                        "Login Gagal",
+                        "Password tidak boleh kosong.",
+                        false,
+                        null
+                );
+                return;
+            }
+
+            int resultCode = loginService.loginPengguna(username, password);
+
+            if (resultCode == 1) {
+                String userType = "Pelanggan";
+
+                showRegisterResultPopup(
+                        "Login Berhasil",
+                        "Selamat datang, " + username + "!",
+                        true,
+                        () -> switchToHome(stage, userType, username)
+                );
+
+            } else if (resultCode == 2) {
+                showRegisterResultPopup(
+                        "Login Gagal",
+                        "Nama pengguna tidak ditemukan.",
+                        false,
+                        null
+                );
+            } else if (resultCode == 3) {
+                showRegisterResultPopup(
+                        "Login Gagal",
+                        "Nama pengguna tidak boleh kosong.",
+                        false,
+                        null
+                );
+            } else if (resultCode == 4) {
+                showRegisterResultPopup(
+                        "Login Gagal",
+                        "Password tidak boleh kosong.",
+                        false,
+                        null
+                );
+            } else if (resultCode == 5) {
+                showRegisterResultPopup(
+                        "Login Gagal",
+                        "Password salah.",
+                        false,
+                        null
+                );
+            } else {
+                showRegisterResultPopup(
+                        "Login Gagal",
+                        "Terjadi kesalahan tidak dikenal.",
+                        false,
+                        null
+                );
+            }
         });
 
         VBox buttonBox = new VBox(loginButton);
@@ -226,14 +296,14 @@ public class LoginRegisterApp {
         alamatDropdown.setAlignment(Pos.CENTER);
 
         String alamatNormalStyle =
-                "-fx-background-color: #00c853;" +
+                "-fx-background-color: #f14b18ff;" +
                 "-fx-background-radius: 20;" +
                 "-fx-padding: 3 12 3 12;" +
                 "-fx-font-size: 17;" +
                 "-fx-text-fill: white;";
 
         String alamatHoverStyle =
-                "-fx-background-color: #00b14aff;" +
+                "-fx-background-color: #e44818ff;" +
                 "-fx-background-radius: 20;" +
                 "-fx-padding: 3 12 3 12;" +
                 "-fx-font-size: 17;" +
@@ -289,19 +359,9 @@ public class LoginRegisterApp {
         registerButton.setOnMouseExited(e -> registerButton.setStyle(normalStyle));
 
         registerButton.setOnAction(e -> {
-            String role = roleCombo.getValue();
+            String role     = roleCombo.getValue();
             String username = usernameField.getText();
             String password = passwordField.getText();
-
-            if (selectedLocation == null) {
-                showRegisterResultPopup(
-                        "Lokasi belum dipilih",
-                        "Silakan pilih lokasi pada peta terlebih dahulu.",
-                        false,
-                        null
-                );
-                return;
-            }
 
             int resultCode;
             if ("Pelanggan".equals(role)) {
@@ -309,7 +369,8 @@ public class LoginRegisterApp {
                         username,
                         password,
                         0,
-                        0
+                        0,
+                        selectedLocation
                 );
             } else {
                 resultCode = registerService.registerPenjual(
@@ -317,17 +378,14 @@ public class LoginRegisterApp {
                         password,
                         0,
                         0,
-                        0
+                        0,
+                        selectedLocation
                 );
             }
 
             if (resultCode == 1) {
-                showRegisterResultPopup(
-                        "Registrasi Berhasil",
-                        "Akun berhasil dibuat. Tekan OK untuk masuk ke halaman utama.",
-                        true,
-                        () -> switchToHome(stage, role, username)
-                );
+                switchToHome(stage, role, username);
+
             } else if (resultCode == 2) {
                 showRegisterResultPopup(
                         "Registrasi Gagal",
@@ -342,10 +400,24 @@ public class LoginRegisterApp {
                         false,
                         null
                 );
-            } else {
+            } else if (resultCode == 4) {
                 showRegisterResultPopup(
                         "Registrasi Gagal",
                         "Password tidak boleh kosong.",
+                        false,
+                        null
+                );
+            } else if (resultCode == 5) {
+                showRegisterResultPopup(
+                        "Registrasi Gagal",
+                        "Alamat harus diisi.",
+                        false,
+                        null
+                );
+            } else {
+                showRegisterResultPopup(
+                        "Regitrasi Gagal",
+                        "Kesalahan tidak diketahui",
                         false,
                         null
                 );
@@ -469,6 +541,24 @@ public class LoginRegisterApp {
             if (pickedPoint[0] != null) {
                 selectedLocation = pickedPoint[0];
                 alamatDropdown.setText("Lokasi dipilih");
+                String alamatNormalStyle =
+                        "-fx-background-color: #11c252ff;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-padding: 3 12 3 12;" +
+                        "-fx-font-size: 17;" +
+                        "-fx-text-fill: white;";
+
+                String alamatHoverStyle =
+                        "-fx-background-color: #13b24dff;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-padding: 3 12 3 12;" +
+                        "-fx-font-size: 17;" +
+                        "-fx-text-fill: white;";
+
+                alamatDropdown.setStyle(alamatNormalStyle);
+                alamatDropdown.setCursor(Cursor.HAND);
+                alamatDropdown.setOnMouseEntered(ev -> alamatDropdown.setStyle(alamatHoverStyle));
+                alamatDropdown.setOnMouseExited(ev -> alamatDropdown.setStyle(alamatNormalStyle));
             }
             close.run();
         });
@@ -518,7 +608,8 @@ public class LoginRegisterApp {
         VBox popupCard = new VBox(content);
         popupCard.setAlignment(Pos.CENTER);
         popupCard.setPadding(new Insets(10));
-        popupCard.setPrefWidth(420);
+        popupCard.setMaxWidth(450);
+        popupCard.setMaxHeight(150);
         popupCard.setStyle(
                 "-fx-background-color: white;" +
                 "-fx-background-radius: 18;" +

@@ -1,9 +1,0 @@
-com\mycompany\app\App.class
-com\mycompany\app\Front\FoodReview.class
-com\mycompany\app\Back\PenjualDAO.class
-com\mycompany\app\Front\LoginRegisterApp.class
-com\mycompany\app\Back\PelangganDAO.class
-com\mycompany\app\Back\login.class
-com\mycompany\app\Back\register.class
-com\mycompany\app\Back\Pelanggan.class
-com\mycompany\app\Back\Penjual.class

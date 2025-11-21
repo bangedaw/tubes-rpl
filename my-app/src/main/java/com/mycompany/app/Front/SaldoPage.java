@@ -1,4 +1,8 @@
 package com.mycompany.app.Front;
+import java.util.List;
+
+import com.mycompany.app.Back.DAO.TransaksiPesanan;
+import com.mycompany.app.Back.Logic.TransaksiController;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
@@ -192,6 +196,51 @@ public class SaldoPage {
                 "November 11, 2025",
                 "+$18.99"
         ));
+
+        // VBox listBox = new VBox();
+        // listBox.setSpacing(12);
+        // listBox.setPadding(new Insets(12, 0, 0, 0));
+
+        // // --- ambil riwayat transaksi dari backend ---
+        // TransaksiPesananController transaksiController = new TransaksiPesananController();
+
+        // // parse id pengguna (dari String ke int)
+        // int idPengguna = 0;
+        // try {
+        //     idPengguna = Integer.parseInt(userIdStr);
+        // } catch (NumberFormatException e) {
+        //     idPengguna = 0; // atau bisa langsung tampilkan "Belum ada transaksi"
+        // }
+
+        // // tipePengguna: misal 1 = Pelanggan, 2 = Penjual (silakan sesuaikan dengan implementasi di backend)
+        // int tipePengguna = "Pelanggan".equalsIgnoreCase(userType) ? 1 : 2;
+
+        // // panggil fungsi yang kamu kasih
+        // List<TransaksiPesanan> riwayatTransaksi =
+        //         transaksiController.getRiwayatTransaksiByIDPengguna(idPengguna, tipePengguna);
+
+        // if (riwayatTransaksi != null && !riwayatTransaksi.isEmpty()) {
+        //     for (TransaksiPesanan t : riwayatTransaksi) {
+        //         String title = "Pembayaran dari pesanan id #" + t.getIdPesanan();
+        //         String date = t.getTanggalTransaksi();  // sudah di-sort di fungsi backend
+
+        //         String amountText;
+        //         if ("Pelanggan".equalsIgnoreCase(userType)) {
+        //             amountText = "-Rp " + t.getNominalTransaksi();
+        //         } else {
+        //             amountText = "+Rp " + t.getNominalTransaksi();
+        //         }
+
+        //         listBox.getChildren().add(
+        //                 createTransactionRow(title, date, amountText)
+        //         );
+        //     }
+        // } else {
+        //     Label emptyLabel = new Label("Belum ada transaksi.");
+        //     emptyLabel.setTextFill(Color.GRAY);
+        //     emptyLabel.setFont(Font.font("Century Gothic", 13));
+        //     listBox.getChildren().add(emptyLabel);
+        // }
 
         historyCard.getChildren().addAll(historyTitle, historySub, listBox);
 

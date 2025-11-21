@@ -20,8 +20,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
 
-import com.mycompany.app.Back.Logic.login;
-import com.mycompany.app.Back.Logic.register;
+import com.mycompany.app.Back.Logic.LoginController;
+import com.mycompany.app.Back.Logic.RegisterController;
 
 public class LoginRegisterApp {
 
@@ -38,13 +38,13 @@ public class LoginRegisterApp {
 
     private enum MapRole { PELANGGAN, PENJUAL }
 
-    private login loginService;
-    private register registerService;
+    private LoginController loginService;
+    private RegisterController registerService;
 
     public Scene getLoginScene(Stage stage) {
         this.stage = stage;
-        this.registerService = new register();
-        this.loginService = new login();
+        this.registerService = new RegisterController();
+        this.loginService = new LoginController();
 
         root = new StackPane();
         String imageUrl = getClass().getResource("/MainBackground.jpg").toExternalForm();
@@ -368,18 +368,16 @@ public class LoginRegisterApp {
                 resultCode = registerService.registerPelanggan(
                         username,
                         password,
-                        0,
-                        0,
-                        selectedLocation
+                        selectedLocation,
+                        0
                 );
             } else {
                 resultCode = registerService.registerPenjual(
                         username,
                         password,
                         0,
-                        0,
-                        0,
-                        selectedLocation
+                        selectedLocation,
+                        0
                 );
             }
 

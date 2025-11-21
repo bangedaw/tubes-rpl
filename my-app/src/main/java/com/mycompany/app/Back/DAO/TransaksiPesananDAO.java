@@ -190,7 +190,7 @@ public class TransaksiPesananDAO {
     }
 
     public List<TransaksiPesanan> searchTransaksiPesananByIDPengguna(int idPengguna, int tipePengguna) {
-        String command = "SELECT * FROM transaksiPesanan WHERE (tipeSumber = ? AND idSumber = ?) OR (tipeTujuan = ? AND idTujuan = 2)";
+        String command = "SELECT * FROM transaksiPesanan WHERE (tipeSumber = ? AND idSumber = ?) OR (tipeTujuan = ? AND idTujuan = ?)";
         List<TransaksiPesanan> hasil = new ArrayList<>();
 
         try (

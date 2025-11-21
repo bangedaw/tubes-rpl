@@ -1,13 +1,15 @@
 package com.mycompany.app.Back.DAO;
 
 public class DaftarPesanan {
+    private int idDaftarPesanan;
     private int idPesanan;
     private int idBahan;
     private String namaBahan;
     private int jumlahBahan;
     private int hargaBahan;
 
-    public DaftarPesanan(int idPesanan, int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
+    public DaftarPesanan(int idDaftarPesanan, int idPesanan, int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
+        this.idDaftarPesanan = idDaftarPesanan;
         this.idPesanan = idPesanan;
         this.idBahan = idBahan;
         this.namaBahan = namaBahan;
@@ -15,8 +17,12 @@ public class DaftarPesanan {
         this.hargaBahan = hargaBahan;
     }
 
-    public DaftarPesanan(int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
-        this(0, idBahan, namaBahan, jumlahBahan, hargaBahan);
+    public DaftarPesanan(int idPesanan, int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
+        this(0, idPesanan, idBahan, namaBahan, jumlahBahan, hargaBahan);
+    }
+
+    public int getIdDaftarPesanan() {
+        return idDaftarPesanan;
     }
 
     public int getIdPesanan() {
@@ -39,6 +45,10 @@ public class DaftarPesanan {
         return hargaBahan;
     }
 
+    public void setIdDaftarPesanan(int idDaftarPesanan) {
+        this.idDaftarPesanan = idDaftarPesanan;
+    }
+
     public void setIdPesanan(int idPesanan) {
         this.idPesanan = idPesanan;
     }
@@ -59,7 +69,8 @@ public class DaftarPesanan {
         this.hargaBahan = hargaBahan;
     }
 
-    public void createDaftarPesananLocal(int idPesanan, int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
+    public void createDaftarPesananLocal(int idDaftarPesanan, int idPesanan, int idBahan, String namaBahan, int jumlahBahan, int hargaBahan) {
+        setIdDaftarPesanan(idDaftarPesanan);
         setIdPesanan(idPesanan);
         setIdBahan(idBahan);
         setNamaBahan(namaBahan);

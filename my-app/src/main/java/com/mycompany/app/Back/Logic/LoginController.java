@@ -1,10 +1,11 @@
 package com.mycompany.app.Back.Logic;
 import com.mycompany.app.Back.DAO.*;
-public class login {
+
+public class LoginController {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
 
-    public login () {
+    public LoginController () {
         this.pelangganDAO = new PelangganDAO();
         this.penjualDAO = new PenjualDAO();
     }

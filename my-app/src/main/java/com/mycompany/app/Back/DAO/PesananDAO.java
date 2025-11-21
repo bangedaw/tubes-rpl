@@ -22,6 +22,7 @@ public class PesananDAO {
                     idPesanan          INTEGER PRIMARY KEY AUTOINCREMENT,
                     idPenjual          INTEGER NOT NULL,
                     idPelanggan        INTEGER NOT NULL,
+                    tanggalPesanan     TEXT NOT NULL,
                     statusPesanan      INTEGER NOT NULL,
                     totalHargaPesanan  INTEGER NOT NULL
                 );
@@ -41,14 +42,15 @@ public class PesananDAO {
         int idPesanan = res.getInt("idPesanan");
         int idPenjual = res.getInt("idPenjual");
         int idPelanggan = res.getInt("idPelanggan");
+        String tanggalPesanan = res.getString("tanggalPesanan");
         int statusPesanan = res.getInt("statusPesanan");
         int totalHargaPesanan = res.getInt("totalHargaPesanan");
 
-        return new Pesanan(idPesanan, idPenjual, idPelanggan, statusPesanan, totalHargaPesanan);
+        return new Pesanan(idPesanan, idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan);
     }
 
-    public Pesanan createPesanan(int idPenjual, int idPelanggan, int statusPesanan, int totalHargaPesanan) {
-        String command = "INSERT INTO pesanan(idPenjual, idPelanggan, statusPesanan, totalHargaPesanan) VALUES (?, ?, ?, ?)";
+    public Pesanan createPesanan(int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan) {
+        String command = "INSERT INTO pesanan(idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan) VALUES (?, ?, ?, ?, ?)";
 
         Pesanan temp = null;
 
@@ -58,14 +60,15 @@ public class PesananDAO {
         ) {
             input.setInt(1, idPenjual);
             input.setInt(2, idPelanggan);
-            input.setInt(3, statusPesanan);
-            input.setInt(4, totalHargaPesanan);
+            input.setString(3, tanggalPesanan);
+            input.setInt(4, statusPesanan);
+            input.setInt(5, totalHargaPesanan);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new Pesanan(id, idPenjual, idPelanggan, statusPesanan, totalHargaPesanan);
+                    temp = new Pesanan(id, idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan);
                 }
             }
         } 
@@ -93,16 +96,17 @@ public class PesananDAO {
     }
 
     public boolean editPesanan(Pesanan pesanan) {
-        String command = "UPDATE pesanan SET idPenjual = ?, idPelanggan = ?, statusPesanan = ?, totalHargaPesanan = ? WHERE idPesanan = ?";
+        String command = "UPDATE pesanan SET idPenjual = ?, idPelanggan = ?, tanggalPesanan = ?, statusPesanan = ?, totalHargaPesanan = ? WHERE idPesanan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setInt(1, pesanan.getIdPenjual());
             input.setInt(2, pesanan.getIdPelanggan());
-            input.setInt(3, pesanan.getStatusPesanan());
-            input.setInt(4, pesanan.getTotalHargaPesanan());
-            input.setInt(5, pesanan.getIdPesanan());
+            input.setString(3, pesanan.getTanggalPesanan());
+            input.setInt(4, pesanan.getStatusPesanan());
+            input.setInt(5, pesanan.getTotalHargaPesanan());
+            input.setInt(6, pesanan.getIdPesanan());
 
             int success = input.executeUpdate();
             return success > 0;

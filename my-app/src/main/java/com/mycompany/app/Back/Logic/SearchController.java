@@ -5,16 +5,17 @@ import java.util.List;
 
 import com.mycompany.app.Back.DAO.*;
 
-public class search {
+public class SearchController {
     private PenjualDAO penjualDAO;
     private BahanDAO bahanDAO;
     private List<Penjual> listPenjual;
     private List<Bahan> listBahan;
 
-    public search() {
+    public SearchController() {
         this.penjualDAO = new PenjualDAO();
         this.bahanDAO = new BahanDAO();
         this.listPenjual = new ArrayList<>();
+        this.listBahan = new ArrayList<>();
     }
 
     /**

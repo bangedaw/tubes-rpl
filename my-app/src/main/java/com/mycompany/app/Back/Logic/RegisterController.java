@@ -1,11 +1,12 @@
 package com.mycompany.app.Back.Logic;
 import com.mycompany.app.Back.DAO.*;
 import javafx.geometry.Point2D;
-public class register {
+
+public class RegisterController {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
 
-    public register() {
+    public RegisterController() {
         this.pelangganDAO = new PelangganDAO();
         this.penjualDAO = new PenjualDAO();
     }

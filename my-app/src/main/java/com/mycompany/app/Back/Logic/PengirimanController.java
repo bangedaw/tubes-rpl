@@ -1,18 +1,24 @@
 package com.mycompany.app.Back.Logic;
 
 import com.mycompany.app.Back.DAO.*;
+import java.util.List;
 
 public class PengirimanController {
     private PesananDAO pesananDAO;
     private PengirimanDAO pengirimanDAO;
+    private PelangganDAO pelangganDAO;
 
     public PengirimanController() {
         this.pesananDAO = new PesananDAO();
         this.pengirimanDAO = new PengirimanDAO();
+        this.pelangganDAO = new PelangganDAO();
     }
 
-    public int timerCounter(int idPesanan) {
-        Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(idPesanan);
+    public int timerCounter(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPenjual(pelanggan.getIdPelanggan());
+
+        Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 
         double xPenjual = pengiriman.getCoorXPenjual();
         double yPenjual = pengiriman.getCoorYPenjual();

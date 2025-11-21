@@ -24,7 +24,14 @@ public class TransaksiPesananDAO {
                     tanggalTransaksi  TEXT NOT NULL,
                     metodeTransaksi   TEXT NOT NULL,
                     nominalTransaksi  INTEGER NOT NULL,
-                    statusTransaksi   TEXT NOT NULL
+                    statusTransaksi   TEXT NOT NULL,
+                    idSumber          INTEGER NOT NULL,
+                    namaSumber        TEXT NOT NULL,
+                    idTujuan          INTEGER NOT NULL,
+                    namaTujuan        TEXT NOT NULL,
+                    tipeSumber        INTEGER NOT NULL,
+                    tipeTujuan        INTEGER NOT NULL,
+                    jenisTransaksi    INTEGER NOT NULL
                 );
                 """;
         try (
@@ -46,11 +53,19 @@ public class TransaksiPesananDAO {
         int nominalTransaksi = res.getInt("nominalTransaksi");
         String statusTransaksi = res.getString("statusTransaksi");
 
-        return new TransaksiPesanan(idTransaksi, idPesanan, tanggalTransaksi, metodeTransaksi, nominalTransaksi, statusTransaksi);
+        int idSumber = res.getInt("idSumber");
+        String namaSumber = res.getString("namaSumber");
+        int idTujuan = res.getInt("idTujuan");
+        String namaTujuan = res.getString("namaTujuan");
+        int tipeSumber = res.getInt("tipeSumber");
+        int tipeTujuan = res.getInt("tipeTujuan");
+        int jenisTransaksi = res.getInt("jenisTransaksi");
+
+        return new TransaksiPesanan(idTransaksi, idPesanan, tanggalTransaksi, metodeTransaksi, nominalTransaksi, statusTransaksi, idSumber, namaSumber, idTujuan, namaTujuan, tipeSumber, tipeTujuan, jenisTransaksi);
     }
 
-    public TransaksiPesanan createTransaksiPesanan(int idPesanan, String tanggalTransaksi, String metodeTransaksi, int nominalTransaksi, String statusTransaksi) {
-        String command = "INSERT INTO transaksiPesanan(idPesanan, tanggalTransaksi, metodeTransaksi, nominalTransaksi, statusTransaksi) VALUES (?, ?, ?, ?, ?)";
+    public TransaksiPesanan createTransaksiPesanan(int idPesanan, String tanggalTransaksi, String metodeTransaksi, int nominalTransaksi, String statusTransaksi, int idSumber, String namaSumber, int idTujuan, String namaTujuan, int tipeSumber, int tipeTujuan, int jenisTransaksi) {
+        String command = "INSERT INTO transaksiPesanan(idPesanan, tanggalTransaksi, metodeTransaksi, nominalTransaksi, statusTransaksi, idSumber, namaSumber, idTujuan, namaTujuan, tipeSumber, tipeTujuan, jenisTransaksi) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
 
         TransaksiPesanan temp = null;
 
@@ -63,12 +78,19 @@ public class TransaksiPesananDAO {
             input.setString(3, metodeTransaksi);
             input.setInt(4, nominalTransaksi);
             input.setString(5, statusTransaksi);
+            input.setInt(6, idSumber);
+            input.setString(7, namaSumber);
+            input.setInt(8, idTujuan);
+            input.setString(9, namaTujuan);
+            input.setInt(10, tipeSumber);
+            input.setInt(11, tipeTujuan);
+            input.setInt(12, jenisTransaksi);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new TransaksiPesanan(id, idPesanan, tanggalTransaksi, metodeTransaksi, nominalTransaksi, statusTransaksi);
+                    temp = new TransaksiPesanan(id, idPesanan, tanggalTransaksi, metodeTransaksi, nominalTransaksi, statusTransaksi, idSumber, namaSumber, idTujuan, namaTujuan, tipeSumber, tipeTujuan, jenisTransaksi);
                 }
             }
         } 
@@ -96,7 +118,7 @@ public class TransaksiPesananDAO {
     }
 
     public boolean editTransaksiPesanan(TransaksiPesanan transaksi) {
-        String command = "UPDATE transaksiPesanan SET idPesanan = ?, tanggalTransaksi = ?, metodeTransaksi = ?, nominalTransaksi = ?, statusTransaksi = ? WHERE idTransaksi = ?";
+        String command = "UPDATE transaksiPesanan SET idPesanan = ?, tanggalTransaksi = ?, metodeTransaksi = ?, nominalTransaksi = ?, statusTransaksi = ?, idSumber = ?, namaSumber = ?, idTujuan = ?, namaTujuan = ?, tipeSumber = ?, tipeTujuan = ?, jenisTransaksi = ? WHERE idTransaksi = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -106,7 +128,14 @@ public class TransaksiPesananDAO {
             input.setString(3, transaksi.getMetodeTransaksi());
             input.setInt(4, transaksi.getNominalTransaksi());
             input.setString(5, transaksi.getStatusTransaksi());
-            input.setInt(6, transaksi.getIdTransaksi());
+            input.setInt(6, transaksi.getIdSumber());
+            input.setString(7, transaksi.getNamaSumber());
+            input.setInt(8, transaksi.getIdTujuan());
+            input.setString(9, transaksi.getNamaTujuan());
+            input.setInt(10, transaksi.getTipeSumber());
+            input.setInt(11, transaksi.getTipeTujuan());
+            input.setInt(12, transaksi.getJenisTransaksi());
+            input.setInt(13, transaksi.getIdTransaksi());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -160,6 +189,31 @@ public class TransaksiPesananDAO {
         return hasilList;
     }
 
+    public List<TransaksiPesanan> searchTransaksiPesananByIDPengguna(int idPengguna, int tipePengguna) {
+        String command = "SELECT * FROM transaksiPesanan WHERE (tipeSumber = ? AND idSumber = ?) OR (tipeTujuan = ? AND idTujuan = 2)";
+        List<TransaksiPesanan> hasil = new ArrayList<>();
+
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command);
+        ) {
+            input.setInt(1, tipePengguna);
+            input.setInt(2, idPengguna);
+            input.setInt(3, tipePengguna);
+            input.setInt(4, idPengguna);
+
+            try (ResultSet success = input.executeQuery()) {
+                while (success.next()) {
+                    hasil.add(SQLToTransaksiPesanan(success));
+                }
+            }
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return hasil;
+    }
+
     public List<TransaksiPesanan> getAllTransaksiPesanan() {
         String command = "SELECT * FROM transaksiPesanan";
         List<TransaksiPesanan> hasil = new ArrayList<>();
@@ -179,4 +233,6 @@ public class TransaksiPesananDAO {
 
         return hasil;
     }
+
+    
 }

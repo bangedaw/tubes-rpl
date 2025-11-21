@@ -14,12 +14,13 @@ public class PenjualDAO {
     private void initTable() {
         String command = """
                 CREATE TABLE IF NOT EXISTS penjual(
-                    idPenjual      INTEGER PRIMARY KEY AUTOINCREMENT,
-                    namaPenjual    TEXT NOT NULL,
+                    idPenjual       INTEGER PRIMARY KEY AUTOINCREMENT,
+                    namaPenjual     TEXT NOT NULL,
                     passwordPenjual TEXT NOT NULL,
-                    statusPenjual  INTEGER,
-                    postPenjual    INTEGER,
-                    saldoPenjual   INTEGER NOT NULL
+                    statusPenjual   INTEGER,
+                    coorX           REAL,
+                    coorY           REAL,
+                    saldoPenjual    INTEGER NOT NULL
                 );
                 """;
         try (
@@ -38,14 +39,15 @@ public class PenjualDAO {
         String namaPenjual = res.getString("namaPenjual");
         String passwordPenjual = res.getString("passwordPenjual");
         int statusPenjual = res.getInt("statusPenjual");
-        int postPenjual = res.getInt("postPenjual");
+        double coorX = res.getDouble("coorX");
+        double coorY = res.getDouble("coorY");
         int saldoPenjual = res.getInt("saldoPenjual");
 
-        return new Penjual(idPenjual, namaPenjual, passwordPenjual, statusPenjual, postPenjual, saldoPenjual);
+        return new Penjual(idPenjual, namaPenjual, passwordPenjual, statusPenjual, coorX, coorY, saldoPenjual);
     }
 
-    public Penjual createPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual, int saldoPenjual) {
-        String command = "INSERT INTO penjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual, saldoPenjual) VALUES (?, ?, ?, ?, ?)";
+    public Penjual createPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, double coorX, double coorY, int saldoPenjual) {
+        String command = "INSERT INTO penjual(namaPenjual, passwordPenjual, statusPenjual, coorX, coorY, saldoPenjual) VALUES (?, ?, ?, ?, ?, ?)";
 
         Penjual temp = null;
 
@@ -56,14 +58,15 @@ public class PenjualDAO {
             input.setString(1, namaPenjual);
             input.setString(2, passwordPenjual);
             input.setInt(3, statusPenjual);
-            input.setInt(4, postPenjual);
-            input.setInt(5, saldoPenjual);
+            input.setDouble(4, coorX);
+            input.setDouble(5, coorY);
+            input.setInt(6, saldoPenjual);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new Penjual(id, namaPenjual, passwordPenjual, statusPenjual, postPenjual, saldoPenjual);
+                    temp = new Penjual(id, namaPenjual, passwordPenjual, statusPenjual, coorX, coorY, saldoPenjual);
                 }
             }
         } 
@@ -91,7 +94,7 @@ public class PenjualDAO {
     }
 
     public boolean editPenjual(Penjual penjual) {
-        String command = "UPDATE penjual SET namaPenjual = ?, passwordPenjual = ?, statusPenjual = ?, postPenjual = ?, saldoPenjual = ? WHERE idPenjual = ?";
+        String command = "UPDATE penjual SET namaPenjual = ?, passwordPenjual = ?, statusPenjual = ?, coorX = ?, coorY = ?, saldoPenjual = ? WHERE idPenjual = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -99,9 +102,10 @@ public class PenjualDAO {
             input.setString(1, penjual.getNamaPenjual());
             input.setString(2, penjual.getPasswordPenjual());
             input.setInt(3, penjual.getStatusPenjual());
-            input.setInt(4, penjual.getPostPenjual());
-            input.setInt(5, penjual.getSaldoPenjual());
-            input.setInt(6, penjual.getIDPenjual());
+            input.setDouble(4, penjual.getCoorX());
+            input.setDouble(5, penjual.getCoorY());
+            input.setInt(6, penjual.getSaldoPenjual());
+            input.setInt(7, penjual.getIDPenjual());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -157,7 +161,7 @@ public class PenjualDAO {
         List<Penjual> hasil = new ArrayList<>();
         try (
             Connection connect = DriverManager.getConnection(path);
-            PreparedStatement input = connect.prepareStatement(command);
+            PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setString(1, "%" + namaPenjual + "%");
 
@@ -166,8 +170,7 @@ public class PenjualDAO {
                     hasil.add(SQLToPenjual(success));
                 }
             }
-            
-        }
+        } 
         catch (SQLException e) {
             e.printStackTrace();
         }

@@ -1,14 +1,12 @@
 package com.mycompany.app.Back.Logic;
 import com.mycompany.app.Back.DAO.*;
-import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
-import javafx.geometry.Pos;
 
-public class register {
+public class RegisterController {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
 
-    public register() {
+    public RegisterController() {
         this.pelangganDAO = new PelangganDAO();
         this.penjualDAO = new PenjualDAO();
     }
@@ -20,11 +18,12 @@ public class register {
      * 3 : nama pengguna null
      * 4 : password pengguna null
      */
-    public int registerPelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan, int saldoPelanggan, Point2D alamat) {
+    public int registerPelanggan(String namaPelanggan, String passwordPelanggan, Point2D postPelanggan, int saldoPelanggan) {
         int hasil = checkNamePelanggan(namaPelanggan, passwordPelanggan);
 
-        if (hasil == 1 && alamat != null && passwordPelanggan != "") {
-            pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan, saldoPelanggan);
+        if (hasil == 1) {
+
+            pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan.getX(), postPelanggan.getY(), saldoPelanggan);
             return 1;
         }
         else if (hasil == 2) {
@@ -35,17 +34,9 @@ public class register {
             // error : name null
             return 3;
         }
-        else if (passwordPelanggan == ""){
+        else {
             // error : password null
             return 4;
-        }
-        else if (alamat == null) {
-            // error : alamat null
-            return 5;
-        }
-        else {
-            //unkown error
-            return 6;
         }
     }
 
@@ -56,11 +47,11 @@ public class register {
      * 3 : nama pengguna null
      * 4 : password pengguna null
      */
-    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual, int saldoPenjual, Point2D alamat) {
+    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, Point2D postPenjual, int saldoPenjual) {
         int hasil = checkNamePenjual(namaPenjual, passwordPenjual);
 
-        if (hasil == 1 && alamat != null && passwordPenjual != "") {
-            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual, saldoPenjual);
+        if (hasil == 1) {
+            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual.getX(), postPenjual.getY(), saldoPenjual);
             return 1;
         }
         else if (hasil == 2) {
@@ -71,17 +62,9 @@ public class register {
             // error : name null
             return 3;
         }
-        else if (passwordPenjual == "") {
+        else {
             // error : password null
             return 4;
-        }
-        else if (alamat == null) {
-            // error : alamat null
-            return 5;
-        }
-        else {
-            // unknown error
-            return 6;
         }
     }
     

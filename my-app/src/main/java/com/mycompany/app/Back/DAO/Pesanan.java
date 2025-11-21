@@ -4,19 +4,21 @@ public class Pesanan {
     private int idPesanan;
     private int idPenjual;
     private int idPelanggan;
+    private String tanggalPesanan;
     private int statusPesanan;
     private int totalHargaPesanan;
 
-    public Pesanan(int idPesanan, int idPenjual, int idPelanggan, int statusPesanan, int totalHargaPesanan) {
+    public Pesanan(int idPesanan, int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan) {
         this.idPesanan = idPesanan;
         this.idPenjual = idPenjual;
         this.idPelanggan = idPelanggan;
+        this.tanggalPesanan = tanggalPesanan;
         this.statusPesanan = statusPesanan;
         this.totalHargaPesanan = totalHargaPesanan;
     }
 
-    public Pesanan(int idPenjual, int idPelanggan, int statusPesanan, int totalHargaPesanan) {
-        this(0, idPenjual, idPelanggan, statusPesanan, totalHargaPesanan);
+    public Pesanan(int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan) {
+        this(0, idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan);
     }
 
     public int getIdPesanan() {
@@ -29,6 +31,10 @@ public class Pesanan {
 
     public int getIdPelanggan() {
         return idPelanggan;
+    }
+
+    public String getTanggalPesanan() {
+        return tanggalPesanan;
     }
 
     public int getStatusPesanan() {
@@ -51,6 +57,10 @@ public class Pesanan {
         this.idPelanggan = idPelanggan;
     }
 
+    public void setTanggalPesanan(String tanggalPesanan) {
+        this.tanggalPesanan = tanggalPesanan;
+    }
+
     public void setStatusPesanan(int statusPesanan) {
         this.statusPesanan = statusPesanan;
     }
@@ -59,10 +69,11 @@ public class Pesanan {
         this.totalHargaPesanan = totalHargaPesanan;
     }
     
-    public void createPesananLocal(int idPesanan, int idPenjual, int idPelanggan, int statusPesanan, int totalHargaPesanan) {
+    public void createPesananLocal(int idPesanan, int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan) {
         setIdPesanan(idPesanan);
         setIdPenjual(idPenjual);
         setIdPelanggan(idPelanggan);
+        setTanggalPesanan(tanggalPesanan);
         setStatusPesanan(statusPesanan);
         setTotalHargaPesanan(totalHargaPesanan);
     }

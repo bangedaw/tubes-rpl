@@ -4,21 +4,25 @@ public class Pengiriman {
     private int idPengiriman;
     private int idPesanan;
     private int metodePengiriman;
-    private int postPelanggan;
-    private int postPenjual;
+    private double coorXPelanggan;
+    private double coorYPelanggan;
+    private double coorXPenjual;
+    private double coorYPenjual;
     private int statusPengiriman;
 
-    public Pengiriman(int idPengiriman, int idPesanan, int metodePengiriman, int postPelanggan, int postPenjual, int statusPengiriman) {
+    public Pengiriman(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
         this.idPengiriman = idPengiriman;
         this.idPesanan = idPesanan;
         this.metodePengiriman = metodePengiriman;
-        this.postPelanggan = postPelanggan;
-        this.postPenjual = postPenjual;
+        this.coorXPelanggan = coorXPelanggan;
+        this.coorYPelanggan = coorYPelanggan;
+        this.coorXPenjual = coorXPenjual;
+        this.coorYPenjual = coorYPenjual;
         this.statusPengiriman = statusPengiriman;
     }
 
-    public Pengiriman(int idPesanan, int metodePengiriman, int postPelanggan, int postPenjual, int statusPengiriman) {
-        this(0, idPesanan, metodePengiriman, postPelanggan, postPenjual, statusPengiriman);
+    public Pengiriman(int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
+        this(0, idPesanan, metodePengiriman, coorXPelanggan, coorYPelanggan, coorXPenjual, coorYPenjual, statusPengiriman);
     }
 
     public int getIdPengiriman() {
@@ -33,12 +37,20 @@ public class Pengiriman {
         return metodePengiriman;
     }
 
-    public int getPostPelanggan() {
-        return postPelanggan;
+    public double getCoorXPelanggan() {
+        return coorXPelanggan;
     }
 
-    public int getPostPenjual() {
-        return postPenjual;
+    public double getCoorYPelanggan() {
+        return coorYPelanggan;
+    }
+
+    public double getCoorXPenjual() {
+        return coorXPenjual;
+    }
+
+    public double getCoorYPenjual() {
+        return coorYPenjual;
     }
 
     public int getStatusPengiriman() {
@@ -57,24 +69,34 @@ public class Pengiriman {
         this.metodePengiriman = metodePengiriman;
     }
 
-    public void setPostPelanggan(int postPelanggan) {
-        this.postPelanggan = postPelanggan;
+    public void setCoorXPelanggan(double coorXPelanggan) {
+        this.coorXPelanggan = coorXPelanggan;
     }
 
-    public void setPostPenjual(int postPenjual) {
-        this.postPenjual = postPenjual;
+    public void setCoorYPelanggan(double coorYPelanggan) {
+        this.coorYPelanggan = coorYPelanggan;
+    }
+
+    public void setCoorXPenjual(double coorXPenjual) {
+        this.coorXPenjual = coorXPenjual;
+    }
+
+    public void setCoorYPenjual(double coorYPenjual) {
+        this.coorYPenjual = coorYPenjual;
     }
 
     public void setStatusPengiriman(int statusPengiriman) {
         this.statusPengiriman = statusPengiriman;
     }
 
-    public void createPengirimanLocal(int idPengiriman, int idPesanan, int metodePengiriman, int postPelanggan, int postPenjual, int statusPengiriman) {
+    public void createPengirimanLocal(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
         setIdPengiriman(idPengiriman);
         setIdPesanan(idPesanan);
         setMetodePengiriman(metodePengiriman);
-        setPostPelanggan(postPelanggan);
-        setPostPenjual(postPenjual);
+        setCoorXPelanggan(coorXPelanggan);
+        setCoorYPelanggan(coorYPelanggan);
+        setCoorXPenjual(coorXPenjual);
+        setCoorYPenjual(coorYPenjual);
         setStatusPengiriman(statusPengiriman);
     }
 }

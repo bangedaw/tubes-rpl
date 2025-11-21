@@ -22,8 +22,10 @@ public class PengirimanDAO {
                     idPengiriman      INTEGER PRIMARY KEY AUTOINCREMENT,
                     idPesanan         INTEGER NOT NULL,
                     metodePengiriman  INTEGER,
-                    postPelanggan     INTEGER,
-                    postPenjual       INTEGER,
+                    coorXPelanggan    REAL,
+                    coorYPelanggan    REAL,
+                    coorXPenjual      REAL,
+                    coorYPenjual      REAL,
                     statusPengiriman  INTEGER
                 );
                 """;
@@ -42,15 +44,17 @@ public class PengirimanDAO {
         int idPengiriman = res.getInt("idPengiriman");
         int idPesanan = res.getInt("idPesanan");
         int metodePengiriman = res.getInt("metodePengiriman");
-        int postPelanggan = res.getInt("postPelanggan");
-        int postPenjual = res.getInt("postPenjual");
+        double coorXPelanggan = res.getDouble("coorXPelanggan");
+        double coorYPelanggan = res.getDouble("coorYPelanggan");
+        double coorXPenjual = res.getDouble("coorXPenjual");
+        double coorYPenjual = res.getDouble("coorYPenjual");
         int statusPengiriman = res.getInt("statusPengiriman");
 
-        return new Pengiriman(idPengiriman, idPesanan, metodePengiriman, postPelanggan, postPenjual, statusPengiriman);
+        return new Pengiriman(idPengiriman, idPesanan, metodePengiriman, coorXPelanggan, coorYPelanggan, coorXPenjual, coorYPenjual, statusPengiriman);
     }
 
-    public Pengiriman createPengiriman(int idPesanan, int metodePengiriman, int postPelanggan, int postPenjual, int statusPengiriman) {
-        String command = "INSERT INTO pengiriman(idPesanan, metodePengiriman, postPelanggan, postPenjual, statusPengiriman) VALUES (?, ?, ?, ?, ?)";
+    public Pengiriman createPengiriman(int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
+        String command = "INSERT INTO pengiriman(idPesanan, metodePengiriman, coorXPelanggan, coorYPelanggan, coorXPenjual, coorYPenjual, statusPengiriman) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         Pengiriman temp = null;
 
@@ -60,15 +64,17 @@ public class PengirimanDAO {
         ) {
             input.setInt(1, idPesanan);
             input.setInt(2, metodePengiriman);
-            input.setInt(3, postPelanggan);
-            input.setInt(4, postPenjual);
-            input.setInt(5, statusPengiriman);
+            input.setDouble(3, coorXPelanggan);
+            input.setDouble(4, coorYPelanggan);
+            input.setDouble(5, coorXPenjual);
+            input.setDouble(6, coorYPenjual);
+            input.setInt(7, statusPengiriman);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new Pengiriman(id, idPesanan, metodePengiriman, postPelanggan, postPenjual, statusPengiriman);
+                    temp = new Pengiriman(id, idPesanan, metodePengiriman, coorXPelanggan, coorYPelanggan, coorXPenjual, coorYPenjual, statusPengiriman);
                 }
             }
         } 
@@ -96,17 +102,19 @@ public class PengirimanDAO {
     }
 
     public boolean editPengiriman(Pengiriman pengiriman) {
-        String command = "UPDATE pengiriman SET idPesanan = ?, metodePengiriman = ?, postPelanggan = ?, postPenjual = ?, statusPengiriman = ? WHERE idPengiriman = ?";
+        String command = "UPDATE pengiriman SET idPesanan = ?, metodePengiriman = ?, coorXPelanggan = ?, coorYPelanggan = ?, coorXPenjual = ?, coorYPenjual = ?, statusPengiriman = ? WHERE idPengiriman = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setInt(1, pengiriman.getIdPesanan());
             input.setInt(2, pengiriman.getMetodePengiriman());
-            input.setInt(3, pengiriman.getPostPelanggan());
-            input.setInt(4, pengiriman.getPostPenjual());
-            input.setInt(5, pengiriman.getStatusPengiriman());
-            input.setInt(6, pengiriman.getIdPengiriman());
+            input.setDouble(3, pengiriman.getCoorXPelanggan());
+            input.setDouble(4, pengiriman.getCoorYPelanggan());
+            input.setDouble(5, pengiriman.getCoorXPenjual());
+            input.setDouble(6, pengiriman.getCoorYPenjual());
+            input.setInt(7, pengiriman.getStatusPengiriman());
+            input.setInt(8, pengiriman.getIdPengiriman());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -137,9 +145,8 @@ public class PengirimanDAO {
         return null;
     }
 
-    public List<Pengiriman> searchPengirimanByIdPesanan(int idPesanan) {
+    public Pengiriman searchPengirimanByIdPesanan(int idPesanan) {
         String command = "SELECT * FROM pengiriman WHERE idPesanan = ?";
-        List<Pengiriman> hasilList = new ArrayList<>();
 
         try (
             Connection connect = DriverManager.getConnection(path);
@@ -148,8 +155,8 @@ public class PengirimanDAO {
             input.setInt(1, idPesanan);
 
             try (ResultSet hasil = input.executeQuery()) {
-                while (hasil.next()) {
-                    hasilList.add(SQLToPengiriman(hasil));
+                if (hasil.next()) {
+                    return SQLToPengiriman(hasil);
                 }
             }
         } 
@@ -157,7 +164,7 @@ public class PengirimanDAO {
             e.printStackTrace();
         }
 
-        return hasilList;
+        return null;
     }
 
     public List<Pengiriman> getAllPengiriman() {

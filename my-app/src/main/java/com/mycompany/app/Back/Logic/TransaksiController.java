@@ -1,0 +1,61 @@
+package com.mycompany.app.Back.Logic;
+
+import com.mycompany.app.Back.DAO.*;
+
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.time.LocalDate;
+
+public class TransaksiController {
+    private TransaksiPesananDAO transaksiPesananDAO;
+    private PesananDAO pesananDAO;
+    private PelangganDAO pelangganDAO;
+    private PenjualDAO penjualDAO;
+
+    public TransaksiController () {
+        this.transaksiPesananDAO = new TransaksiPesananDAO();
+        this.pesananDAO = new PesananDAO();
+        this.pelangganDAO = new PelangganDAO();
+        this.penjualDAO = new PenjualDAO();
+    }
+
+    /**
+     * 
+     * @param idPesanan
+     * @param metodeTransaksi
+     * - isi dengan "SALDO" atau "CASH"
+     * @return
+     * 1 : success
+     * 2 : kurang saldo
+     */
+    public int doTransaksi(int idPesanan, String metodeTransaksi) { 
+        Pesanan pesanan = pesananDAO.searchPesananByID(idPesanan);
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByID(pesanan.getIdPelanggan());
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
+        if (metodeTransaksi.equals("SALDO")) {
+            if (pesanan.getTotalHargaPesanan() > pelanggan.getSaldoPelanggan()) {
+                return 2;
+            }
+            pelanggan.setSaldoPelanggan(pelanggan.getSaldoPelanggan() - pesanan.getTotalHargaPesanan());
+            pelangganDAO.editPelanggan(pelanggan);
+            penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesanan.getTotalHargaPesanan());
+            penjualDAO.editPenjual(penjual);
+            transaksiPesananDAO.createTransaksiPesanan(idPesanan, pesanan.getTanggalPesanan(), "SALDO", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), 1, 2, 1);
+            return 1;
+        }
+        else {
+            transaksiPesananDAO.createTransaksiPesanan(idPesanan, pesanan.getTanggalPesanan(), "TUNAI", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), 1, 2, 1);
+            return 1;
+        }
+    }
+
+    public List<TransaksiPesanan> getRiwayatTransaksiByIDPengguna(int idPengguna, int tipePengguna) {
+        List<TransaksiPesanan> temp = transaksiPesananDAO.searchTransaksiPesananByIDPengguna(idPengguna, tipePengguna);
+        DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        temp.sort(Comparator.comparing(t -> LocalDate.parse(t.getTanggalTransaksi(), timeFormat)));
+        return temp;
+    }
+
+}

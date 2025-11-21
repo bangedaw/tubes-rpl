@@ -5,20 +5,22 @@ public class Penjual {
     private String namaPenjual;
     private String passwordPenjual;
     private int statusPenjual;
-    private int postPenjual;
+    private double coorX;
+    private double coorY;
     private int saldoPenjual;
 
-    public Penjual(int idPenjual, String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual, int saldoPenjual) {
+    public Penjual(int idPenjual, String namaPenjual, String passwordPenjual, int statusPenjual, double coorX, double coorY, int saldoPenjual) {
         this.idPenjual = idPenjual;
         this.namaPenjual = namaPenjual;
         this.passwordPenjual = passwordPenjual;
         this.statusPenjual = statusPenjual;
-        this.postPenjual = postPenjual;
+        this.coorX = coorX;
+        this.coorY = coorY;
         this.saldoPenjual = saldoPenjual;
     }
 
-    public Penjual(String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual, int saldoPenjual) {
-        this(0, namaPenjual, passwordPenjual, statusPenjual, postPenjual, saldoPenjual);
+    public Penjual(String namaPenjual, String passwordPenjual, int statusPenjual, double coorX, double coorY, int saldoPenjual) {
+        this(0, namaPenjual, passwordPenjual, statusPenjual, coorX, coorY, saldoPenjual);
     }
 
     public int getIDPenjual() {
@@ -37,8 +39,12 @@ public class Penjual {
         return statusPenjual;
     }
 
-    public int getPostPenjual() {
-        return postPenjual;
+    public double getCoorX() {
+        return coorX;
+    }
+
+    public double getCoorY() {
+        return coorY;
     }
 
     public int getSaldoPenjual() {
@@ -61,20 +67,25 @@ public class Penjual {
         this.statusPenjual = statusPenjual;
     }
 
-    public void setPostPenjual(int postPenjual) {
-        this.postPenjual = postPenjual;
+    public void setCoorX(double coorX) {
+        this.coorX = coorX;
+    }
+
+    public void setCoorY(double coorY) {
+        this.coorY = coorY;
     }
 
     public void setSaldoPenjual(int saldoPenjual) {
         this.saldoPenjual = saldoPenjual;
     }
 
-    public void createPenjualLocal(int idPenjual, String namaPenjual, String passwordPenjual, int statusPenjual, int postPenjual, int saldoPenjual) {
+    public void createPenjualLocal(int idPenjual, String namaPenjual, String passwordPenjual, int statusPenjual, double coorX, double coorY, int saldoPenjual) {
         setIDPenjual(idPenjual);
         setNamaPenjual(namaPenjual);
         setPasswordPenjual(passwordPenjual);
         setStatusPenjual(statusPenjual);
-        setPostPenjual(postPenjual);
+        setCoorX(coorX);
+        setCoorY(coorY);
         setSaldoPenjual(saldoPenjual);
     }
 }

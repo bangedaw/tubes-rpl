@@ -4,19 +4,21 @@ public class Pelanggan {
     private int idPelanggan;
     private String namaPelanggan;
     private String passwordPelanggan;
-    private int postPelanggan;
+    private double coorX;
+    private double coorY;
     private int saldoPelanggan;
 
-    public Pelanggan(int idPelanggan, String namaPelanggan, String passwordPelanggan, int postPelanggan, int saldoPelanggan) {
+    public Pelanggan(int idPelanggan, String namaPelanggan, String passwordPelanggan, double coorX, double coorY, int saldoPelanggan) {
         this.idPelanggan = idPelanggan;
         this.namaPelanggan = namaPelanggan;
         this.passwordPelanggan = passwordPelanggan;
-        this.postPelanggan = postPelanggan;
+        this.coorX = coorX;
+        this.coorY = coorY;
         this.saldoPelanggan = saldoPelanggan;
     }
 
-    public Pelanggan(String namaPelanggan, String passwordPelanggan, int postPelanggan, int saldoPelanggan) {
-        this(0, namaPelanggan, passwordPelanggan, postPelanggan, saldoPelanggan);
+    public Pelanggan(String namaPelanggan, String passwordPelanggan, double coorX, double coorY, int saldoPelanggan) {
+        this(0, namaPelanggan, passwordPelanggan, coorX, coorY, saldoPelanggan);
     }
 
     public int getIdPelanggan() {
@@ -31,8 +33,12 @@ public class Pelanggan {
         return passwordPelanggan;
     }
 
-    public int getPostPelanggan() {
-        return postPelanggan;
+    public double getCoorX() {
+        return coorX;
+    }
+
+    public double getCoorY() {
+        return coorY;
     }
 
     public int getSaldoPelanggan() {
@@ -51,19 +57,24 @@ public class Pelanggan {
         this.passwordPelanggan = passwordPelanggan;
     }
 
-    public void setPostPelanggan(int postPelanggan) {
-        this.postPelanggan = postPelanggan;
+    public void setCoorX(double coorX) {
+        this.coorX = coorX;
+    }
+
+    public void setCoorY(double coorY) {
+        this.coorY = coorY;
     }
 
     public void setSaldoPelanggan(int saldoPelanggan) {
         this.saldoPelanggan = saldoPelanggan;
     }
 
-    public void createPelangganLocal(int idPelanggan, String namaPelanggan, String passwordPelanggan, int postPelanggan, int saldoPelanggan) {
+    public void createPelangganLocal(int idPelanggan, String namaPelanggan, String passwordPelanggan, double coorX, double coorY, int saldoPelanggan) {
         setIdPelanggan(idPelanggan);
         setNamaPelanggan(namaPelanggan);
         setPasswordPelanggan(passwordPelanggan);
-        setPostPelanggan(postPelanggan);
+        setCoorX(coorX);
+        setCoorY(coorY);
         setSaldoPelanggan(saldoPelanggan);
     }
 }

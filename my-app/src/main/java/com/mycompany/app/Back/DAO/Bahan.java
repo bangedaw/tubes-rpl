@@ -8,8 +8,9 @@ public class Bahan {
     private int stok;
     private int harga;
     private String imagePath;
+    private int viewBahan;
 
-    public Bahan(int idPenjual, String namaPenjual, int idBahan, String namaBahan, int stok, int harga, String imagePath) {
+    public Bahan(int idPenjual, String namaPenjual, int idBahan, String namaBahan, int stok, int harga, String imagePath, int viewBahan) {
         this.idPenjual = idPenjual;
         this.namaPenjual = namaPenjual;
         this.idBahan = idBahan;
@@ -17,6 +18,7 @@ public class Bahan {
         this.stok = stok;
         this.harga = harga;
         this.imagePath = imagePath;
+        this.viewBahan = viewBahan;
     }
 
     public int getIdPenjual() {
@@ -47,6 +49,10 @@ public class Bahan {
         return imagePath;
     }
 
+    public int getViewBahan() {
+        return viewBahan;
+    }
+
     public void setIdPenjual(int idPenjual) {
         this.idPenjual = idPenjual;
     }
@@ -75,7 +81,11 @@ public class Bahan {
         this.imagePath = imagePath;
     }
 
-    public void createBahanLocal(int idPenjual, String namaPenjual, int idBahan, String namaBahan, int stok, int harga, String imagePath) {
+    public void setViewBahan(int viewBahan) {
+        this.viewBahan = viewBahan;
+    }
+
+    public void createBahanLocal(int idPenjual, String namaPenjual, int idBahan, String namaBahan, int stok, int harga, String imagePath, int viewBahan) {
         setIdPenjual(idPenjual);
         setNamaPenjual(namaPenjual);
         setIdBahan(idBahan);
@@ -83,5 +93,6 @@ public class Bahan {
         setStok(stok);
         setHarga(harga);
         setImagePath(imagePath);
+        setViewBahan(viewBahan);
     }
 }

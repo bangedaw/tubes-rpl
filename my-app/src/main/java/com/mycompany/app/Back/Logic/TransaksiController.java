@@ -51,11 +51,21 @@ public class TransaksiController {
         }
     }
 
-    public List<TransaksiPesanan> getRiwayatTransaksiByIDPengguna(int idPengguna, int tipePengguna) {
-        List<TransaksiPesanan> temp = transaksiPesananDAO.searchTransaksiPesananByIDPengguna(idPengguna, tipePengguna);
-        DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        temp.sort(Comparator.comparing(t -> LocalDate.parse(t.getTanggalTransaksi(), timeFormat)));
-        return temp;
-    }
+    public List<TransaksiPesanan> getRiwayatTransaksiByIDPengguna(String namaPengguna) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPengguna);
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPengguna);
 
+        if (pelanggan != null) {
+            List<TransaksiPesanan> temp = transaksiPesananDAO.searchTransaksiPesananByIDPengguna(pelanggan.getIdPelanggan(), 1);
+            DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            temp.sort(Comparator.comparing((TransaksiPesanan t)  -> LocalDate.parse(t.getTanggalTransaksi(), timeFormat)).reversed());
+            return temp;
+        }
+        else {
+            List<TransaksiPesanan> temp = transaksiPesananDAO.searchTransaksiPesananByIDPengguna(penjual.getIDPenjual(), 2);
+            DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            temp.sort(Comparator.comparing((TransaksiPesanan t)  -> LocalDate.parse(t.getTanggalTransaksi(), timeFormat)).reversed());
+            return temp;
+        }
+    }
 }

@@ -21,6 +21,10 @@ public class RegisterController {
     public int registerPelanggan(String namaPelanggan, String passwordPelanggan, Point2D postPelanggan, int saldoPelanggan) {
         int hasil = checkNamePelanggan(namaPelanggan, passwordPelanggan);
 
+        if (postPelanggan == null) {
+            return 5;
+        }
+
         if (hasil == 1) {
 
             pelangganDAO.createPelanggan(namaPelanggan, passwordPelanggan, postPelanggan.getX(), postPelanggan.getY(), saldoPelanggan);
@@ -37,9 +41,6 @@ public class RegisterController {
         else if (hasil == 4){
             // error : password null
             return 4;
-        }
-        else if (postPelanggan == null) {
-            return 5;
         }
         else {
             return 6;

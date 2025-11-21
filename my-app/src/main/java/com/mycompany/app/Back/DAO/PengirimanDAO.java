@@ -145,9 +145,8 @@ public class PengirimanDAO {
         return null;
     }
 
-    public List<Pengiriman> searchPengirimanByIdPesanan(int idPesanan) {
+    public Pengiriman searchPengirimanByIdPesanan(int idPesanan) {
         String command = "SELECT * FROM pengiriman WHERE idPesanan = ?";
-        List<Pengiriman> hasilList = new ArrayList<>();
 
         try (
             Connection connect = DriverManager.getConnection(path);
@@ -156,8 +155,8 @@ public class PengirimanDAO {
             input.setInt(1, idPesanan);
 
             try (ResultSet hasil = input.executeQuery()) {
-                while (hasil.next()) {
-                    hasilList.add(SQLToPengiriman(hasil));
+                if (hasil.next()) {
+                    return SQLToPengiriman(hasil);
                 }
             }
         } 
@@ -165,7 +164,7 @@ public class PengirimanDAO {
             e.printStackTrace();
         }
 
-        return hasilList;
+        return null;
     }
 
     public List<Pengiriman> getAllPengiriman() {

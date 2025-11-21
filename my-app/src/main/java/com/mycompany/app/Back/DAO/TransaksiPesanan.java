@@ -16,6 +16,8 @@ public class TransaksiPesanan {
     private int jenisTransaksi;
 
     // tipe tujuan dan sumber : 1 - Pelanggan, 2 - Penjual
+    // jenis transaksi : (?)
+    // metode transaksi : "SALDO", "CASH"
 
     public TransaksiPesanan(int idTransaksi, int idPesanan, String tanggalTransaksi, String metodeTransaksi, int nominalTransaksi, String statusTransaksi, int idSumber, String namaSumber, int idTujuan, String namaTujuan, int tipeSumber, int tipeTujuan, int jenisTransaksi) {
         this.idTransaksi = idTransaksi;

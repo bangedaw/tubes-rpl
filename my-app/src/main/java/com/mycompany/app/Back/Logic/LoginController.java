@@ -4,6 +4,8 @@ import com.mycompany.app.Back.DAO.*;
 public class LoginController {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
+    private Pelanggan hasilPelanggan;
+    private Penjual hasilPenjual;
 
     public LoginController () {
         this.pelangganDAO = new PelangganDAO();
@@ -28,8 +30,8 @@ public class LoginController {
             return 4;
         }
 
-        Pelanggan hasilPelanggan = pelangganDAO.searchPelangganByName(namaPengguna);
-        Penjual hasilPenjual = penjualDAO.searchPenjualByName(namaPengguna);
+        this.hasilPelanggan = pelangganDAO.searchPelangganByName(namaPengguna);
+        this.hasilPenjual = penjualDAO.searchPenjualByName(namaPengguna);
 
         if (hasilPelanggan != null) {
             if (!hasilPelanggan.getPasswordPelanggan().equals(passwordPengguna)) {
@@ -45,6 +47,20 @@ public class LoginController {
             return 1;
         }
         return 2;
+    }
+
+    /**
+     * 
+     * @return
+     * 1 - pelanggan, 2 - penjual
+     */
+    public int getTipePengguna() {
+        if (hasilPelanggan != null) {
+            return 1;
+        }
+        else {
+            return 2;
+        }
     }
 
 }

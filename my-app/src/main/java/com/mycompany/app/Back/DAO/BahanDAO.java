@@ -21,7 +21,8 @@ public class BahanDAO {
                     stok           INTEGER NOT NULL,
                     harga          INTEGER NOT NULL,
                     imagePath      TEXT,
-                    viewBahan      INTEGER NOT NULL DEFAULT 0
+                    viewBahan      INTEGER NOT NULL DEFAULT 0,
+                    deskripsiBahan TEXT
                 );
                 """;
         try (
@@ -44,12 +45,13 @@ public class BahanDAO {
         int harga = res.getInt("harga");
         String imagePath = res.getString("imagePath");
         int viewBahan = res.getInt("viewBahan");
+        String deskripsiBahan = res.getString("deskripsiBahan");
 
-        return new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath, viewBahan);
+        return new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath, viewBahan, deskripsiBahan);
     }
 
-    public Bahan createBahan(int idPenjual, String namaPenjual, String namaBahan, int stok, int harga, String imagePath, int viewBahan) {
-        String command = "INSERT INTO bahan(idPenjual, namaPenjual, namaBahan, stok, harga, imagePath, viewBahan) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    public Bahan createBahan(int idPenjual, String namaPenjual, String namaBahan, int stok, int harga, String imagePath, int viewBahan, String deskripsiBahan) {
+        String command = "INSERT INTO bahan(idPenjual, namaPenjual, namaBahan, stok, harga, imagePath, viewBahan, deskripsiBahan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         Bahan temp = null;
 
@@ -64,12 +66,13 @@ public class BahanDAO {
             input.setInt(5, harga);
             input.setString(6, imagePath);
             input.setInt(7, viewBahan);
+            input.setString(8, deskripsiBahan);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int idBahan = hasil.getInt(1);
-                    temp = new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath, viewBahan);
+                    temp = new Bahan(idPenjual, namaPenjual, idBahan, namaBahan, stok, harga, imagePath, viewBahan, deskripsiBahan);
                 }
             }
         } 
@@ -97,7 +100,7 @@ public class BahanDAO {
     }
 
     public boolean editBahan(Bahan bahan) {
-        String command = "UPDATE bahan SET idPenjual = ?, namaPenjual = ?, namaBahan = ?, stok = ?, harga = ?, imagePath = ?, viewBahan = ? WHERE idBahan = ?";
+        String command = "UPDATE bahan SET idPenjual = ?, namaPenjual = ?, namaBahan = ?, stok = ?, harga = ?, imagePath = ?, viewBahan = ?, deskripsiBahan = ? WHERE idBahan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -109,7 +112,8 @@ public class BahanDAO {
             input.setInt(5, bahan.getHarga());
             input.setString(6, bahan.getImagePath());
             input.setInt(7, bahan.getViewBahan());
-            input.setInt(8, bahan.getIdBahan());
+            input.setString(8, bahan.getDeskripsiBahan());
+            input.setInt(9, bahan.getIdBahan());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -133,7 +137,8 @@ public class BahanDAO {
                     return SQLToBahan(hasil);
                 }
             }
-        } catch (SQLException e) {
+        } 
+        catch (SQLException e) {
             e.printStackTrace();
         }
         return null;
@@ -153,7 +158,8 @@ public class BahanDAO {
                     return SQLToBahan(hasil);
                 }
             }
-        } catch (SQLException e) {
+        } 
+        catch (SQLException e) {
             e.printStackTrace();
         }
         return null;
@@ -173,7 +179,7 @@ public class BahanDAO {
                     hasil.add(SQLToBahan(success));
                 }
             }
-        }
+        } 
         catch (SQLException e) {
             e.printStackTrace();
         }
@@ -191,7 +197,8 @@ public class BahanDAO {
             while (success.next()) {
                 hasil.add(SQLToBahan(success));
             }
-        } catch (SQLException e) {
+        } 
+        catch (SQLException e) {
             e.printStackTrace();
         }
 
@@ -213,7 +220,7 @@ public class BahanDAO {
                     hasil.add(SQLToBahan(success));
                 }
             }
-        }
+        } 
         catch (SQLException e) {
             e.printStackTrace();
         }

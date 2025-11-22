@@ -16,13 +16,16 @@ public class BalasanUlasanDAO {
         initTable();
     }
 
-    private void initTable() {
+private void initTable() {
         String command = """
                 CREATE TABLE IF NOT EXISTS balasanUlasan(
                     idBalasan        INTEGER PRIMARY KEY AUTOINCREMENT,
                     idPenjual        INTEGER NOT NULL,
                     idPelanggan      INTEGER NOT NULL,
                     idUlasan         INTEGER NOT NULL,
+                    idPesanan        INTEGER NOT NULL,
+                    namaPenjual      TEXT NOT NULL,
+                    namaPelanggan    TEXT NOT NULL,
                     isiBalasan       TEXT NOT NULL,
                     tanggalBalasan   TEXT NOT NULL
                 );
@@ -43,14 +46,18 @@ public class BalasanUlasanDAO {
         int idPenjual = res.getInt("idPenjual");
         int idPelanggan = res.getInt("idPelanggan");
         int idUlasan = res.getInt("idUlasan");
+        int idPesanan = res.getInt("idPesanan");
+        String namaPenjual = res.getString("namaPenjual");
+        String namaPelanggan = res.getString("namaPelanggan");
         String isiBalasan = res.getString("isiBalasan");
         String tanggalBalasan = res.getString("tanggalBalasan");
 
-        return new BalasanUlasan(idBalasan, idPenjual, idPelanggan, idUlasan, isiBalasan, tanggalBalasan);
+        return new BalasanUlasan(idBalasan, idPenjual, idPelanggan, idUlasan, idPesanan, namaPenjual, namaPelanggan, isiBalasan, tanggalBalasan);
     }
 
-    public BalasanUlasan createBalasanUlasan(int idPenjual, int idPelanggan, int idUlasan, String isiBalasan, String tanggalBalasan) {
-        String command = "INSERT INTO balasanUlasan(idPenjual, idPelanggan, idUlasan, isiBalasan, tanggalBalasan) VALUES (?, ?, ?, ?, ?)";
+    public BalasanUlasan createBalasanUlasan(int idPenjual, int idPelanggan, int idUlasan, int idPesanan, String namaPenjual, String namaPelanggan, String isiBalasan, String tanggalBalasan) {
+
+        String command = "INSERT INTO balasanUlasan(idPenjual, idPelanggan, idUlasan, idPesanan, namaPenjual, namaPelanggan, isiBalasan, tanggalBalasan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         BalasanUlasan temp = null;
 
@@ -61,14 +68,17 @@ public class BalasanUlasanDAO {
             input.setInt(1, idPenjual);
             input.setInt(2, idPelanggan);
             input.setInt(3, idUlasan);
-            input.setString(4, isiBalasan);
-            input.setString(5, tanggalBalasan);
+            input.setInt(4, idPesanan);
+            input.setString(5, namaPenjual);
+            input.setString(6, namaPelanggan);
+            input.setString(7, isiBalasan);
+            input.setString(8, tanggalBalasan);
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new BalasanUlasan(id, idPenjual, idPelanggan, idUlasan, isiBalasan, tanggalBalasan);
+                    temp = new BalasanUlasan(id, idPenjual, idPelanggan, idUlasan, idPesanan, namaPenjual, namaPelanggan, isiBalasan, tanggalBalasan);
                 }
             }
         } 
@@ -96,7 +106,7 @@ public class BalasanUlasanDAO {
     }
 
     public boolean editBalasanUlasan(BalasanUlasan balasan) {
-        String command = "UPDATE balasanUlasan SET idPenjual = ?, idPelanggan = ?, idUlasan = ?, isiBalasan = ?, tanggalBalasan = ? WHERE idBalasan = ?";
+        String command = "UPDATE balasanUlasan SET idPenjual = ?, idPelanggan = ?, idUlasan = ?, idPesanan = ?, namaPenjual = ?, namaPelanggan = ?, isiBalasan = ?, tanggalBalasan = ? WHERE idBalasan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -104,10 +114,12 @@ public class BalasanUlasanDAO {
             input.setInt(1, balasan.getIdPenjual());
             input.setInt(2, balasan.getIdPelanggan());
             input.setInt(3, balasan.getIdUlasan());
-            input.setString(4, balasan.getIsiBalasan());
-            input.setString(5, balasan.getTanggalBalasan());
-            input.setInt(6, balasan.getIdBalasan());
-
+            input.setInt(4, balasan.getIdPesanan());
+            input.setString(5, balasan.getNamaPenjual());
+            input.setString(6, balasan.getNamaPelanggan());
+            input.setString(7, balasan.getIsiBalasan());
+            input.setString(8, balasan.getTanggalBalasan());
+            input.setInt(9, balasan.getIdBalasan());
             int success = input.executeUpdate();
             return success > 0;
         } 
@@ -124,7 +136,6 @@ public class BalasanUlasanDAO {
             PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setInt(1, idBalasan);
-
             try (ResultSet hasil = input.executeQuery()) {
                 if (hasil.next()) {
                     return SQLToBalasanUlasan(hasil);
@@ -137,27 +148,42 @@ public class BalasanUlasanDAO {
         return null;
     }
 
-    public List<BalasanUlasan> searchBalasanUlasanByIdUlasan(int idUlasan) {
-        String command = "SELECT * FROM balasanUlasan WHERE idUlasan = ?";
-        List<BalasanUlasan> hasilList = new ArrayList<>();
-
+    public BalasanUlasan searchBalasanUlasanByIDPesanan(int idPesanan) {
+        String command = "SELECT * FROM balasanUlasan WHERE idPesanan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
         ) {
-            input.setInt(1, idUlasan);
-
+            input.setInt(1, idPesanan);
             try (ResultSet hasil = input.executeQuery()) {
-                while (hasil.next()) {
-                    hasilList.add(SQLToBalasanUlasan(hasil));
+                if (hasil.next()) {
+                    return SQLToBalasanUlasan(hasil);
                 }
             }
         } 
         catch (SQLException e) {
             e.printStackTrace();
         }
+        return null;
+    }
 
-        return hasilList;
+    public BalasanUlasan searchBalasanUlasanByIDUlasan(int idUlasan) {
+        String command = "SELECT * FROM balasanUlasan WHERE idUlasan = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setInt(1, idUlasan);
+            try (ResultSet hasil = input.executeQuery()) {
+                if (hasil.next()) {
+                    return SQLToBalasanUlasan(hasil);
+                }
+            }
+        } 
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public List<BalasanUlasan> getAllBalasanUlasan() {
@@ -175,7 +201,7 @@ public class BalasanUlasanDAO {
         catch (SQLException e) {
             e.printStackTrace();
         }
-
         return hasil;
     }
+
 }

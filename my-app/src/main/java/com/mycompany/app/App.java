@@ -3,19 +3,25 @@ package com.mycompany.app;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import com.mycompany.app.Front.LoginRegisterApp;
-import com.mycompany.app.Front.SaldoPage;
+
+import com.mycompany.app.Front.ProfilPenjualPage;
+// import com.mycompany.app.Front.LoginRegisterApp;
+// import com.mycompany.app.Front.SaldoPage;
+
 
 public class App extends Application {
     @Override
     public void start(Stage stage) {
-        LoginRegisterApp login = new LoginRegisterApp();
+        // LoginRegisterApp login = new LoginRegisterApp();
         //SaldoPage saldo = new SaldoPage();
-         Scene scene = login.getLoginScene(stage);
+        //  Scene scene = login.getLoginScene(stage);
         //Scene scene = saldo.getSaldoScene(stage, "Pelanggan", "Drixy", "44");
 
+        ProfilPenjualPage profil = new ProfilPenjualPage();
+        Scene scene = profil.getProfilScene(stage, "Penjual", "NamaTokoMu", "44");
+
         stage.setScene(scene);
-        stage.setTitle("Login System");
+        stage.setTitle("Tampilan Penjual");
         stage.show();
     }
 

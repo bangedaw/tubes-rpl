@@ -1,12 +1,13 @@
 package com.mycompany.app;
 
+import com.mycompany.app.Front.ProfilPenjualPage;
+import com.mycompany.app.Front.UlasanPelanggan;
+// import com.mycompany.app.Front.LoginRegisterApp;
+// import com.mycompany.app.Front.SaldoPage;
+
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
-import com.mycompany.app.Front.ProfilPenjualPage;
-// import com.mycompany.app.Front.LoginRegisterApp;
-// import com.mycompany.app.Front.SaldoPage;
 
 
 public class App extends Application {
@@ -19,6 +20,11 @@ public class App extends Application {
 
         ProfilPenjualPage profil = new ProfilPenjualPage();
         Scene scene = profil.getProfilScene(stage, "Penjual", "NamaTokoMu", "44");
+
+
+        // UlasanPelanggan ulasan = new UlasanPelanggan();
+        // Scene scene = ulasan.getUlasanScene(stage, "Penjual", "NamaTokoMu", "44");
+
 
         stage.setScene(scene);
         stage.setTitle("Tampilan Penjual");

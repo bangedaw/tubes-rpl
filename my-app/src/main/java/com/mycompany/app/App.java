@@ -21,20 +21,6 @@ public class App extends Application {
     private BahanDAO bahanDAO = new BahanDAO();
     private dummyDataCreator dummyDataCreator = new dummyDataCreator();
 
-    // sekarang initDummy mengembalikan Bahan yg dibuat, biar bisa dipakai ke FoodInspectionPage
-    // public Bahan initDummy() {
-    //     Bahan bahan = bahanDAO.createBahan(
-    //         1,                  // idPenjual
-    //         "Krisbar",                // namaPenjual
-    //         "Mie Ayam",         // namaBahan
-    //         5,                  // stok
-    //         10000,              // harga
-    //         "/Bahan/mi2.jpg",   // imagePath
-    //         6                   // viewBahan
-    //     );
-    //     return bahan;
-    // }
-
     public App() {
         this.TransaksiPesananDAO = new TransaksiPesananDAO();
         this.BahanDAO = new BahanDAO();
@@ -46,10 +32,8 @@ public class App extends Application {
         //FoodInspectionPage food = new FoodInspectionPage();
         // Scene scene = login.getLoginScene(stage);
 
-        // pakai dummy bahan untuk testing FoodInspectionPage
         // Bahan dummyBahan = initDummy();
 
-        // method ini sesuai dengan signaturenya:
         // public static Scene getFoodInspectionScene(Stage stage, Bahan bahan, Scene previousScene)
         Scene scene = login.getLoginScene(stage);
 

@@ -1,10 +1,20 @@
 package com.mycompany.app.Front;
 
+import com.mycompany.app.Back.DAO.PelangganDAO;
+import com.mycompany.app.Back.DAO.PenjualDAO;
+import com.mycompany.app.Back.DAO.TransaksiPesanan;
+import com.mycompany.app.Back.Logic.TransaksiController;
+import com.mycompany.app.Back.Logic.SaldoController;
+
+import java.util.List;
+
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.ColorAdjust;
@@ -13,6 +23,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Popup;
@@ -20,9 +31,252 @@ import javafx.stage.Stage;
 
 public class SaldoPage {
 
-    public Scene getSaldoScene(Stage stage, String userType, String usernameStr, String userIdStr) {
+    public Scene getSaldoScene(Stage stage, String userType, String usernameStr) {
+
+        SaldoController saldoController = new SaldoController();
+        final int[] currentSaldo = new int[1];
+        final Label[] balanceValueRef = new Label[1];
+
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f4f5f7;");
+        StackPane wrapper = new StackPane();
+
+        Rectangle dimLayer = new Rectangle();
+        dimLayer.setFill(Color.rgb(0, 0, 0, 0.45));
+        dimLayer.widthProperty().bind(wrapper.widthProperty());
+        dimLayer.heightProperty().bind(wrapper.heightProperty());
+        dimLayer.setVisible(false);
+        dimLayer.setMouseTransparent(false);
+
+        VBox popupCard = new VBox(20);
+        popupCard.setPadding(new Insets(20));
+        popupCard.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 20, 0, 0, 6);"
+        );
+        popupCard.setMaxWidth(360);
+        popupCard.setMaxHeight((400));
+        popupCard.setAlignment(Pos.CENTER);
+
+        Label rpLabel = new Label("Rp");
+        rpLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 32));
+
+        Label amountLabel = new Label("+0");
+        amountLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 32));
+
+        final String[] currentAmount = new String[] { "0" };
+        final boolean[] isWithdrawMode = new boolean[] { false };
+
+        Region headerSpacerLeft = new Region();
+        Region headerSpacerRight = new Region();
+        HBox.setHgrow(headerSpacerLeft, Priority.ALWAYS);
+        HBox.setHgrow(headerSpacerRight, Priority.ALWAYS);
+
+        Label closeLabel = new Label("X");
+        closeLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 22));
+        closeLabel.setTextFill(Color.GRAY);
+        closeLabel.setCursor(Cursor.HAND);
+
+        HBox headerPopup = new HBox(10, rpLabel, headerSpacerLeft, amountLabel, headerSpacerRight, closeLabel);
+        headerPopup.setAlignment(Pos.CENTER_LEFT);
+
+        Region separator = new Region();
+        separator.setPrefHeight(1);
+        separator.setStyle("-fx-background-color: #dddddd;");
+
+        GridPane keypad = new GridPane();
+        keypad.setHgap(12);
+        keypad.setVgap(12);
+
+        String keypadStyle =
+                "-fx-background-color: #e0e0e0;" +
+                        "-fx-font-size: 18;" +
+                        "-fx-font-family: 'Century Gothic';" +
+                        "-fx-background-radius: 4;" +
+                        "-fx-pref-width: 90;" +
+                        "-fx-pref-height: 55;";
+
+        java.util.function.Consumer<String> refreshAmount = value -> {
+            boolean withdraw = isWithdrawMode[0];
+
+            if (value == null || value.isEmpty() || "0".equals(value)) {
+                amountLabel.setText((withdraw ? "-" : "+") + "0");
+            } else {
+                amountLabel.setText((withdraw ? "-" : "+") + value);
+            }
+        };
+
+        int num = 1;
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                Button b = new Button(String.valueOf(num++));
+                b.setStyle(keypadStyle);
+
+                b.setOnAction(ev -> {
+                    String digit = b.getText();
+                    if ("0".equals(currentAmount[0])) {
+                        currentAmount[0] = digit;
+                    } else {
+                        currentAmount[0] += digit;
+                    }
+                    refreshAmount.accept(currentAmount[0]);
+                });
+
+                keypad.add(b, col, row);
+            }
+        }
+
+        Button deleteBtn = new Button("⌫");
+        deleteBtn.setStyle(
+                "-fx-background-color: #ff5722;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 18;" +
+                        "-fx-font-family: 'Century Gothic';" +
+                        "-fx-background-radius: 4;" +
+                        "-fx-pref-width: 90;" +
+                        "-fx-pref-height: 55;"
+        );
+
+        deleteBtn.setOnAction(ev -> {
+            if (currentAmount[0].length() > 1) {
+                currentAmount[0] = currentAmount[0]
+                        .substring(0, currentAmount[0].length() - 1);
+            } else {
+                currentAmount[0] = "0";
+            }
+            refreshAmount.accept(currentAmount[0]);
+        });
+
+        Button zeroBtn = new Button("0");
+        zeroBtn.setStyle(keypadStyle);
+        zeroBtn.setOnAction(ev -> {
+            if (!"0".equals(currentAmount[0])) {
+                currentAmount[0] += "0";
+                refreshAmount.accept(currentAmount[0]);
+            }
+        });
+
+        Button okBtn = new Button("✓");
+        okBtn.setStyle(
+                "-fx-background-color: #4caf50;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 18;" +
+                        "-fx-font-family: 'Century Gothic';" +
+                        "-fx-background-radius: 4;" +
+                        "-fx-pref-width: 90;" +
+                        "-fx-pref-height: 55;"
+        );
+
+        popupCard.getChildren().addAll(headerPopup, separator, new HBox(keypad));
+        HBox keypadWrapper = new HBox(keypad);
+        keypadWrapper.setAlignment(Pos.CENTER);
+        keypadWrapper.setPadding(new Insets(10, 0, 0, 0));
+        popupCard.getChildren().set(2, keypadWrapper);
+
+        StackPane popupContainer = new StackPane(popupCard);
+        popupContainer.setAlignment(Pos.CENTER);
+        popupContainer.setVisible(false);
+
+        okBtn.setOnAction(ev -> {
+            int nominal = 0;
+            try {
+                nominal = Integer.parseInt(currentAmount[0]);
+            } catch (NumberFormatException ex) {
+                nominal = 0;
+            }
+
+            if (nominal <= 0) {
+                dimLayer.setVisible(false);
+                popupContainer.setVisible(false);
+                return;
+            }
+
+            if (isWithdrawMode[0]) {
+                int result = saldoController.withdrawSaldo(usernameStr, nominal);
+
+                if (result == 1) {
+                    currentSaldo[0] -= nominal;
+                    balanceValueRef[0].setText("Rp " + currentSaldo[0]);
+                    dimLayer.setVisible(false);
+                    popupContainer.setVisible(false);
+                } else if (result == 2) {
+                    Popup warnPopup = new Popup();
+
+                    VBox box = new VBox(16);
+                    box.setAlignment(Pos.CENTER);
+                    box.setPadding(new Insets(24));
+                    box.setStyle(
+                            "-fx-background-color: white;" +
+                                    "-fx-background-radius: 14;" +
+                                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 20, 0, 0, 6);"
+                    );
+                    box.setPrefWidth(380);
+                    box.setMinWidth(380);
+
+                    Label titleLbl = new Label("Tarik Saldo");
+                    titleLbl.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
+                    titleLbl.setTextFill(Color.web("#333333"));
+
+                    Label msgLbl = new Label("Saldo kamu tidak cukup untuk menarik Rp " + nominal + ".");
+                    msgLbl.setFont(Font.font("Century Gothic", 14));
+                    msgLbl.setTextFill(Color.web("#555555"));
+                    msgLbl.setWrapText(true);
+                    msgLbl.setMaxWidth(340);
+
+                    Button okBtnPopup = new Button("OK");
+                    okBtnPopup.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 14));
+                    okBtnPopup.setCursor(Cursor.HAND);
+                    okBtnPopup.setStyle(
+                            "-fx-background-color: #1f7a3b;" +
+                                    "-fx-text-fill: white;" +
+                                    "-fx-background-radius: 20;" +
+                                    "-fx-padding: 6 24 6 24;"
+                    );
+                    okBtnPopup.setOnAction(e2 -> warnPopup.hide());
+
+                    box.getChildren().addAll(titleLbl, msgLbl, okBtnPopup);
+
+                    box.setOnMouseClicked(e2 -> e2.consume());
+
+                    warnPopup.getContent().add(box);
+                    warnPopup.setAutoHide(true);
+
+                    warnPopup.show(stage);
+
+                    double popupWidth  = warnPopup.getWidth();
+                    double popupHeight = warnPopup.getHeight();
+                    double x = stage.getX() + (stage.getWidth()  - popupWidth)  / 2;
+                    double y = stage.getY() + (stage.getHeight() - popupHeight) / 2;
+
+                    warnPopup.setX(x);
+                    warnPopup.setY(y);
+                }
+
+            } else {
+                int result = saldoController.addSaldo(usernameStr, nominal);
+
+                if (result == 1) {
+                    currentSaldo[0] += nominal;
+                    balanceValueRef[0].setText("Rp " + currentSaldo[0]);
+                    dimLayer.setVisible(false);
+                    popupContainer.setVisible(false);
+                }
+            }
+        });
+
+        keypad.add(deleteBtn, 0, 3);
+        keypad.add(zeroBtn, 1, 3);
+        keypad.add(okBtn, 2, 3);
+
+        closeLabel.setOnMouseClicked(e -> {
+            dimLayer.setVisible(false);
+            popupContainer.setVisible(false);
+        });
+
+        wrapper.getChildren().addAll(root, dimLayer, popupContainer);
+        StackPane.setAlignment(root, Pos.CENTER);
+        StackPane.setAlignment(popupContainer, Pos.CENTER);
 
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
@@ -58,16 +312,29 @@ public class SaldoPage {
         homeLabel.setTextFill(Color.WHITE);
         homeLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label dataTransaksiLabel = new Label("Data Pesanan");
-        dataTransaksiLabel.setTextFill(Color.WHITE);
-        dataTransaksiLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+        Label pesananLabel = new Label();
+        pesananLabel.setTextFill(Color.WHITE);
+        pesananLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
         saldoLabel.setStyle("-fx-underline: true;");
 
-        HBox menuBox = new HBox(30, homeLabel, dataTransaksiLabel, saldoLabel);
+        Label extraMenuLabel = new Label();
+        extraMenuLabel.setTextFill(Color.WHITE);
+        extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            pesananLabel.setText("Pesanan");
+            extraMenuLabel.setText("Keranjang");
+        } else {
+            pesananLabel.setText("Daftar Pesanan");
+            extraMenuLabel.setVisible(false);
+            extraMenuLabel.setManaged(false);
+        }
+
+        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel);
         menuBox.setAlignment(Pos.CENTER);
 
         Label usernameLabel = new Label(usernameStr != null ? usernameStr : "username");
@@ -88,15 +355,35 @@ public class SaldoPage {
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
         homeLabel.setCursor(Cursor.HAND);
-        dataTransaksiLabel.setCursor(Cursor.HAND);
+        pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.DEFAULT);
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            extraMenuLabel.setCursor(Cursor.HAND);
+        }
 
         homeLabel.setOnMouseClicked(e -> {
             HomePage homePage = new HomePage();
-            stage.setScene(homePage.getHomeScene(stage, userType, usernameStr, userIdStr));
+            stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
         });
 
-        Popup profilePopup = createProfilePopup(stage, usernameStr, userIdStr, userType);
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            pesananLabel.setOnMouseClicked(e -> {
+                PesananPage pesananPage = new PesananPage();
+                stage.setScene(pesananPage.getDataPesananScene(stage, userType, usernameStr));
+            });
+
+            extraMenuLabel.setOnMouseClicked(e -> {
+                KeranjangPage keranjangPage = new KeranjangPage();
+                stage.setScene(keranjangPage.getKeranjangScene(stage, userType, usernameStr));
+            });
+        } else {
+            pesananLabel.setOnMouseClicked(e -> {
+                DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
+                stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, usernameStr));
+            });
+        }
+
+        Popup profilePopup = createProfilePopup(stage, usernameStr, userType);
 
         userIcon.setOnMouseClicked(e -> {
             if (profilePopup.isShowing()) {
@@ -127,9 +414,14 @@ public class SaldoPage {
         balanceTitle.setTextFill(Color.WHITE);
         balanceTitle.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 20));
 
-        Label balanceValue = new Label("$1248.75");
+        int saldoAwal = saldoController.getSaldoPengguna(usernameStr);
+        currentSaldo[0] = saldoAwal;
+
+        Label balanceValue = new Label("Rp " + saldoAwal);
         balanceValue.setTextFill(Color.WHITE);
         balanceValue.setFont(Font.font("Century Gothic", FontWeight.BOLD, 32));
+
+        balanceValueRef[0] = balanceValue;
 
         Button topUpBtn = new Button("+ Isi Saldo");
         topUpBtn.setPrefHeight(45);
@@ -143,6 +435,15 @@ public class SaldoPage {
                         "-fx-background-radius: 10;"
         );
 
+        topUpBtn.setOnAction(e -> {
+            currentAmount[0] = "0";
+            isWithdrawMode[0] = false;
+            refreshAmount.accept(currentAmount[0]);
+
+            dimLayer.setVisible(true);
+            popupContainer.setVisible(true);
+        });
+
         Button withdrawBtn = new Button("↗ Tarik Saldo");
         withdrawBtn.setPrefHeight(45);
         withdrawBtn.setMaxWidth(Double.MAX_VALUE);
@@ -155,10 +456,24 @@ public class SaldoPage {
                         "-fx-background-radius: 10;"
         );
 
-        HBox actionBox = new HBox(18, topUpBtn, withdrawBtn);
+        withdrawBtn.setOnAction(e -> {
+            currentAmount[0] = "0";
+            isWithdrawMode[0] = true;
+            refreshAmount.accept(currentAmount[0]);
+
+            dimLayer.setVisible(true);
+            popupContainer.setVisible(true);
+        });
+
+        HBox actionBox;
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            actionBox = new HBox(18, topUpBtn);
+            HBox.setHgrow(topUpBtn, Priority.ALWAYS);
+        } else {
+            actionBox = new HBox(18, withdrawBtn);
+            HBox.setHgrow(withdrawBtn, Priority.ALWAYS);
+        }
         actionBox.setAlignment(Pos.CENTER);
-        HBox.setHgrow(topUpBtn, Priority.ALWAYS);
-        HBox.setHgrow(withdrawBtn, Priority.ALWAYS);
 
         balanceCard.getChildren().addAll(balanceTitle, balanceValue, actionBox);
 
@@ -182,16 +497,37 @@ public class SaldoPage {
         listBox.setSpacing(12);
         listBox.setPadding(new Insets(12, 0, 0, 0));
 
-        listBox.getChildren().add(createTransactionRow(
-                "Payment from Order #1234",
-                "November 12, 2025",
-                "+$24.50"
-        ));
-        listBox.getChildren().add(createTransactionRow(
-                "Payment from Order #1233",
-                "November 11, 2025",
-                "+$18.99"
-        ));
+        TransaksiController transaksiController = new TransaksiController();
+
+        List<TransaksiPesanan> riwayatTransaksi = null;
+        try {
+            riwayatTransaksi = transaksiController.getRiwayatTransaksiByIDPengguna(usernameStr);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+        if (riwayatTransaksi != null && !riwayatTransaksi.isEmpty()) {
+            for (TransaksiPesanan t : riwayatTransaksi) {
+                String title = "Pembayaran dari pesanan id #" + t.getIdPesanan();
+                String date = t.getTanggalTransaksi();
+
+                String amountText;
+                if ("Pelanggan".equalsIgnoreCase(userType)) {
+                    amountText = "-Rp " + t.getNominalTransaksi();
+                } else {
+                    amountText = "+Rp " + t.getNominalTransaksi();
+                }
+
+                listBox.getChildren().add(
+                        createTransactionRow(title, date, amountText)
+                );
+            }
+        } else {
+            Label emptyLabel = new Label("Belum ada transaksi.");
+            emptyLabel.setTextFill(Color.GRAY);
+            emptyLabel.setFont(Font.font("Century Gothic", 13));
+            listBox.getChildren().add(emptyLabel);
+        }
 
         historyCard.getChildren().addAll(historyTitle, historySub, listBox);
 
@@ -200,9 +536,9 @@ public class SaldoPage {
         root.setTop(navbar);
         root.setCenter(centerBox);
 
-        Scene scene = new Scene(root);
-        root.prefWidthProperty().bind(stage.widthProperty());
-        root.prefHeightProperty().bind(stage.heightProperty());
+        Scene scene = new Scene(wrapper);
+        wrapper.prefWidthProperty().bind(stage.widthProperty());
+        wrapper.prefHeightProperty().bind(stage.heightProperty());
 
         return scene;
     }
@@ -244,7 +580,6 @@ public class SaldoPage {
 
     private Popup createProfilePopup(Stage stage,
                                      String usernameText,
-                                     String idText,
                                      String userType) {
         Popup popup = new Popup();
         boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
@@ -262,9 +597,6 @@ public class SaldoPage {
             Label nameLabel = new Label(usernameText);
             nameLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 22));
 
-            Label idLabel = new Label(idText);
-            idLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
-
             Label logoutLabel = new Label("Logout");
             logoutLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
             logoutLabel.setStyle("-fx-text-fill: #ff0000ff;");
@@ -280,13 +612,17 @@ public class SaldoPage {
                 stage.setScene(login.getLoginScene(stage));
             });
 
-            box.getChildren().addAll(nameLabel, idLabel, logoutLabel);
+            box.getChildren().addAll(nameLabel, logoutLabel);
         } else {
             Label profileLabel = new Label("Profile");
             profileLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
-            profileLabel.setTextFill(Color.BLACK);
+            profileLabel.setStyle(
+                    "-fx-text-fill: blue"
+            );
 
             profileLabel.setOnMouseClicked(e -> {
+                ProfilPenjualPage profile = new ProfilPenjualPage();
+                stage.setScene(profile.getProfilScene(stage, userType, usernameText, 200.00));
                 popup.hide();
             });
 

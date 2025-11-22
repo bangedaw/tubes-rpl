@@ -1,9 +1,11 @@
 package com.mycompany.app.Front;
 
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -15,24 +17,21 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Modality;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
-import javafx.scene.control.Alert;
-
 
 import java.io.InputStream;
 
 public class ProfilPenjualPage {
     private Stage ownerStage;
 
-    // Data Keranjang
     private int totalQty = 0;
     private int totalHarga = 0;
-
 
     private HBox cartBar = null;
     private Label cartTextLabel;
 
-    public Scene getProfilScene(Stage stage, String userType, String namaToko, String jarak) {
+    public Scene getProfilScene(Stage stage, String userType, String namaToko, Double jarak) {
         this.ownerStage = stage;
 
         BorderPane root = new BorderPane();
@@ -44,7 +43,9 @@ public class ProfilPenjualPage {
         navbar.setAlignment(Pos.CENTER);
         navbar.setStyle("-fx-background-color: #1f7a3b;");
 
-        Image logoImg = new Image(getClass().getResource("/Logo.png").toExternalForm());
+        Image logoImg = new Image(
+                getClass().getResource("/Logo.png").toExternalForm()
+        );
         ImageView logo = new ImageView(logoImg);
         logo.setFitHeight(50);
         logo.setPreserveRatio(true);
@@ -70,17 +71,16 @@ public class ProfilPenjualPage {
         homeLabel.setTextFill(Color.WHITE);
         homeLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label riwayatLabel = new Label("Data Pesanan");
-        riwayatLabel.setTextFill(Color.WHITE);
-        riwayatLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+        Label pesananLabel = new Label("Daftar Pesanan");
+        pesananLabel.setTextFill(Color.WHITE);
+        pesananLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        HBox menuBox = new HBox(30, homeLabel, riwayatLabel, saldoLabel);
+        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel);
         menuBox.setAlignment(Pos.CENTER);
-
 
         Label username = new Label(namaToko);
         username.setTextFill(Color.WHITE);
@@ -98,22 +98,54 @@ public class ProfilPenjualPage {
         HBox.setHgrow(rightSpacer, Priority.ALWAYS);
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
+        root.setTop(navbar);
 
         homeLabel.setCursor(Cursor.HAND);
-        riwayatLabel.setCursor(Cursor.HAND);
+        pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.HAND);
 
-        // Konten Utama
+        homeLabel.setOnMouseClicked(e -> {
+            HomePage homePage = new HomePage();
+            stage.setScene(homePage.getHomeScene(stage, userType, namaToko));
+        });
+
+        pesananLabel.setOnMouseClicked(e -> {
+            DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
+            stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, namaToko));
+        });
+
+        saldoLabel.setOnMouseClicked(e -> {
+            SaldoPage saldoPage = new SaldoPage();
+            stage.setScene(saldoPage.getSaldoScene(stage, userType, namaToko));
+        });
+
+        Popup profilePopup = createProfilePopup(stage, namaToko, userType);
+
+        userIcon.setOnMouseClicked(e -> {
+            if (profilePopup.isShowing()) {
+                profilePopup.hide();
+            } else {
+                Bounds b = userIcon.localToScreen(userIcon.getBoundsInLocal());
+                double popupWidth = 260;
+                double x = b.getMinX() + b.getWidth() / 2 - popupWidth / 2;
+                double y = b.getMaxY() + 5;
+                profilePopup.show(stage, x, y);
+            }
+        });
+
         VBox centerBox = new VBox(25);
         centerBox.setPadding(new Insets(30, 60, 40, 60));
         centerBox.setAlignment(Pos.TOP_CENTER);
 
-        // Header Toko
         VBox headerCard = new VBox(6);
         headerCard.setPadding(new Insets(18, 20, 18, 20));
         headerCard.setAlignment(Pos.TOP_LEFT);
         headerCard.setMaxWidth(800);
-        headerCard.setStyle("-fx-background-color: white;" + "-fx-background-radius: 20;" + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 10, 0, 0, 3);");
+        headerCard.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 10, 0, 0, 3);"
+        );
 
         Label namaTokoLabel = new Label(namaToko);
         namaTokoLabel.setTextFill(Color.web("#222222"));
@@ -144,7 +176,6 @@ public class ProfilPenjualPage {
         ratingJarakBox.getChildren().addAll(ratingLabel, jumlahUlasanLabel, dotLabel, jarakLabel);
         headerCard.getChildren().addAll(namaTokoLabel, tipeLabel, ratingJarakBox);
 
-        // Ulasan
         Label ulasanTitle = new Label("Ulasan Pembeli");
         ulasanTitle.setTextFill(Color.web("#222222"));
         ulasanTitle.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 18));
@@ -153,18 +184,29 @@ public class ProfilPenjualPage {
         ulasanButton.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 14));
         ulasanButton.setTextFill(Color.WHITE);
         ulasanButton.setCursor(Cursor.HAND);
-        ulasanButton.setStyle("-fx-background-color: #1f7a3b;" + "-fx-background-radius: 20;" + "-fx-padding: 8 18 8 18;");
+        ulasanButton.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-padding: 8 18 8 18;"
+        );
 
         ulasanButton.setOnMouseEntered(e ->
-                ulasanButton.setStyle("-fx-background-color: #176030;" + "-fx-background-radius: 20;" + "-fx-padding: 8 18 8 18;")
+                ulasanButton.setStyle(
+                        "-fx-background-color: #176030;" +
+                                "-fx-background-radius: 20;" +
+                                "-fx-padding: 8 18 8 18;"
+                )
         );
         ulasanButton.setOnMouseExited(e ->
-                ulasanButton.setStyle("-fx-background-color: #1f7a3b;" + "-fx-background-radius: 20;" + "-fx-padding: 8 18 8 18;")
+                ulasanButton.setStyle(
+                        "-fx-background-color: #1f7a3b;" +
+                                "-fx-background-radius: 20;" +
+                                "-fx-padding: 8 18 8 18;"
+                )
         );
 
         ulasanButton.setOnAction(e -> showReviewsPopup(stage, namaToko));
 
-        // Bahan Makanan
         Label menuTitle = new Label("Menu & Bahan Makanan");
         menuTitle.setTextFill(Color.web("#222222"));
         menuTitle.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 18));
@@ -173,9 +215,27 @@ public class ProfilPenjualPage {
         menuList.setMaxWidth(800);
 
         menuList.getChildren().addAll(
-                createFoodCard("BPK (Babi Panggang Karo)", "Rp 35.000", "Stok: 8 porsi", "bpk.jpg", "Daging babi panggang khas Karo dengan kulit garing, disajikan dengan daun ubi tumbuk dan sambal khas."),
-                createFoodCard("Mi Sop Kampung", "Rp 18.000", "Stok: 15 mangkuk", "mi_sop.jpeg", "Campuran mi kuning dan bihun dalam kuah kaldu ayam rempah, lengkap dengan suwiran ayam dan kerupuk merah."),
-                createFoodCard("Mi Keriting Siantar", "Rp 22.000", "Stok: 10 porsi", "mi_siantar.jpg", "Mi telur keriting khas Siantar dengan topping daging merah, pangsit, dan bawang goreng melimpah.")
+                createFoodCard(
+                        "BPK (Babi Panggang Karo)",
+                        "Rp 35.000",
+                        "Stok: 8 porsi",
+                        "bpk.jpg",
+                        "Daging babi panggang khas Karo dengan kulit garing, disajikan dengan daun ubi tumbuk dan sambal khas."
+                ),
+                createFoodCard(
+                        "Mi Sop Kampung",
+                        "Rp 18.000",
+                        "Stok: 15 mangkuk",
+                        "mi_sop.jpeg",
+                        "Campuran mi kuning dan bihun dalam kuah kaldu ayam rempah, lengkap dengan suwiran ayam dan kerupuk merah."
+                ),
+                createFoodCard(
+                        "Mi Keriting Siantar",
+                        "Rp 22.000",
+                        "Stok: 10 porsi",
+                        "mi_siantar.jpg",
+                        "Mi telur keriting khas Siantar dengan topping daging merah, pangsit, dan bawang goreng melimpah."
+                )
         );
 
         centerBox.getChildren().addAll(headerCard, ulasanTitle, ulasanButton, menuTitle, menuList);
@@ -186,9 +246,6 @@ public class ProfilPenjualPage {
         mainScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         mainScroll.setStyle("-fx-background-color: transparent;");
 
-        root.setTop(navbar);
-
-        //Keranjang
         StackPane wrapper = new StackPane();
         wrapper.getChildren().addAll(mainScroll);
 
@@ -202,10 +259,13 @@ public class ProfilPenjualPage {
 
         root.setCenter(wrapper);
 
-        return new Scene(root, 400, 650);
+        Scene scene = new Scene(root);
+        root.prefWidthProperty().bind(stage.widthProperty());
+        root.prefHeightProperty().bind(stage.heightProperty());
+
+        return scene;
     }
 
-    // Pop Up Ulasan
     private void showReviewsPopup(Stage owner, String namaToko) {
         Stage dialog = new Stage();
         dialog.initOwner(owner);
@@ -242,7 +302,11 @@ public class ProfilPenjualPage {
         closeBtn.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 13));
         closeBtn.setTextFill(Color.WHITE);
         closeBtn.setCursor(Cursor.HAND);
-        closeBtn.setStyle("-fx-background-color: #1f7a3b;" + "-fx-background-radius: 18;" + "-fx-padding: 6 18 6 18;");
+        closeBtn.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                        "-fx-background-radius: 18;" +
+                        "-fx-padding: 6 18 6 18;"
+        );
         closeBtn.setOnAction(e -> dialog.close());
 
         root.getChildren().addAll(title, scroll, closeBtn);
@@ -252,9 +316,10 @@ public class ProfilPenjualPage {
         dialog.showAndWait();
     }
 
-    // Pop Up Detail
-    private void showFoodDetailPopup(String namaMenu, String harga, int[] stokRef, String stokTemplate, Label stokLabelMain, String fileGambar, String deskripsi) {
-                      
+    private void showFoodDetailPopup(String namaMenu, String harga, int[] stokRef,
+                                     String stokTemplate, Label stokLabelMain,
+                                     String fileGambar, String deskripsi) {
+
         Stage dialog = new Stage();
         dialog.initOwner(ownerStage);
         dialog.initModality(Modality.APPLICATION_MODAL);
@@ -278,7 +343,11 @@ public class ProfilPenjualPage {
         closeBtn.setFont(Font.font("Century Gothic", FontWeight.BOLD, 12));
         closeBtn.setTextFill(Color.web("#555555"));
         closeBtn.setCursor(Cursor.HAND);
-        closeBtn.setStyle("-fx-background-color: transparent;" + "-fx-background-radius: 50;" + "-fx-padding: 2 6 2 6;");
+        closeBtn.setStyle(
+                "-fx-background-color: transparent;" +
+                        "-fx-background-radius: 50;" +
+                        "-fx-padding: 2 6 2 6;"
+        );
         closeBtn.setOnAction(e -> dialog.close());
 
         topBar.getChildren().addAll(titleLabel, spacer, closeBtn);
@@ -308,7 +377,6 @@ public class ProfilPenjualPage {
         descLabel.setFont(Font.font("Century Gothic", 13));
 
         centerBox.getChildren().addAll(imageView, hargaLabel, stokLabelPopup, descLabel);
-
         root.setCenter(centerBox);
 
         VBox bottomBox = new VBox(10);
@@ -327,8 +395,17 @@ public class ProfilPenjualPage {
         minusBtn.setCursor(Cursor.HAND);
         plusBtn.setCursor(Cursor.HAND);
 
-        minusBtn.setStyle("-fx-background-color: #e0e0e0;" + "-fx-background-radius: 50;" + "-fx-padding: 2 10 2 10;");
-        plusBtn.setStyle("-fx-background-color: #1f7a3b;" + "-fx-text-fill: white;" + "-fx-background-radius: 50;" + "-fx-padding: 2 10 2 10;");
+        minusBtn.setStyle(
+                "-fx-background-color: #e0e0e0;" +
+                        "-fx-background-radius: 50;" +
+                        "-fx-padding: 2 10 2 10;"
+        );
+        plusBtn.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 50;" +
+                        "-fx-padding: 2 10 2 10;"
+        );
 
         Label qtyValue = new Label("1");
         qtyValue.setTextFill(Color.web("#222222"));
@@ -341,20 +418,21 @@ public class ProfilPenjualPage {
                 qtyValue.setText(String.valueOf(qty[0]));
             }
         });
-    plusBtn.setOnAction(e -> {
-        if (qty[0] < stokRef[0]) {
+        plusBtn.setOnAction(e -> {
+            if (qty[0] < stokRef[0]) {
                 qty[0]++;
                 qtyValue.setText(String.valueOf(qty[0]));
-        } 
-        else {
+            } else {
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Maksimal stok");
                 alert.setHeaderText(null);
-                alert.setContentText("Jumlah pesanan sudah mencapai stok maksimal (" + stokRef[0] + ").");
+                alert.setContentText(
+                        "Jumlah pesanan sudah mencapai stok maksimal (" + stokRef[0] + ")."
+                );
                 alert.initOwner(ownerStage);
                 alert.showAndWait();
-        }
-    });
+            }
+        });
 
         qtyRow.getChildren().addAll(qtyText, minusBtn, qtyValue, plusBtn);
 
@@ -362,13 +440,17 @@ public class ProfilPenjualPage {
         pesanBtn.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 14));
         pesanBtn.setTextFill(Color.WHITE);
         pesanBtn.setCursor(Cursor.HAND);
-        pesanBtn.setStyle("-fx-background-color: #1f7a3b;" + "-fx-background-radius: 20;" + "-fx-padding: 8 30 8 30;");
+        pesanBtn.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-padding: 8 30 8 30;"
+        );
 
-     pesanBtn.setOnAction(e -> {
-        int qtyVal = qty[0];
-        int currentStock = stokRef[0];
+        pesanBtn.setOnAction(e -> {
+            int qtyVal = qty[0];
+            int currentStock = stokRef[0];
 
-        if (qtyVal > currentStock) {
+            if (qtyVal > currentStock) {
                 Alert alert = new Alert(Alert.AlertType.WARNING);
                 alert.setTitle("Stok tidak cukup");
                 alert.setHeaderText(null);
@@ -376,22 +458,22 @@ public class ProfilPenjualPage {
                 alert.initOwner(ownerStage);
                 alert.showAndWait();
                 return;
-        }
+            }
 
-        int hargaInt = parseHargaToInt(harga);
+            int hargaInt = parseHargaToInt(harga);
 
-        stokRef[0] -= qtyVal;
-        int newStock = stokRef[0];
+            stokRef[0] -= qtyVal;
+            int newStock = stokRef[0];
 
-        stokLabelMain.setText(formatStokText(stokTemplate, newStock));
-        stokLabelPopup.setText(formatStokText(stokTemplate, newStock));
+            stokLabelMain.setText(formatStokText(stokTemplate, newStock));
+            stokLabelPopup.setText(formatStokText(stokTemplate, newStock));
 
-        totalQty += qtyVal;
-        totalHarga += hargaInt * qtyVal;
-        updateCartBar();
+            totalQty += qtyVal;
+            totalHarga += hargaInt * qtyVal;
+            updateCartBar();
 
-        dialog.close();
-    });
+            dialog.close();
+        });
 
         bottomBox.getChildren().addAll(qtyRow, pesanBtn);
         root.setBottom(bottomBox);
@@ -401,14 +483,16 @@ public class ProfilPenjualPage {
         dialog.showAndWait();
     }
 
-    // Kartu Ulasan
     private VBox createReviewCard(String nama, String rating, String isiUlasan) {
         VBox card = new VBox(4);
         card.setPadding(new Insets(10));
         card.setSpacing(4);
         card.setPrefWidth(360);
-
-        card.setStyle("-fx-background-color: white;" + "-fx-background-radius: 14;" + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 6, 0, 0, 2);");
+        card.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 6, 0, 0, 2);"
+        );
 
         HBox header = new HBox(8);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -432,12 +516,16 @@ public class ProfilPenjualPage {
         return card;
     }
 
-    // Kartu Bahan Makanan
-    private VBox createFoodCard(String namaMenu, String harga, String stok, String fileGambar, String deskripsi) {
+    private VBox createFoodCard(String namaMenu, String harga, String stok,
+                                String fileGambar, String deskripsi) {
         VBox card = new VBox(8);
         card.setPadding(new Insets(10));
         card.setAlignment(Pos.TOP_CENTER);
-        card.setStyle("-fx-background-color: white;" + "-fx-background-radius: 18;" + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);");
+        card.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 18;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);"
+        );
         card.setPrefWidth(800);
         card.setCursor(Cursor.HAND);
 
@@ -459,9 +547,8 @@ public class ProfilPenjualPage {
         hargaLabel.setTextFill(Color.web("#1f7a3b"));
         hargaLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 15));
 
-
         int initialStock = parseStokToInt(stok);
-        int[] stokRef = new int[]{ initialStock };
+        int[] stokRef = new int[]{initialStock};
 
         Label stokLabel = new Label(formatStokText(stok, stokRef[0]));
         stokLabel.setTextFill(Color.web("#777777"));
@@ -486,8 +573,6 @@ public class ProfilPenjualPage {
         return card;
     }
 
-
-    // Keranjang
     private HBox buildCartBar() {
         if (cartBar != null) return cartBar;
 
@@ -495,11 +580,10 @@ public class ProfilPenjualPage {
         cartBar.setAlignment(Pos.CENTER);
         cartBar.setSpacing(8);
         cartBar.setPadding(new Insets(6, 20, 6, 20));
-
         cartBar.setStyle(
                 "-fx-background-color: #1f7a3b;" +
-                "-fx-background-radius: 999;" +
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 2);"
+                        "-fx-background-radius: 999;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 2);"
         );
 
         cartTextLabel = new Label();
@@ -515,29 +599,26 @@ public class ProfilPenjualPage {
         cartBar.setMinHeight(Region.USE_PREF_SIZE);
 
         return cartBar;
-     }
-
-
+    }
 
     private void updateCartBar() {
         if (cartBar == null) return;
-        cartTextLabel.setText( "Keranjang • " + totalQty + " Hidangan   Rp" + totalHarga);
+        cartTextLabel.setText("Keranjang • " + totalQty + " Hidangan   Rp" + totalHarga);
         cartBar.setVisible(true);
     }
 
-
     private int parseHargaToInt(String harga) {
         String cleaned = harga.replace("Rp", "")
-                              .replace(".", "")
-                              .replace(",", "")
-                              .trim();
+                .replace(".", "")
+                .replace(",", "")
+                .trim();
         try {
             return Integer.parseInt(cleaned);
-        }
-        catch (NumberFormatException e) {
+        } catch (NumberFormatException e) {
             return 0;
         }
     }
+
     private int parseStokToInt(String stok) {
         String cleaned = stok
                 .replace("Stok", "")
@@ -547,31 +628,28 @@ public class ProfilPenjualPage {
                 .trim();
 
         try {
-                return Integer.parseInt(cleaned);
-        } 
-        catch (NumberFormatException e) {
-                return 0;
+            return Integer.parseInt(cleaned);
+        } catch (NumberFormatException e) {
+            return 0;
         }
-        }
+    }
 
     private String formatStokText(String original, int value) {
         int firstDigit = -1, lastDigit = -1;
         for (int i = 0; i < original.length(); i++) {
-                char c = original.charAt(i);
-                if (Character.isDigit(c)) {
-                        if (firstDigit == -1) firstDigit = i;
-                        lastDigit = i;
-                }
+            char c = original.charAt(i);
+            if (Character.isDigit(c)) {
+                if (firstDigit == -1) firstDigit = i;
+                lastDigit = i;
+            }
         }
         if (firstDigit == -1) {
-                return "Stok: " + value;
+            return "Stok: " + value;
         }
         String prefix = original.substring(0, firstDigit);
         String suffix = original.substring(lastDigit + 1);
         return prefix + value + suffix;
     }
-
-
 
     private ImageView loadFoodImage(String filename) {
         String path = "/ProfilPenjual/" + filename;
@@ -583,12 +661,73 @@ public class ProfilPenjualPage {
                 throw new IllegalArgumentException("Resource not found: " + path);
             }
             image = new Image(is);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             image = new Image("https://via.placeholder.com/320x200?text=No+Image");
         }
 
         return new ImageView(image);
+    }
+
+    private Popup createProfilePopup(Stage stage,
+                                     String usernameText,
+                                     String userType) {
+        Popup popup = new Popup();
+        boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
+
+        VBox box = new VBox(10);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(20, 40, 20, 40));
+        box.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 15, 0, 0, 4);"
+        );
+
+        if (isPelanggan) {
+            Label nameLabel = new Label(usernameText);
+            nameLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 22));
+
+            Label logoutLabel = new Label("Logout");
+            logoutLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
+            logoutLabel.setStyle("-fx-text-fill: #ff0000ff;");
+            logoutLabel.setOnMouseEntered(e ->
+                    logoutLabel.setStyle("-fx-text-fill: #cc0000;")
+            );
+            logoutLabel.setOnMouseExited(e ->
+                    logoutLabel.setStyle("-fx-text-fill: #ff0000ff;")
+            );
+            logoutLabel.setOnMouseClicked(e -> {
+                popup.hide();
+                LoginRegisterApp login = new LoginRegisterApp();
+                stage.setScene(login.getLoginScene(stage));
+            });
+
+            box.getChildren().addAll(nameLabel, logoutLabel);
+        } else {
+            Label profileLabel = new Label("Profile");
+            profileLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
+            profileLabel.setTextFill(Color.BLACK);
+            profileLabel.setOnMouseClicked(e -> {
+                popup.hide();
+            });
+
+            Label logoutLabel = new Label("Logout");
+            logoutLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
+            logoutLabel.setTextFill(Color.RED);
+            logoutLabel.setOnMouseClicked(e -> {
+                popup.hide();
+                LoginRegisterApp login = new LoginRegisterApp();
+                stage.setScene(login.getLoginScene(stage));
+            });
+
+            box.getChildren().addAll(profileLabel, logoutLabel);
+        }
+
+        box.setOnMouseClicked(e -> e.consume());
+        popup.getContent().add(box);
+        popup.setAutoHide(true);
+
+        return popup;
     }
 
     private static class CircleIcon extends StackPane {

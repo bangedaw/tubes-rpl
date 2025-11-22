@@ -149,5 +149,12 @@ public class KeranjangController {
 
         pesananDAO.editPesanan(pesanan);
         return 1;
-    }    
+    }
+
+    public List<DaftarPesanan> getListKeranjang(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+        List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(pesanan.getIdPesanan());
+        return listDaftarPesanan;
+    }
 }

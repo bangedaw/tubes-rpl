@@ -1,6 +1,7 @@
 package com.mycompany.app.Back.Logic;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import com.mycompany.app.Back.DAO.*;
@@ -8,47 +9,23 @@ import com.mycompany.app.Back.DAO.*;
 public class SearchController {
     private PenjualDAO penjualDAO;
     private BahanDAO bahanDAO;
-    private List<Penjual> listPenjual;
-    private List<Bahan> listBahan;
+    private TokoDAO tokoDAO;
 
     public SearchController() {
         this.penjualDAO = new PenjualDAO();
         this.bahanDAO = new BahanDAO();
-        this.listPenjual = new ArrayList<>();
-        this.listBahan = new ArrayList<>();
+        this.tokoDAO = new TokoDAO();
     }
 
-    /**
-     * 
-     * @param namaPenjual
-     * @return
-     * 1 - Success
-     * 2 - Nothing found
-     */
-    public int searchPenjualControl(String namaPenjual) {
-        this.listPenjual = penjualDAO.searchPenjualByPartialName(namaPenjual);
-        if (listPenjual.isEmpty()) {
-            return 2;
-        }
-        else {
-            return 1;
-        }
+    public List<Toko> searchPenjualControl(String namaPenjual) {
+        List<Toko> listToko = tokoDAO.searchTokoByPartialName(namaPenjual);
+        listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
+        return listToko;
     }
 
-    /**
-     * 
-     * @param namaBahan
-     * @return
-     * 1 - Success
-     * 2 - Nothing found
-     */
-    public int searchBahanControl(String namaBahan) {
-        this.listBahan = bahanDAO.searchBahanByPartialName(namaBahan);
-        if (listBahan.isEmpty()) {
-            return 2;
-        }
-        else {
-            return 1;
-        }
+    public List<Bahan> searchBahanControl(String namaBahan) {
+        List<Bahan> listBahan = bahanDAO.searchBahanByPartialName(namaBahan);
+        listBahan.sort(Comparator.comparingInt(Bahan::getViewBahan).reversed());
+        return listBahan;
     }
 }

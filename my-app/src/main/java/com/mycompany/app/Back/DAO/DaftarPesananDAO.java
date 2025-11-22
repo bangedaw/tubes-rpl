@@ -152,6 +152,26 @@ public class DaftarPesananDAO {
         return null;
     }
 
+    public DaftarPesanan searchDaftarPesananByIDBahanAndIDPesanan(int idBahan, int idPesanan) {
+        String command = "SELECT * FROM daftarPesanan WHERE idBahan = ? AND idPesanan = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setInt(1, idBahan);
+            input.setInt(2, idPesanan);
+
+            try (ResultSet hasil = input.executeQuery()) {
+                if (hasil.next()) {
+                    return SQLToDaftarPesanan(hasil);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public List<DaftarPesanan> getAllDaftarPesanan() {
         String command = "SELECT * FROM daftarPesanan";
         List<DaftarPesanan> hasil = new ArrayList<>();

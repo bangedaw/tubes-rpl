@@ -163,6 +163,15 @@ public class KeranjangController {
         return listDaftarPesanan;
     }
 
+    public int getQuantityBahanKeranjang(String namaPelanggan, String namaBahan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
+        Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
+        DaftarPesanan daftarPesanan = daftarPesananDAO.searchDaftarPesananByIDBahanAndIDPesanan(bahan.getIdBahan(), pesanan.getIdPesanan());
+        return daftarPesanan.getJumlahBahan();
+    }
+
     public int getTotalHargaBahan(String namaPelanggan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());

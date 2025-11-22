@@ -57,4 +57,19 @@ public class PengirimanController {
         return timer * 30;
     }
 
+    public double hitungJarakPelangganPenjual(String namaPelanggan, String namaPenjual) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+
+        double xPelanggan = pelanggan.getCoorX();
+        double yPelanggan = pelanggan.getCoorY();
+        double xPenjual = penjual.getCoorX();
+        double yPenjual = penjual.getCoorY();
+
+        double jarakX = xPelanggan - xPenjual;
+        double jarakY = yPelanggan - yPenjual;
+        double jarakTotal = Math.sqrt(jarakX * jarakX + jarakY + jarakY);
+        return jarakTotal;
+    }
+
 }

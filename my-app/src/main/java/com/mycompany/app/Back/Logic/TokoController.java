@@ -91,7 +91,7 @@ public class TokoController {
         return listBahan;
     }
 
-    public List<Pesanan> getAllPesananToko(String namaPenjual) {
+    public List<Pesanan> getAllPesananOngoingToko(String namaPenjual) {
         Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
         List<Pesanan> listPesanan = pesananDAO.getPesananOngoingByIDPenjual(penjual.getIDPenjual());
         return listPesanan;

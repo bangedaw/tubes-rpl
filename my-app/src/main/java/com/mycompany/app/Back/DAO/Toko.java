@@ -7,18 +7,20 @@ public class Toko {
     private int views;
     private String imagePath;
     private String description;
+    private double review;   
 
-    public Toko(int idToko, int idPenjual, String namaPenjual, int views, String imagePath, String description) {
+    public Toko(int idToko, int idPenjual, String namaPenjual, int views, String imagePath, String description, double review) {   
         this.idToko = idToko;
         this.idPenjual = idPenjual;
         this.namaPenjual = namaPenjual;
         this.views = views;
         this.imagePath = imagePath;
         this.description = description;
+        this.review = review;
     }
 
-    public Toko(int idPenjual, String namaPenjual, int views, String imagePath, String description) {
-        this(0, idPenjual, namaPenjual, views, imagePath, description);
+    public Toko(int idPenjual, String namaPenjual, int views, String imagePath, String description, double review) {   
+        this(0, idPenjual, namaPenjual, views, imagePath, description, review);
     }
 
     public int getIdToko() {
@@ -45,6 +47,10 @@ public class Toko {
         return description;
     }
 
+    public double getReview() {      
+        return review;
+    }
+
     public void setIdToko(int idToko) {
         this.idToko = idToko;
     }
@@ -69,12 +75,17 @@ public class Toko {
         this.description = description;
     }
 
-    public void createTokoLocal(int idToko, int idPenjual, String namaPenjual, int views, String imagePath, String description) {
+    public void setReview(double review) {    
+        this.review = review;
+    }
+
+    public void createTokoLocal(int idToko, int idPenjual, String namaPenjual, int views, String imagePath, String description, double review) {   
         setIdToko(idToko);
         setIdPenjual(idPenjual);
         setNamaPenjual(namaPenjual);
         setViews(views);
         setImagePath(imagePath);
         setDescription(description);
+        setReview(review);
     }
 }

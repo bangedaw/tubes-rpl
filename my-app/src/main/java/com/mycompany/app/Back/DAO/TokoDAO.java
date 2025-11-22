@@ -25,6 +25,7 @@ public class TokoDAO {
                     views        INTEGER NOT NULL,
                     imagePath    TEXT,
                     description  TEXT,
+                    review       REAL NOT NULL DEFAULT 0,   -- <<< NEW
                     FOREIGN KEY (idPenjual) REFERENCES penjual(idPenjual)
                 );
                 """;
@@ -46,12 +47,13 @@ public class TokoDAO {
         int views = res.getInt("views");
         String imagePath = res.getString("imagePath");
         String description = res.getString("description");
+        double review = res.getDouble("review");   
 
-        return new Toko(idToko, idPenjual, namaPenjual, views, imagePath, description);
+        return new Toko(idToko, idPenjual, namaPenjual, views, imagePath, description, review);
     }
 
-    public Toko createToko(int idPenjual, String namaPenjual, int views, String imagePath, String description) {
-        String command = "INSERT INTO toko(idPenjual, namaPenjual, views, imagePath, description) VALUES (?, ?, ?, ?, ?)";
+    public Toko createToko(int idPenjual, String namaPenjual, int views, String imagePath, String description, double review) {   
+        String command = "INSERT INTO toko(idPenjual, namaPenjual, views, imagePath, description, review) VALUES (?, ?, ?, ?, ?, ?)";
 
         Toko temp = null;
 
@@ -64,13 +66,14 @@ public class TokoDAO {
             input.setInt(3, views);
             input.setString(4, imagePath);
             input.setString(5, description);
+            input.setDouble(6, review);   
 
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new Toko(id, idPenjual, namaPenjual, views, imagePath, description);
+                    temp = new Toko(id, idPenjual, namaPenjual, views, imagePath, description, review);
                 }
             }
         } 
@@ -98,7 +101,7 @@ public class TokoDAO {
     }
 
     public boolean editToko(Toko toko) {
-        String command = "UPDATE toko SET idPenjual = ?, namaPenjual = ?, views = ?, imagePath = ?, description = ? WHERE idToko = ?";
+        String command = "UPDATE toko SET idPenjual = ?, namaPenjual = ?, views = ?, imagePath = ?, description = ?, review = ? WHERE idToko = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -108,7 +111,8 @@ public class TokoDAO {
             input.setInt(3, toko.getViews());
             input.setString(4, toko.getImagePath());
             input.setString(5, toko.getDescription());
-            input.setInt(6, toko.getIdToko());
+            input.setDouble(6, toko.getReview());  
+            input.setInt(7, toko.getIdToko());
 
             int success = input.executeUpdate();
             return success > 0;

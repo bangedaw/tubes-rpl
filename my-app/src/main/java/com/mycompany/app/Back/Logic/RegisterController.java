@@ -68,7 +68,7 @@ public class RegisterController {
             }
             
             Penjual penjual = penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual.getX(), postPenjual.getY(), saldoPenjual);
-            tokoDAO.createToko(penjual.getIDPenjual(), namaPenjual, 0, null, null);
+            tokoDAO.createToko(penjual.getIDPenjual(), namaPenjual, 0, null, null, 0);
             return 1;
         }
         else if (hasil == 2) {

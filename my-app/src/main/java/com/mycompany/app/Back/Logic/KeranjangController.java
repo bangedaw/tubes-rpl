@@ -11,6 +11,7 @@ public class KeranjangController {
     private DaftarPesananDAO daftarPesananDAO;
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
+    private PengirimanController pengirimanController;
 
 
     public KeranjangController() {
@@ -19,6 +20,7 @@ public class KeranjangController {
         this.daftarPesananDAO = new DaftarPesananDAO();
         this.pelangganDAO = new PelangganDAO();
         this.penjualDAO = new PenjualDAO();
+        this.pengirimanController = new PengirimanController();
     }
 
     /**
@@ -48,7 +50,7 @@ public class KeranjangController {
      * @return
      * 1 - success, 2 - stok bahan habis
      */
-    public int addBahanToKeranjang (String namaPelanggan, String namaBahan) {
+    public int addBahanQuantityToKeranjang (String namaPelanggan, String namaBahan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
@@ -81,7 +83,7 @@ public class KeranjangController {
      * @return
      * 1 - success, 2 - JIC : jumlah bahan pada keranjang sudah nol
      */
-    public int subtractBahanFromKeranjang(String namaPelanggan, String namaBahan) {
+    public int subtractBahanQuantityFromKeranjang(String namaPelanggan, String namaBahan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
@@ -141,20 +143,29 @@ public class KeranjangController {
     public int finalizeKeranjang(String namaPelanggan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
-        List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(pesanan.getIdPesanan());
-        pesanan.setTotalHargaPesanan(0);
-        for (DaftarPesanan daftarPesanan : listDaftarPesanan) {
-            pesanan.setTotalHargaPesanan(pesanan.getTotalHargaPesanan() + daftarPesanan.getHargaBahan() * daftarPesanan.getJumlahBahan());
-        }
-
+        int hargaOngkos = pengirimanController.countOngkos(namaPelanggan);
+        int hargaTotalBahan = getTotalHargaBahan(namaPelanggan);
+        pesanan.setTotalHargaPesanan(hargaOngkos + hargaTotalBahan);
         pesananDAO.editPesanan(pesanan);
         return 1;
     }
 
-    public List<DaftarPesanan> getListKeranjang(String namaPelanggan) {
+    public List<DaftarPesanan> getListBahanKeranjang(String namaPelanggan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(pesanan.getIdPesanan());
         return listDaftarPesanan;
+    }
+
+    public int getTotalHargaBahan(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+        List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(pesanan.getIdPesanan());
+        int totalHargaPesanan = 0;
+        for (DaftarPesanan daftarPesanan : listDaftarPesanan) {
+            totalHargaPesanan += daftarPesanan.getHargaBahan() * daftarPesanan.getJumlahBahan();
+        }
+        return totalHargaPesanan;
+
     }
 }

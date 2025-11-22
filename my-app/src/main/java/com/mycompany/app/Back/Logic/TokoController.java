@@ -36,6 +36,24 @@ public class TokoController {
         return 1;
     }
 
+    /**
+     * 
+     * @param namaBahan
+     * @param namaPenjual
+     * @return
+     * 1 - success, 2 - bahan null
+     */
+    public int addViewBahan(String namaBahan, String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
+        if (bahan == null) {
+            return 2;
+        }
+        bahan.setViewBahan(bahan.getViewBahan()+1);
+        bahanDAO.editBahan(bahan);
+        return 1;
+    }
+
     public List<Toko> getTop20Toko() {
         List<Toko> listToko = tokoDAO.getAllToko();
         listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
@@ -73,7 +91,7 @@ public class TokoController {
         return listBahan;
     }
 
-    public List<Pesanan> getAllPesananToko(String namaPenjual) {
+    public List<Pesanan> getAllPesananOngoingToko(String namaPenjual) {
         Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
         List<Pesanan> listPesanan = pesananDAO.getPesananOngoingByIDPenjual(penjual.getIDPenjual());
         return listPesanan;

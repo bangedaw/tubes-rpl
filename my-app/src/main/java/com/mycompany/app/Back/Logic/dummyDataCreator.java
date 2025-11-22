@@ -236,7 +236,8 @@ public class dummyDataCreator {
                 "Warung Sederhana",
                 230,
                 null,   // imagePath
-                "Warung makan rumahan dengan menu sederhana tapi nagih. Cocok buat makan siang cepat dan hemat."
+                "Warung makan rumahan dengan menu sederhana tapi nagih. Cocok buat makan siang cepat dan hemat.",
+                0
         );
 
         tokoDAO.createToko(
@@ -244,7 +245,8 @@ public class dummyDataCreator {
                 "Dapur Bunda",
                 180,
                 null,   // imagePath
-                "Masakan rumahan ala bunda: sayur asem, ikan bakar, sambal pedas, dan lauk lengkap untuk keluarga."
+                "Masakan rumahan ala bunda: sayur asem, ikan bakar, sambal pedas, dan lauk lengkap untuk keluarga.",
+                0
         );
 
         tokoDAO.createToko(
@@ -252,7 +254,8 @@ public class dummyDataCreator {
                 "Kedai Malam",
                 320,
                 null,   // imagePath
-                "Kedai yang buka sampai larut malam, sedia mie goreng, nasi goreng, kopi susu, dan teh manis dingin."
+                "Kedai yang buka sampai larut malam, sedia mie goreng, nasi goreng, kopi susu, dan teh manis dingin.",
+                0
         );
 
         tokoDAO.createToko(
@@ -260,7 +263,8 @@ public class dummyDataCreator {
                 "Roti Pagi",
                 95,
                 null,   // imagePath
-                "Toko roti dan kue untuk sarapan: roti manis, roti isi, dan aneka pastry yang fresh dari oven."
+                "Toko roti dan kue untuk sarapan: roti manis, roti isi, dan aneka pastry yang fresh dari oven.",
+                0
         );
 
         tokoDAO.createToko(
@@ -268,7 +272,8 @@ public class dummyDataCreator {
                 "Bakmie Enak",
                 150,
                 null,   // imagePath
-                "Spesialis bakmie ayam, pangsit rebus, dan pangsit goreng dengan kuah kaldu gurih."
+                "Spesialis bakmie ayam, pangsit rebus, dan pangsit goreng dengan kuah kaldu gurih.",
+                0
         );
     }
 }

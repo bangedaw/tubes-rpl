@@ -1,36 +1,3 @@
-<<<<<<< Updated upstream
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\App.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\Bahan.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\BahanDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\BalasanUlasan.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\BalasanUlasanDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\DaftarPesanan.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\DaftarPesananDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\Pelanggan.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\PelangganDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\Pengiriman.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\PengirimanDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\Penjual.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\PenjualDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\Pesanan.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\PesananDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\TransaksiPesanan.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\TransaksiPesananDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\Ulasan.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\UlasanDAO.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\KeranjangController.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\LoginController.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\PengirimanController.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\RegisterController.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\SearchController.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\TokoController.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\TransaksiController.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\FoodInspection.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\HomePage.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\LoginRegisterApp.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\ProfilPenjualPage.java
-D:\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\SaldoPage.java
-=======
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\App.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\Bahan.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\DAO\BahanDAO.java
@@ -56,6 +23,7 @@ D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\myc
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\KeranjangController.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\LoginController.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\PengirimanController.java
+D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\PesananController.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\RegisterController.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\SaldoController.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Back\Logic\SearchController.java
@@ -68,5 +36,5 @@ D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\myc
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\KeranjangPage.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\LoginRegisterApp.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\PesananPage.java
+D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\ProfilPenjualPage.java
 D:\ITBx_Sem3\realRPL\IF2150-2025-K01-G02-SecondBite\my-app\src\main\java\com\mycompany\app\Front\SaldoPage.java
->>>>>>> Stashed changes

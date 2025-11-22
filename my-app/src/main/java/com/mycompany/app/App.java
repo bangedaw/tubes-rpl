@@ -19,7 +19,7 @@ public class App extends Application {
     private TransaksiPesananDAO TransaksiPesananDAO;
     private BahanDAO BahanDAO;
     private BahanDAO bahanDAO = new BahanDAO();
-    private dummyDataCreator dummyDataCreator = new dummyDataCreator();
+    // private dummyDataCreator dummyDataCreator = new dummyDataCreator();
 
     public App() {
         this.TransaksiPesananDAO = new TransaksiPesananDAO();

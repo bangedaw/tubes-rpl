@@ -5,6 +5,7 @@ import com.mycompany.app.Back.DAO.Bahan;
 import com.mycompany.app.Back.DAO.Toko;
 import com.mycompany.app.Back.Logic.SearchController;
 import com.mycompany.app.Back.Logic.TokoController;
+import com.mycompany.app.Back.Logic.KeranjangController;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
@@ -309,13 +310,13 @@ public class HomePage {
                 List<Bahan> list = tokoController.getTop20Bahan();
                 for (int i = 0; i < list.size(); i++) {
                     Bahan b = list.get(i);
-                    addFoodCard(grid, i % 4, i / 4, b.getNamaBahan(), b.getNamaPenjual());
+                    addFoodCard(grid, i % 4, i / 4, b, b.getNamaPenjual(), stage, userType, usernameStr);
                 }
             } else {
                 List<Toko> list = tokoController.getTop20Toko();
                 for (int i = 0; i < list.size(); i++) {
                     Toko t = list.get(i);
-                    addFoodCard(grid, i % 4, i / 4, t.getNamaPenjual(), "Restoran");
+                    addRestaurantCard(grid, i % 4, i / 4, t.getNamaPenjual(), "Restoran");
                 }
             }
         };
@@ -333,13 +334,13 @@ public class HomePage {
                 List<Bahan> list = searchController.searchBahanControl(keyword);
                 for (int i = 0; i < list.size(); i++) {
                     Bahan b = list.get(i);
-                    addFoodCard(grid, i % 4, i / 4, b.getNamaBahan(), b.getNamaPenjual());
+                    addFoodCard(grid, i % 4, i / 4, b, b.getNamaPenjual(), stage, userType, usernameStr);
                 }
             } else {
                 List<Toko> list = searchController.searchPenjualControl(keyword);
                 for (int i = 0; i < list.size(); i++) {
                     Toko t = list.get(i);
-                    addFoodCard(grid, i % 4, i / 4, t.getNamaPenjual(), "Restoran");
+                    addRestaurantCard(grid, i % 4, i / 4, t.getNamaPenjual(), "Restoran");
                 }
             }
         };
@@ -448,8 +449,71 @@ public class HomePage {
         return popup;
     }
 
-    private void addFoodCard(GridPane grid, int col, int row,
-                             String title, String restaurant) {
+    /**
+     * Card untuk **Makanan** (punya objek Bahan).
+     * Di sini klik card:
+     *  - createKeranjang + addBahanQuantityToKeranjang
+     *  - lalu switch ke FoodInspectionPage
+     */
+private void addFoodCard(GridPane grid,
+                         int col,
+                         int row,
+                         Bahan bahan,
+                         String restaurant,
+                         Stage stage,
+                         String userType,
+                         String usernameStr) {
+
+    String title = bahan.getNamaBahan();
+
+    VBox card = new VBox(8);
+    card.setPadding(new Insets(10));
+    card.setAlignment(Pos.TOP_CENTER);
+    card.setStyle(
+            "-fx-background-color: white;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);"
+    );
+    card.setPrefSize(350, 350);
+
+    Rectangle imgPlaceholder = new Rectangle(350, 350);
+    imgPlaceholder.setArcWidth(8);
+    imgPlaceholder.setArcHeight(8);
+    imgPlaceholder.setFill(Color.LIGHTGRAY);
+
+    Label titleLbl = new Label(title);
+    titleLbl.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 17));
+
+    Label restoLbl = new Label(restaurant);
+    restoLbl.setFont(Font.font("Century Gothic", 15));
+    restoLbl.setTextFill(Color.GRAY);
+
+    card.getChildren().addAll(imgPlaceholder, titleLbl, restoLbl);
+
+    if ("Pelanggan".equalsIgnoreCase(userType)) {
+        card.setCursor(Cursor.HAND);
+
+        card.setOnMouseClicked(e -> {
+                FoodInspectionPage foodPage = new FoodInspectionPage();
+                Scene previousScene = stage.getScene();
+                stage.setScene(FoodInspectionPage.getFoodInspectionScene(stage, bahan,  usernameStr, userType));
+
+        });
+    }
+
+    grid.add(card, col, row);
+}
+
+
+    /**
+     * Card untuk **Restoran** (tanpa objek Bahan, hanya nama restoran).
+     * Tidak ada aksi klik spesial untuk sekarang.
+     */
+    private void addRestaurantCard(GridPane grid,
+                                   int col,
+                                   int row,
+                                   String title,
+                                   String restaurant) {
 
         VBox card = new VBox(8);
         card.setPadding(new Insets(10));

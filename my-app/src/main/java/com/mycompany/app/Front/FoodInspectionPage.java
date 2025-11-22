@@ -9,10 +9,12 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.stage.Popup;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 import com.mycompany.app.Back.DAO.Bahan;
+import com.mycompany.app.Back.Logic.KeranjangController;
 
 public class FoodInspectionPage {
 
@@ -20,27 +22,50 @@ public class FoodInspectionPage {
 
     public static Scene getFoodInspectionScene(Stage stage,
                                                Bahan bahan,
-                                               Scene previousScene) {
+                                               String usernameStr,
+                                               String userType) {
 
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: white;");
 
+        // ================== LEFT SIDE (IMAGE + BACK BUTTON) ==================
         StackPane leftPane = new StackPane();
         leftPane.setMinWidth(900);
         leftPane.setPrefWidth(900);
 
-        BackgroundImage bgImg = new BackgroundImage(
-                new Image(
-                        FoodInspectionPage.class
-                                .getResource(bahan.getImagePath())
-                                .toExternalForm(),
+        String imgPath = (bahan != null) ? bahan.getImagePath() : null;
+        Image bgImage;
+
+        if (imgPath != null && !imgPath.isEmpty()) {
+            String finalPath = imgPath.startsWith("/") ? imgPath : "/" + imgPath;
+
+            var url = FoodInspectionPage.class.getResource(finalPath);
+            if (url != null) {
+                bgImage = new Image(
+                        url.toExternalForm(),
                         0, 0, true, true
-                ),
+                );
+            } else {
+                bgImage = new Image(
+                        "https://via.placeholder.com/800x400?text=No+Image",
+                        0, 0, true, true
+                );
+            }
+        } else {
+            bgImage = new Image(
+                    "https://via.placeholder.com/800x400?text=No+Image",
+                    0, 0, true, true
+            );
+        }
+
+        BackgroundImage bgImg = new BackgroundImage(
+                bgImage,
                 BackgroundRepeat.NO_REPEAT,
                 BackgroundRepeat.NO_REPEAT,
                 BackgroundPosition.CENTER,
                 new BackgroundSize(100, 100, true, true, false, true)
         );
+
         leftPane.setBackground(new Background(bgImg));
 
         ImageView backIcon = new ImageView(
@@ -60,17 +85,39 @@ public class FoodInspectionPage {
                         "-fx-border-width: 1;" +
                         "-fx-padding: 6;"
         );
+
         backButton.setOnAction(e -> {
-            if (previousScene != null) stage.setScene(previousScene);
+            if ("Penjual".equalsIgnoreCase(userType)) {
+                // PENJUAL: kembali ke profil tokonya sendiri
+                ProfilPenjualPage profilPage = new ProfilPenjualPage();
+                stage.setScene(profilPage.getProfilScene(
+                        stage,
+                        userType,      // "Penjual"
+                        usernameStr,   // nama akun penjual yang sedang login
+                        200.0          // jarak dummy / nanti dari DB
+                ));
+            } else {
+                // PELANGGAN: kembali ke HomePage sebagai pelanggan
+                HomePage homePage = new HomePage();
+                stage.setScene(homePage.getHomeScene(
+                        stage,
+                        userType,      // "Pelanggan"
+                        usernameStr    // nama pelanggan
+                ));
+            }
         });
 
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(15));
         leftPane.getChildren().add(backButton);
 
-        BorderPane rightPane = new BorderPane();
-        rightPane.setPadding(new Insets(40, 60, 40, 60));
+        // ================== RIGHT SIDE (DETAIL) ==================
+        // Kita pakai VBox mainRight + nanti dibungkus StackPane
+        VBox mainRight = new VBox(25);
+        mainRight.setPadding(new Insets(40, 60, 40, 60));
+        mainRight.setAlignment(Pos.TOP_LEFT);
 
+        // ---- TOP: Nama Bahan, Penjual, Deskripsi ----
         VBox topArea = new VBox(15);
         topArea.setAlignment(Pos.TOP_LEFT);
 
@@ -82,39 +129,29 @@ public class FoodInspectionPage {
         restoLabel.setFont(Font.font(FONT, 26));
         restoLabel.setTextFill(Color.GRAY);
 
-        Label descLabel = new Label(
-                "Description placeholder. Deskripsi ini bisa diganti nanti. " +
-                        "Wrap text aktif sehingga panjang berapa pun tidak masalah..."
-        );
+        String descText;
+        if (bahan != null && bahan.getDeskripsiBahan() != null && !bahan.getDeskripsiBahan().isEmpty()) {
+            descText = bahan.getDeskripsiBahan();
+        } else {
+            descText = "Deskripsi belum tersedia untuk menu ini.";
+        }
+
+        Label descLabel = new Label(descText);
         descLabel.setFont(Font.font(FONT, 17));
         descLabel.setWrapText(true);
         descLabel.setMaxWidth(Double.MAX_VALUE);
 
         topArea.getChildren().addAll(titleLabel, restoLabel, descLabel);
-        rightPane.setTop(topArea);
 
-        VBox fixedMiddle = new VBox(20);
-        fixedMiddle.setAlignment(Pos.TOP_LEFT);
+        // Spacer supaya konten lain tidak nempel di bawah
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        Label infoLabel = new Label(" ");
-        fixedMiddle.getChildren().add(infoLabel);
+        mainRight.getChildren().addAll(topArea, spacer);
 
-        VBox centerBox = new VBox();
-        centerBox.setAlignment(Pos.TOP_LEFT);
-
-        Region spacerTop = new Region();
-        spacerTop.setMaxHeight(300);
-        VBox.setVgrow(spacerTop, Priority.ALWAYS);
-
-        centerBox.getChildren().addAll(spacerTop, fixedMiddle);
-        rightPane.setCenter(centerBox);
-
-        VBox bottomBox = new VBox(20);
-        bottomBox.setAlignment(Pos.CENTER);
-        bottomBox.setFillWidth(true);
-
+        // ================== QTY + TOTAL PRICE + BUTTON (FLOAT DI BAWAH) ==================
         HBox qtyBox = new HBox(15);
-        qtyBox.setAlignment(Pos.CENTER);
+        qtyBox.setAlignment(Pos.CENTER_LEFT);
 
         Button minusBtn = new Button("−");
         minusBtn.setFont(Font.font(FONT, 18));
@@ -134,7 +171,7 @@ public class FoodInspectionPage {
                         "-fx-background-radius: 20;"
         );
 
-        Label qtyLabel = new Label("1");
+        Label qtyLabel = new Label();
         qtyLabel.setFont(Font.font(FONT, 18));
 
         qtyBox.getChildren().addAll(minusBtn, qtyLabel, plusBtn);
@@ -146,9 +183,26 @@ public class FoodInspectionPage {
         StackPane qtyAndPriceRow = new StackPane();
         qtyAndPriceRow.getChildren().addAll(qtyBox, totalPriceLabel);
 
-        StackPane.setAlignment(qtyBox, Pos.CENTER);
+        StackPane.setAlignment(qtyBox, Pos.CENTER_LEFT);
         StackPane.setAlignment(totalPriceLabel, Pos.CENTER_RIGHT);
         StackPane.setMargin(totalPriceLabel, new Insets(0, 40, 0, 0));
+
+        // KERANJANG CONTROLLER & QTY AWAL DARI BACKEND
+        KeranjangController keranjangController = new KeranjangController();
+
+        int initialQty = 1;
+        try {
+            initialQty = keranjangController.getQuantityBahanKeranjang(
+                    usernameStr,
+                    bahan.getNamaBahan()
+            );
+        } catch (Exception ex) {
+            initialQty = 1; // fallback
+        }
+        if (initialQty <= 0) {
+            initialQty = 1;
+        }
+        qtyLabel.setText(String.valueOf(initialQty));
 
         Runnable updateTotal = () -> {
             int v = Integer.parseInt(qtyLabel.getText());
@@ -204,15 +258,135 @@ public class FoodInspectionPage {
         orderButton.setOnMouseEntered(e -> orderButton.setStyle(orderBtnHover));
         orderButton.setOnMouseExited(e -> orderButton.setStyle(orderBtn));
 
-        bottomBox.getChildren().addAll(qtyAndPriceRow, orderButton);
-        rightPane.setBottom(bottomBox);
+        // Handler Tambahkan ke keranjang
+        orderButton.setOnAction(e -> {
+            String namaPelanggan = usernameStr;
+            String namaPenjual = bahan.getNamaPenjual();
+            String namaBahan = bahan.getNamaBahan();
 
-        HBox mainContent = new HBox(leftPane, rightPane);
+            int resultCreate = keranjangController.createKeranjang(namaPelanggan, namaPenjual);
+
+            if (resultCreate == 3) {
+                showPopup(stage,
+                        "Keranjang berbeda penjual",
+                        "Keranjangmu saat ini berisi pesanan dari penjual lain.",
+                        true);
+                return;
+            }
+
+            int qty = Integer.parseInt(qtyLabel.getText());
+            int berhasil = 0;
+
+            for (int iLoop = 0; iLoop < qty; iLoop++) {
+                int res = keranjangController.addBahanQuantityToKeranjang(namaPelanggan, namaBahan);
+
+                if (res == 1) {
+                    berhasil++;
+                } else if (res == 2) {
+                    if (berhasil == 0) {
+                        showPopup(stage,
+                                "Stok habis",
+                                "Stok " + namaBahan + " sudah habis.",
+                                true);
+                    } else {
+                        showPopup(stage,
+                                "Stok tidak cukup",
+                                "Berhasil menambahkan " + berhasil + "x " + namaBahan +
+                                        " ke keranjang.\nStok berikutnya sudah habis.",
+                                true);
+                    }
+                    return;
+                }
+            }
+
+            if (berhasil > 0) {
+                showPopup(stage,
+                        "Berhasil",
+                        "Berhasil menambahkan " + berhasil + "x " + namaBahan + " ke keranjang.",
+                        false);
+            }
+        });
+
+        // BOTTOM CONTROLS (qty + tombol) yang diposisikan "mengambang" di bawah
+        VBox bottomControls = new VBox(20);
+        bottomControls.setAlignment(Pos.CENTER);
+        bottomControls.setFillWidth(true);
+        bottomControls.getChildren().addAll(qtyAndPriceRow, orderButton);
+
+        // ===== Bungkus kanan dengan StackPane supaya bottomControls bisa di-anchored =====
+        StackPane rightWrapper = new StackPane(mainRight, bottomControls);
+        StackPane.setAlignment(bottomControls, Pos.BOTTOM_CENTER);
+        // ini yang mengatur "naik" dari bawah (ubah 60 kalau mau lebih/kurang tinggi)
+        StackPane.setMargin(bottomControls, new Insets(0, 60, 60, 60));
+
+        // ================== ROOT CONTENT ==================
+        HBox mainContent = new HBox(leftPane, rightWrapper);
         HBox.setHgrow(leftPane, Priority.NEVER);
-        HBox.setHgrow(rightPane, Priority.ALWAYS);
+        HBox.setHgrow(rightWrapper, Priority.ALWAYS);
 
         root.setCenter(mainContent);
 
-        return new Scene(root, 1200, 700);
+        Scene scene = new Scene(root);
+        root.prefWidthProperty().bind(stage.widthProperty());
+        root.prefHeightProperty().bind(stage.heightProperty());
+
+        return scene;
+    }
+
+    // ===================== HELPER POPUP =====================
+    private static void showPopup(Stage stage,
+                                  String titleText,
+                                  String messageText,
+                                  boolean isWarning) {
+
+        Popup popup = new Popup();
+
+        VBox box = new VBox(14);
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.setPadding(new Insets(20));
+        box.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 20, 0, 0, 6);"
+        );
+        box.setMinWidth(360);
+
+        Label titleLbl = new Label(titleText);
+        titleLbl.setFont(Font.font(FONT, 18));
+        titleLbl.setTextFill(isWarning ? Color.web("#d84315") : Color.web("#1b5e20"));
+
+        Label msgLbl = new Label(messageText);
+        msgLbl.setFont(Font.font(FONT, 14));
+        msgLbl.setTextFill(Color.web("#555555"));
+        msgLbl.setWrapText(true);
+        msgLbl.setMaxWidth(340);
+
+        Button okBtn = new Button("OK");
+        okBtn.setFont(Font.font(FONT, 14));
+        okBtn.setCursor(javafx.scene.Cursor.HAND);
+        okBtn.setStyle(
+                "-fx-background-color: " + (isWarning ? "#d84315" : "#1f7a3b") + ";" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-padding: 6 24 6 24;"
+        );
+        okBtn.setOnAction(e -> popup.hide());
+
+        box.getChildren().addAll(titleLbl, msgLbl, okBtn);
+
+        box.setOnMouseClicked(e -> e.consume());
+
+        popup.getContent().add(box);
+        popup.setAutoHide(true);
+
+        popup.show(stage);
+
+        double popupWidth = popup.getWidth();
+        double popupHeight = popup.getHeight();
+        double x = stage.getX() + (stage.getWidth() - popupWidth) / 2;
+        double y = stage.getY() + (stage.getHeight() - popupHeight) / 2;
+
+        popup.setX(x);
+        popup.setY(y);
     }
 }

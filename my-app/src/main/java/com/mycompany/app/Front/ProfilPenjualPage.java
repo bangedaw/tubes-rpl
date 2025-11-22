@@ -31,12 +31,15 @@ public class ProfilPenjualPage {
     private HBox cartBar = null;
     private Label cartTextLabel;
 
+
+
     public Scene getProfilScene(Stage stage, String userType, String namaToko, Double jarak) {
         this.ownerStage = stage;
 
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f4f5f7;");
 
+        // ================= NAVBAR ===================
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -71,7 +74,7 @@ public class ProfilPenjualPage {
         homeLabel.setTextFill(Color.WHITE);
         homeLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananLabel = new Label("Daftar Pesanan");
+        Label pesananLabel = new Label();
         pesananLabel.setTextFill(Color.WHITE);
         pesananLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -79,7 +82,26 @@ public class ProfilPenjualPage {
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel);
+        Label keranjangLabel = new Label("Keranjang");
+        keranjangLabel.setTextFill(Color.WHITE);
+        keranjangLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+
+        HBox menuBox;
+
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            pesananLabel.setText("Pesanan");
+            keranjangLabel.setVisible(true);
+            keranjangLabel.setManaged(true);
+
+            menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, keranjangLabel);
+        } else {
+            pesananLabel.setText("Daftar Pesanan");
+            keranjangLabel.setVisible(false);
+            keranjangLabel.setManaged(false);
+
+            menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel);
+        }
+
         menuBox.setAlignment(Pos.CENTER);
 
         Label username = new Label(namaToko);
@@ -103,22 +125,48 @@ public class ProfilPenjualPage {
         homeLabel.setCursor(Cursor.HAND);
         pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.HAND);
+        keranjangLabel.setCursor(Cursor.HAND);
 
-        homeLabel.setOnMouseClicked(e -> {
-            HomePage homePage = new HomePage();
-            stage.setScene(homePage.getHomeScene(stage, userType, namaToko));
-        });
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            homeLabel.setOnMouseClicked(e -> {
+                HomePage homePage = new HomePage();
+                stage.setScene(homePage.getHomeScene(stage, userType, namaToko));
+            });
 
-        pesananLabel.setOnMouseClicked(e -> {
-            DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
-            stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, namaToko));
-        });
+            pesananLabel.setOnMouseClicked(e -> {
+                PesananPage pesananPage = new PesananPage();
+                stage.setScene(pesananPage.getDataPesananScene(stage, userType, namaToko));
+            });
 
-        saldoLabel.setOnMouseClicked(e -> {
-            SaldoPage saldoPage = new SaldoPage();
-            stage.setScene(saldoPage.getSaldoScene(stage, userType, namaToko));
-        });
+            saldoLabel.setOnMouseClicked(e -> {
+                SaldoPage saldoPage = new SaldoPage();
+                stage.setScene(saldoPage.getSaldoScene(stage, userType, namaToko));
+            });
 
+            keranjangLabel.setOnMouseClicked(e -> {
+                KeranjangPage keranjangPage = new KeranjangPage();
+                stage.setScene(keranjangPage.getKeranjangScene(stage, userType, namaToko));
+            });
+
+        } else {
+            // ---- NAVBAR PENJUAL ----
+            homeLabel.setOnMouseClicked(e -> {
+                HomePage homePage = new HomePage();
+                stage.setScene(homePage.getHomeScene(stage, userType, namaToko));
+            });
+
+            pesananLabel.setOnMouseClicked(e -> {
+                DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
+                stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, namaToko));
+            });
+
+            saldoLabel.setOnMouseClicked(e -> {
+                SaldoPage saldoPage = new SaldoPage();
+                stage.setScene(saldoPage.getSaldoScene(stage, userType, namaToko));
+            });
+        }
+
+        // ===== popup profile (tetap) =====
         Popup profilePopup = createProfilePopup(stage, namaToko, userType);
 
         userIcon.setOnMouseClicked(e -> {

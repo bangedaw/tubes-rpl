@@ -1,6 +1,9 @@
 package com.mycompany.app.Front;
 
-import com.mycompany.app.Back.DAO.PesananDAO;
+import com.mycompany.app.Back.DAO.DaftarPesanan;
+import com.mycompany.app.Back.Logic.KeranjangController;
+import com.mycompany.app.Back.DAO.PesananDAO; // kalau tidak dipakai boleh dihapus
+
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -10,6 +13,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -19,15 +24,22 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
-import javafx.scene.control.Separator;
-import javafx.scene.control.ToggleGroup;
+
+import java.io.InputStream;
+import java.util.List;
 
 public class KeranjangPage {
 
-    private PesananDAO pesananDAO;
+    // ===== BACKEND CONTROLLER =====
+    private KeranjangController keranjangController;
+
+    // ===== LABEL UNTUK TOTAL =====
+    private Label subtotalValLabel;
+    private Label deliveryValLabel;
+    private Label totalValLabel;
 
     public KeranjangPage() {
-        this.pesananDAO = new PesananDAO();
+        this.keranjangController = new KeranjangController();
     }
 
     public Scene getKeranjangScene(Stage stage, String userType, String usernameStr) {
@@ -35,6 +47,7 @@ public class KeranjangPage {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #333333;");
 
+        // ================= NAVBAR =================
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -115,6 +128,7 @@ public class KeranjangPage {
         saldoLabel.setCursor(Cursor.HAND);
         keranjangLabel.setCursor(Cursor.DEFAULT);
 
+        // ====== NAVBAR ACTIONS ======
         homeLabel.setOnMouseClicked(e -> {
             HomePage homePage = new HomePage();
             stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
@@ -151,6 +165,7 @@ public class KeranjangPage {
             }
         });
 
+        // ================== BODY ==================
         VBox centerBackground = new VBox();
         centerBackground.setPadding(new Insets(60, 120, 60, 120));
         centerBackground.setStyle("-fx-background-color: #f4f5f7;");
@@ -159,6 +174,7 @@ public class KeranjangPage {
         HBox mainBox = new HBox(60);
         mainBox.setAlignment(Pos.TOP_CENTER);
 
+        // ===== LEFT: RINGKASAN ITEM =====
         VBox leftSection = new VBox(20);
         leftSection.setAlignment(Pos.TOP_LEFT);
 
@@ -177,11 +193,6 @@ public class KeranjangPage {
         VBox itemsBox = new VBox(14);
         itemsBox.setFillWidth(true);
 
-        addCartItem(itemsBox, "/Bahan/mi2.jpg", "Margherita Pizza", "Qty: 2", "$17.98");
-        addCartItem(itemsBox, "/Bahan/mi1.png", "Caesar Salad", "Qty: 1", "$6.50");
-        addCartItem(itemsBox, "/Bahan/mi2.jpg", "Margherita Pizza", "Qty: 2", "$17.98");
-        addCartItem(itemsBox, "/Bahan/mi1.png", "Caesar Salad", "Qty: 1", "$6.50");
-
         ScrollPane itemsScroll = new ScrollPane(itemsBox);
         itemsScroll.setFitToWidth(true);
         itemsScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -191,6 +202,7 @@ public class KeranjangPage {
         summaryCard.getChildren().add(itemsScroll);
         leftSection.getChildren().addAll(ringkasanTitle, summaryCard);
 
+        // ===== RIGHT: COST & PEMBAYARAN =====
         VBox rightSection = new VBox(20);
         rightSection.setAlignment(Pos.TOP_LEFT);
 
@@ -254,21 +266,21 @@ public class KeranjangPage {
 
         Label subtotalLbl = new Label("Subtotal");
         subtotalLbl.setFont(Font.font("Century Gothic", 16));
-        Label subtotalVal = new Label("$24.48");
-        subtotalVal.setFont(Font.font("Century Gothic", 16));
+        subtotalValLabel = new Label("Rp 0");
+        subtotalValLabel.setFont(Font.font("Century Gothic", 16));
 
         Label deliveryLbl = new Label("Delivery Fee");
         deliveryLbl.setFont(Font.font("Century Gothic", 16));
-        Label deliveryVal = new Label("$2.50");
-        deliveryVal.setFont(Font.font("Century Gothic", 16));
+        deliveryValLabel = new Label("Rp 0");
+        deliveryValLabel.setFont(Font.font("Century Gothic", 16));
 
         Label totalLbl = new Label("Total");
         totalLbl.setFont(Font.font("Century Gothic", FontWeight.BOLD, 17));
-        Label totalVal = new Label("$26.98");
-        totalVal.setFont(Font.font("Century Gothic", FontWeight.BOLD, 17));
+        totalValLabel = new Label("Rp 0");
+        totalValLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 17));
 
-        costGrid.addRow(0, subtotalLbl, subtotalVal);
-        costGrid.addRow(1, deliveryLbl, deliveryVal);
+        costGrid.addRow(0, subtotalLbl, subtotalValLabel);
+        costGrid.addRow(1, deliveryLbl, deliveryValLabel);
 
         Separator sep = new Separator();
 
@@ -312,7 +324,7 @@ public class KeranjangPage {
                 costGrid,
                 sep,
                 totalLbl,
-                totalVal,
+                totalValLabel,
                 placeOrderBtn
         );
         rightSection.getChildren().addAll(rightDummyTitle, costCard);
@@ -329,6 +341,10 @@ public class KeranjangPage {
         root.setTop(navbar);
         root.setCenter(scrollPane);
 
+        // ==== MUAT ITEM KERANJANG DARI BACKEND ====
+        reloadCartItems(itemsBox, stage, userType, usernameStr);
+        refreshTotals(usernameStr);
+
         Scene scene = new Scene(root);
         root.prefWidthProperty().bind(stage.widthProperty());
         root.prefHeightProperty().bind(stage.heightProperty());
@@ -336,11 +352,58 @@ public class KeranjangPage {
         return scene;
     }
 
+    // ================== BACKEND → UI: REFRESH LIST ==================
+    private void reloadCartItems(VBox itemsBox, Stage stage, String userType, String namaPelanggan) {
+        itemsBox.getChildren().clear();
+        try {
+            List<DaftarPesanan> list = keranjangController.getListBahanKeranjang(namaPelanggan);
+            if (list == null || list.isEmpty()) {
+                Label empty = new Label("Keranjangmu masih kosong.");
+                empty.setFont(Font.font("Century Gothic", 15));
+                empty.setTextFill(Color.GRAY);
+                itemsBox.getChildren().add(empty);
+            } else {
+                for (DaftarPesanan dp : list) {
+                    addCartItem(itemsBox, dp, stage, userType, namaPelanggan);
+                }
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            Label error = new Label("Terjadi kesalahan saat memuat keranjang.");
+            error.setFont(Font.font("Century Gothic", 15));
+            error.setTextFill(Color.RED);
+            itemsBox.getChildren().add(error);
+        }
+
+        refreshTotals(namaPelanggan);
+    }
+
+    // ================== HITUNG TOTAL HARGA ==================
+    private void refreshTotals(String namaPelanggan) {
+        if (subtotalValLabel == null || totalValLabel == null) return;
+        try {
+            int subtotal = keranjangController.getTotalHargaBahan(namaPelanggan);
+            subtotalValLabel.setText("Rp " + subtotal);
+
+            int delivery = 0; // sementara 0, bisa kamu ganti kalau sudah ada ongkir
+            if (deliveryValLabel != null) {
+                deliveryValLabel.setText("Rp " + delivery);
+            }
+
+            totalValLabel.setText("Rp " + (subtotal + delivery));
+        } catch (Exception e) {
+            subtotalValLabel.setText("-");
+            if (deliveryValLabel != null) deliveryValLabel.setText("-");
+            totalValLabel.setText("-");
+        }
+    }
+
+    // ================== ROW ITEM KERANJANG + QTY CONTROL ==================
     private void addCartItem(VBox parent,
-                             String imagePath,
-                             String title,
-                             String qtyText,
-                             String priceText) {
+                             DaftarPesanan item,
+                             Stage stage,
+                             String userType,
+                             String namaPelanggan) {
 
         HBox row = new HBox(14);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -350,37 +413,144 @@ public class KeranjangPage {
                         "-fx-background-radius: 12;"
         );
 
+        // ---- GAMBAR ----
         ImageView foodImg;
         try {
-            Image img = new Image(getClass().getResourceAsStream(imagePath));
+            // Kamu bisa ganti mapping namaBahan → nama file sesuai kebutuhan
+            String fileName = item.getNamaBahan().toLowerCase().replace(" ", "_") + ".jpg";
+            String path = "/Bahan/" + fileName;
+            InputStream is = getClass().getResourceAsStream(path);
+            if (is == null) throw new IllegalArgumentException("Resource not found");
+            Image img = new Image(is);
             foodImg = new ImageView(img);
         } catch (Exception e) {
-            foodImg = new ImageView();
-            foodImg.setImage(new Image(getClass().getResourceAsStream("/food/placeholder.jpg")));
+            foodImg = new ImageView(new Image("https://via.placeholder.com/80x60?text=No+Image"));
         }
         foodImg.setFitHeight(60);
         foodImg.setFitWidth(80);
         foodImg.setPreserveRatio(true);
 
+        // ---- TEXT ----
         VBox textBox = new VBox(4);
-        Label titleLbl = new Label(title);
+        Label titleLbl = new Label(item.getNamaBahan());
         titleLbl.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 16));
-        Label qtyLbl = new Label(qtyText);
-        qtyLbl.setFont(Font.font("Century Gothic", 13));
-        qtyLbl.setTextFill(Color.GRAY);
-        textBox.getChildren().addAll(titleLbl, qtyLbl);
+        Label qtyTextLbl = new Label("Qty:");
+        qtyTextLbl.setFont(Font.font("Century Gothic", 12));
+        qtyTextLbl.setTextFill(Color.GRAY);
 
+        Label priceLbl = new Label("Rp " + (item.getHargaBahan() * item.getJumlahBahan()));
+        priceLbl.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 14));
+        priceLbl.setTextFill(Color.web("#444444"));
+
+        textBox.getChildren().addAll(titleLbl, priceLbl);
+
+        // ---- SPACER ----
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label priceLbl = new Label(priceText);
-        priceLbl.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 16));
+        // ---- QTY CONTROL ----
+        Label qtyValue = new Label(String.valueOf(item.getJumlahBahan()));
+        qtyValue.setFont(Font.font("Century Gothic", FontWeight.BOLD, 14));
 
-        row.getChildren().addAll(foodImg, textBox, spacer, priceLbl);
+        Button minusBtn = new Button("-");
+        Button plusBtn = new Button("+");
+        minusBtn.setCursor(Cursor.HAND);
+        plusBtn.setCursor(Cursor.HAND);
 
+        minusBtn.setPrefSize(28, 28);
+        plusBtn.setPrefSize(28, 28);
+
+        minusBtn.setStyle(
+                "-fx-background-color: #e0e0e0;" +
+                        "-fx-background-radius: 50;"
+        );
+        plusBtn.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 50;"
+        );
+
+        HBox qtyBox = new HBox(6, qtyTextLbl, minusBtn, qtyValue, plusBtn);
+        qtyBox.setAlignment(Pos.CENTER_RIGHT);
+
+        // ==== EVENT PLUS ====
+        plusBtn.setOnAction(e -> {
+            int result = keranjangController.addBahanQuantityToKeranjang(namaPelanggan, item.getNamaBahan());
+            if (result == 1) {
+                int now = Integer.parseInt(qtyValue.getText()) + 1;
+                qtyValue.setText(String.valueOf(now));
+                priceLbl.setText("Rp " + (item.getHargaBahan() * now));
+                refreshTotals(namaPelanggan);
+            } else if (result == 2) {
+                showPopup(stage,
+                        "Stok habis",
+                        "Stok untuk " + item.getNamaBahan() + " sudah habis.");
+            }
+        });
+
+        // ==== EVENT MINUS ====
+        minusBtn.setOnAction(e -> {
+            int result = keranjangController.subtractBahanQuantityFromKeranjang(namaPelanggan, item.getNamaBahan());
+            if (result == 1) {
+                int current = Integer.parseInt(qtyValue.getText());
+                if (current > 1) {
+                    int now = current - 1;
+                    qtyValue.setText(String.valueOf(now));
+                    priceLbl.setText("Rp " + (item.getHargaBahan() * now));
+                    refreshTotals(namaPelanggan);
+                } else {
+                    // backend akan delete data ketika jumlah 1 → 0,
+                    // jadi kita refresh semua list
+                    reloadCartItems(parent, stage, userType, namaPelanggan);
+                }
+            } else if (result == 2) {
+                // jumlah sudah 0 & daftarPesanan dihapus
+                reloadCartItems(parent, stage, userType, namaPelanggan);
+            }
+        });
+
+        row.getChildren().addAll(foodImg, textBox, spacer, qtyBox);
         parent.getChildren().add(row);
     }
 
+    // ================== POPUP SEDERHANA ==================
+    private void showPopup(Stage stage, String title, String message) {
+        Popup popup = new Popup();
+
+        VBox box = new VBox(10);
+        box.setPadding(new Insets(20));
+        box.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 12, 0, 0, 3);"
+        );
+        box.setAlignment(Pos.CENTER);
+
+        Label t = new Label(title);
+        t.setFont(Font.font("Century Gothic", FontWeight.BOLD, 16));
+
+        Label m = new Label(message);
+        m.setFont(Font.font("Century Gothic", 14));
+        m.setWrapText(true);
+
+        Button ok = new Button("OK");
+        ok.setFont(Font.font("Century Gothic", 13));
+        ok.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 6 18 6 18;"
+        );
+        ok.setOnAction(e -> popup.hide());
+
+        box.getChildren().addAll(t, m, ok);
+        popup.getContent().add(box);
+
+        popup.setAutoHide(true);
+        popup.show(stage);
+    }
+
+    // ================== PROFILE POPUP & AVATAR ==================
     private Popup createProfilePopup(Stage stage,
                                      String usernameText,
                                      String userType) {

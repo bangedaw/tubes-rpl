@@ -35,4 +35,23 @@ public class PesananController {
             return listPesanan;
         }
     }
+
+    /**
+     * 
+     * @param idPesanan
+     * @param detailStatusPesanan
+     * @return
+     * 1 - success, 2 - pesanan sudah done
+     */
+    public int setDetailStatusPesanan(int idPesanan, int detailStatusPesanan) {
+        Pesanan pesanan = pesananDAO.searchPesananByID(idPesanan);
+
+        if (pesanan.getStatusPesanan() == Pesanan.statusPesananEnum.DONE.ordinal()) {
+            return 2;
+        }
+
+        pesanan.setDetailStatusPesanan(detailStatusPesanan);
+        pesananDAO.editPesanan(pesanan);
+        return 1;
+    }
 }

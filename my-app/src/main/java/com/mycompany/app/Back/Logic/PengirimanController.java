@@ -72,4 +72,22 @@ public class PengirimanController {
         return jarakTotal;
     }
 
+    /**
+     * 
+     * @param idPesanan
+     * @return
+     * 1 - success, 2 - pesanan sudah done
+     */
+    public int setDetailStatusPesananDone(int idPesanan) {
+        Pesanan pesanan = pesananDAO.searchPesananByID(idPesanan);
+
+        if (pesanan.getStatusPesanan() == Pesanan.statusPesananEnum.DONE.ordinal()) {
+            return 2;
+        }
+
+        pesanan.setStatusPesanan(Pesanan.statusPesananEnum.DONE.ordinal());
+        pesananDAO.editPesanan(pesanan);
+        return 1;
+    }
+
 }

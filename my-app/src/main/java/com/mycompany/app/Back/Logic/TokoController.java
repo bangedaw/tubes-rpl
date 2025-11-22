@@ -16,6 +16,23 @@ public class TokoController {
     }
 
     // umum
+    /**
+     * 
+     * @param namaPenjual
+     * @return
+     * 1 - success, 2 - toko not found
+     */
+    public int addViewToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+        if (toko == null) {
+            return 2;
+        }
+        toko.setViews(toko.getViews()+1);
+        tokoDAO.editToko(toko);
+        return 1;
+    }
+
     public List<Toko> getTop20Toko() {
         List<Toko> listToko = tokoDAO.getAllToko();
         listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());

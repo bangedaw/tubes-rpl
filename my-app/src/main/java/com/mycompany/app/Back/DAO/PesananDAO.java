@@ -24,7 +24,8 @@ public class PesananDAO {
                     idPelanggan        INTEGER NOT NULL,
                     tanggalPesanan     TEXT NOT NULL,
                     statusPesanan      INTEGER NOT NULL,
-                    totalHargaPesanan  INTEGER NOT NULL
+                    totalHargaPesanan  INTEGER NOT NULL,
+                    detailStatusPesanan INTEGER NOT NULL
                 );
                 """;
         try (
@@ -45,12 +46,13 @@ public class PesananDAO {
         String tanggalPesanan = res.getString("tanggalPesanan");
         int statusPesanan = res.getInt("statusPesanan");
         int totalHargaPesanan = res.getInt("totalHargaPesanan");
+        int detailStatusPesanan = res.getInt("detailStatusPesanan");   
 
-        return new Pesanan(idPesanan, idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan);
+        return new Pesanan(idPesanan, idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan, detailStatusPesanan);
     }
 
-    public Pesanan createPesanan(int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan) {
-        String command = "INSERT INTO pesanan(idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan) VALUES (?, ?, ?, ?, ?)";
+    public Pesanan createPesanan(int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan, int detailStatusPesanan) {      
+        String command = "INSERT INTO pesanan(idPenjual, idPelanggan, tanggalPesanan,statusPesanan, totalHargaPesanan, detailStatusPesanan) VALUES (?, ?, ?, ?, ?, ?)";
 
         Pesanan temp = null;
 
@@ -63,12 +65,13 @@ public class PesananDAO {
             input.setString(3, tanggalPesanan);
             input.setInt(4, statusPesanan);
             input.setInt(5, totalHargaPesanan);
+            input.setInt(6, detailStatusPesanan);    
             input.executeUpdate();
 
             try (ResultSet hasil = input.getGeneratedKeys()) {
                 if (hasil.next()) {
                     int id = hasil.getInt(1);
-                    temp = new Pesanan(id, idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan);
+                    temp = new Pesanan(id, idPenjual, idPelanggan, tanggalPesanan, statusPesanan, totalHargaPesanan, detailStatusPesanan);
                 }
             }
         } 
@@ -96,7 +99,7 @@ public class PesananDAO {
     }
 
     public boolean editPesanan(Pesanan pesanan) {
-        String command = "UPDATE pesanan SET idPenjual = ?, idPelanggan = ?, tanggalPesanan = ?, statusPesanan = ?, totalHargaPesanan = ? WHERE idPesanan = ?";
+        String command = "UPDATE pesanan SET idPenjual = ?, idPelanggan = ?, tanggalPesanan = ?, statusPesanan = ?, totalHargaPesanan = ?, detailStatusPesanan = ? WHERE idPesanan = ?";
         try (
             Connection connect = DriverManager.getConnection(path);
             PreparedStatement input = connect.prepareStatement(command)
@@ -106,7 +109,8 @@ public class PesananDAO {
             input.setString(3, pesanan.getTanggalPesanan());
             input.setInt(4, pesanan.getStatusPesanan());
             input.setInt(5, pesanan.getTotalHargaPesanan());
-            input.setInt(6, pesanan.getIdPesanan());
+            input.setInt(6, pesanan.getDetailStatusPesanan());  
+            input.setInt(7, pesanan.getIdPesanan());
 
             int success = input.executeUpdate();
             return success > 0;
@@ -196,13 +200,35 @@ public class PesananDAO {
         return hasil;
     }
 
-    public Pesanan getPesananOngoingByIDPelanggan(int idPelanggan) {
-        String command = "SELECT * FROM pesanan WHERE idPelanggan = ? AND statusPesanan = 1";
+    public List<Pesanan> getPesananOngoingByIDPenjual(int idPenjual) {
+        String command = "SELECT * FROM pesanan WHERE idPenjual = ? AND statusPesanan = ?";
+        List<Pesanan> hasil = new ArrayList<>();
         try (
             Connection connect = DriverManager.getConnection(path);
-            PreparedStatement input = connect.prepareStatement(command);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setInt(1, idPenjual);
+            input.setInt(2, Pesanan.statusPesananEnum.ONGOING.ordinal());
+            try (ResultSet success = input.executeQuery()) {
+                while (success.next()) {
+                    hasil.add(SQLToPesanan(success));
+                }
+            }
+        } 
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return hasil;
+    }
+
+    public Pesanan getPesananOngoingByIDPelanggan(int idPelanggan) {
+        String command = "SELECT * FROM pesanan WHERE idPelanggan = ? AND statusPesanan = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
         ) {
             input.setInt(1, idPelanggan);
+            input.setInt(2, Pesanan.statusPesananEnum.ONGOING.ordinal());
             try (ResultSet hasil = input.executeQuery()) {
                 if (hasil.next()) {
                     return SQLToPesanan(hasil);

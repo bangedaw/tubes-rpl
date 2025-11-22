@@ -5,10 +5,12 @@ import javafx.geometry.Point2D;
 public class RegisterController {
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
+    private TokoDAO tokoDAO;
 
     public RegisterController() {
         this.pelangganDAO = new PelangganDAO();
         this.penjualDAO = new PenjualDAO();
+        this.tokoDAO = new TokoDAO();
     }
 
     /**
@@ -65,7 +67,8 @@ public class RegisterController {
                 return 5;
             }
             
-            penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual.getX(), postPenjual.getY(), saldoPenjual);
+            Penjual penjual = penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual.getX(), postPenjual.getY(), saldoPenjual);
+            tokoDAO.createToko(penjual.getIDPenjual(), namaPenjual, 0, null, null);
             return 1;
         }
         else if (hasil == 2) {

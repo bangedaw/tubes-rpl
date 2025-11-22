@@ -36,7 +36,7 @@ public class KeranjangController {
             return 2;
         }
         else {
-            pesananDAO.createPesanan(penjual.getIDPenjual(), pelanggan.getIdPelanggan(), WaktuTanggalController.getCurrentDate(),1, 0);
+            pesananDAO.createPesanan(penjual.getIDPenjual(), pelanggan.getIdPelanggan(), WaktuTanggalController.getCurrentDate(),1, 0, Pesanan.detailEnum.PENDING.ordinal());
             return 1;
         }
     }

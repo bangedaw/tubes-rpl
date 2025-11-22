@@ -15,6 +15,17 @@ public class TransaksiPesanan {
     private int tipeTujuan;
     private int jenisTransaksi;
 
+    public enum statusTransaksiEnum {
+        PADDING, 
+        ONGOING, 
+        DONE
+    }
+
+    public enum tipePengguna {
+        PADDING, 
+        PELANGGAN, 
+        PENJUAL
+    }
     // tipe tujuan dan sumber : 1 - Pelanggan, 2 - Penjual
     // jenis transaksi : (?)
     // metode transaksi : "SALDO", "CASH"

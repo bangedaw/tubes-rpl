@@ -9,10 +9,17 @@ public class Pengiriman {
     private double coorXPenjual;
     private double coorYPenjual;
     private int statusPengiriman;
+    private int ongkosPengiriman;
+
+    public enum statusPengirimanEnum {
+        PADDING,
+        ONGOING, 
+        DONE 
+    } 
 
     // status pengiriman : 1 - ongoing, 2 - selesai
 
-    public Pengiriman(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
+    public Pengiriman(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman, int ongkosPengiriman) {
         this.idPengiriman = idPengiriman;
         this.idPesanan = idPesanan;
         this.metodePengiriman = metodePengiriman;
@@ -21,10 +28,11 @@ public class Pengiriman {
         this.coorXPenjual = coorXPenjual;
         this.coorYPenjual = coorYPenjual;
         this.statusPengiriman = statusPengiriman;
+        this.ongkosPengiriman = ongkosPengiriman;
     }
 
-    public Pengiriman(int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
-        this(0, idPesanan, metodePengiriman, coorXPelanggan, coorYPelanggan, coorXPenjual, coorYPenjual, statusPengiriman);
+    public Pengiriman(int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman, int ongkosPengiriman) {
+        this(0, idPesanan, metodePengiriman, coorXPelanggan, coorYPelanggan, coorXPenjual, coorYPenjual, statusPengiriman, ongkosPengiriman);
     }
 
     public int getIdPengiriman() {
@@ -59,6 +67,10 @@ public class Pengiriman {
         return statusPengiriman;
     }
 
+    public int getOngkosPengiriman() {
+        return ongkosPengiriman;
+    }
+
     public void setIdPengiriman(int idPengiriman) {
         this.idPengiriman = idPengiriman;
     }
@@ -91,7 +103,11 @@ public class Pengiriman {
         this.statusPengiriman = statusPengiriman;
     }
 
-    public void createPengirimanLocal(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman) {
+    public void setOngkosPengiriman(int ongkosPengiriman) {
+        this.ongkosPengiriman = ongkosPengiriman;
+    }
+
+    public void createPengirimanLocal(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman, int ongkosPengiriman) {
         setIdPengiriman(idPengiriman);
         setIdPesanan(idPesanan);
         setMetodePengiriman(metodePengiriman);
@@ -100,5 +116,6 @@ public class Pengiriman {
         setCoorXPenjual(coorXPenjual);
         setCoorYPenjual(coorYPenjual);
         setStatusPengiriman(statusPengiriman);
+        setOngkosPengiriman(ongkosPengiriman);
     }
 }

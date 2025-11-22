@@ -9,6 +9,12 @@ public class Penjual {
     private double coorY;
     private int saldoPenjual;
 
+    public enum statusPenjualEnum {
+        PADDING, 
+        OPEN, 
+        CLOSED
+    }
+
     public Penjual(int idPenjual, String namaPenjual, String passwordPenjual, int statusPenjual, double coorX, double coorY, int saldoPenjual) {
         this.idPenjual = idPenjual;
         this.namaPenjual = namaPenjual;

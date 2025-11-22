@@ -9,10 +9,13 @@ public class TokoController {
     private BahanDAO bahanDAO;
     private PenjualDAO penjualDAO;
     private TokoDAO tokoDAO;
+    private PesananDAO pesananDAO;
     
     public TokoController() {
         this.bahanDAO = new BahanDAO();
         this.penjualDAO = new PenjualDAO();
+        this.tokoDAO = new TokoDAO();
+        this.pesananDAO = new PesananDAO();
     }
 
     // umum
@@ -68,6 +71,12 @@ public class TokoController {
         List<Bahan> listBahan = bahanDAO.getAllBahanFromPenjual(penjual.getIDPenjual());
         listBahan.sort(Comparator.comparingInt(Bahan::getViewBahan).reversed());
         return listBahan;
+    }
+
+    public List<Pesanan> getAllPesananToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Pesanan> listPesanan = pesananDAO.getPesananOngoingByIDPenjual(penjual.getIDPenjual());
+        return listPesanan;
     }
 
     // logic isi bahan

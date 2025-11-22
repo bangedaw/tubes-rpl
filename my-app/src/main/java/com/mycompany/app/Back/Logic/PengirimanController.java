@@ -52,4 +52,9 @@ public class PengirimanController {
         return new Point2D(penjual.getCoorX(), penjual.getCoorY());
     }
 
+    public int countOngkos(String namaPelanggan) {
+        int timer = timerCounter(namaPelanggan);
+        return timer * 30;
+    }
+
 }

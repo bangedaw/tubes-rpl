@@ -110,6 +110,8 @@ public class KeranjangController {
         else {
             bahan.setStok(bahan.getStok() + 1);
             bahanDAO.editBahan(bahan);
+            daftarPesanan.setJumlahBahan(daftarPesanan.getJumlahBahan() - 1);
+            daftarPesananDAO.editDaftarPesanan(daftarPesanan);
             return 1;
         }
     }

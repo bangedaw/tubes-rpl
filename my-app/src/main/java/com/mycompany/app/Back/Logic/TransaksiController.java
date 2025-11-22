@@ -30,9 +30,9 @@ public class TransaksiController {
      * 1 : success
      * 2 : kurang saldo
      */
-    public int doTransaksi(int idPesanan, String metodeTransaksi) { 
-        Pesanan pesanan = pesananDAO.searchPesananByID(idPesanan);
-        Pelanggan pelanggan = pelangganDAO.searchPelangganByID(pesanan.getIdPelanggan());
+    public int doTransaksi(String namaPelanggan, String metodeTransaksi) { 
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
         if (metodeTransaksi.equals("SALDO")) {
             if (pesanan.getTotalHargaPesanan() > pelanggan.getSaldoPelanggan()) {
@@ -42,11 +42,11 @@ public class TransaksiController {
             pelangganDAO.editPelanggan(pelanggan);
             penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesanan.getTotalHargaPesanan());
             penjualDAO.editPenjual(penjual);
-            transaksiPesananDAO.createTransaksiPesanan(idPesanan, pesanan.getTanggalPesanan(), "SALDO", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
+            transaksiPesananDAO.createTransaksiPesanan(pesanan.getIdPesanan(), pesanan.getTanggalPesanan(), "SALDO", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
             return 1;
         }
         else {
-            transaksiPesananDAO.createTransaksiPesanan(idPesanan, pesanan.getTanggalPesanan(), "TUNAI", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
+            transaksiPesananDAO.createTransaksiPesanan(pesanan.getIdPesanan(), pesanan.getTanggalPesanan(), "TUNAI", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
             return 1;
         }
     }

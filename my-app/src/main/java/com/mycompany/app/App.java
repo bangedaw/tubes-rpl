@@ -1,5 +1,10 @@
 package com.mycompany.app;
 
+import com.mycompany.app.Front.ProfilPenjualPage;
+import com.mycompany.app.Front.UlasanPelanggan;
+// import com.mycompany.app.Front.LoginRegisterApp;
+// import com.mycompany.app.Front.SaldoPage;
+
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -36,6 +41,11 @@ public class App extends Application {
 
         // public static Scene getFoodInspectionScene(Stage stage, Bahan bahan, Scene previousScene)
         Scene scene = login.getLoginScene(stage);
+
+
+        // UlasanPelanggan ulasan = new UlasanPelanggan();
+        // Scene scene = ulasan.getUlasanScene(stage, "Penjual", "NamaTokoMu", "44");
+
 
         stage.setScene(scene);
         stage.setTitle("Login System");

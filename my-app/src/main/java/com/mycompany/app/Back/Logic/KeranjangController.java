@@ -166,6 +166,11 @@ public class KeranjangController {
     public int getQuantityBahanKeranjang(String namaPelanggan, String namaBahan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return 1;
+        }
+
         Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
         Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
         DaftarPesanan daftarPesanan = daftarPesananDAO.searchDaftarPesananByIDBahanAndIDPesanan(bahan.getIdBahan(), pesanan.getIdPesanan());

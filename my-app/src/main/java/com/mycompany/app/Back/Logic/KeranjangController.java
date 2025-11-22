@@ -143,13 +143,19 @@ public class KeranjangController {
     /**
      * 
      * @param namaPelanggan
+     * @param tipePengiriman : 1 - reguler, 2 - ambil sendiri
      * @return
-     * 1 - success
      */
-    public int finalizeKeranjang(String namaPelanggan) {
+    public int finalizeKeranjang(String namaPelanggan, int tipePengiriman) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
-        int hargaOngkos = pengirimanController.countOngkos(namaPelanggan);
+        int hargaOngkos;
+        if (tipePengiriman == 1) {
+            hargaOngkos = pengirimanController.countOngkos(namaPelanggan);
+        }
+        else {
+            hargaOngkos = 0;
+        }
         int hargaTotalBahan = getTotalHargaBahan(namaPelanggan);
         pesanan.setTotalHargaPesanan(hargaOngkos + hargaTotalBahan);
         pesananDAO.editPesanan(pesanan);

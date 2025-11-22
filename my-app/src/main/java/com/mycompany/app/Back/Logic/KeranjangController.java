@@ -27,14 +27,20 @@ public class KeranjangController {
      * 
      * @param namaPelanggan
      * @return
-     * 1 - success, 2 - sudah ada pesanan ongoing
+     * 1 - success, 2 - sudah ada pesanan ongoing, 3 - sudah ada pesanan dari toko lain
      */
     public int createKeranjang (String namaPelanggan, String namaPenjual) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         
+        
         if (pesanan != null) {
+            Penjual currentPenjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
+
+            if (!penjual.getNamaPenjual().equals(currentPenjual.getNamaPenjual())) {
+                return 3;
+            }
             return 2;
         }
         else {

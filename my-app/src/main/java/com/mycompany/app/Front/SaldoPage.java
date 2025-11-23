@@ -115,12 +115,14 @@ public class SaldoPage {
 
                 b.setOnAction(ev -> {
                     String digit = b.getText();
-                    if ("0".equals(currentAmount[0])) {
-                        currentAmount[0] = digit;
-                    } else {
-                        currentAmount[0] += digit;
+                    if (currentAmount[0].length() < 9) {
+                        if ("0".equals(currentAmount[0])) {
+                            currentAmount[0] = digit;
+                        } else {
+                            currentAmount[0] += digit;
+                        }
+                        refreshAmount.accept(currentAmount[0]);
                     }
-                    refreshAmount.accept(currentAmount[0]);
                 });
 
                 keypad.add(b, col, row);

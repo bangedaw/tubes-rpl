@@ -12,22 +12,26 @@ import javafx.stage.Stage;
 import javafx.stage.Popup;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.Cursor;
 
 import com.mycompany.app.Back.DAO.Bahan;
 import com.mycompany.app.Back.Logic.KeranjangController;
+import com.mycompany.app.Back.Logic.PengirimanController;
 
 public class FoodInspectionPage {
 
     private static final String FONT = "Century Gothic";
+    private PengirimanController pengiriman = new PengirimanController();
 
-    public static Scene getFoodInspectionScene(Stage stage,
-                                               Bahan bahan,
-                                               String usernameStr,
-                                               String userType) {
+    public Scene getFoodInspectionScene(Stage stage,
+                                        Bahan bahan,
+                                        String usernameStr,
+                                        String userType) {
 
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: white;");
-        
+
+        // ========== LEFT PANE (GAMBAR) ==========
         StackPane leftPane = new StackPane();
         leftPane.setMinWidth(900);
         leftPane.setPrefWidth(900);
@@ -67,6 +71,7 @@ public class FoodInspectionPage {
 
         leftPane.setBackground(new Background(bgImg));
 
+        // Tombol back
         ImageView backIcon = new ImageView(
                 FoodInspectionPage.class.getResource("/leftArrow.png").toExternalForm()
         );
@@ -86,28 +91,27 @@ public class FoodInspectionPage {
         );
 
         backButton.setOnAction(e -> {
-            if ("Penjual".equalsIgnoreCase(userType)) {
-                ProfilPenjualPage profilPage = new ProfilPenjualPage();
-                stage.setScene(profilPage.getProfilScene(
-                        stage,
-                        userType,      
-                        usernameStr,   
-                        200.0          
-                ));
-            } else {
-                HomePage homePage = new HomePage();
-                stage.setScene(homePage.getHomeScene(
-                        stage,
-                        userType,      
-                        usernameStr   
-                ));
-            }
+            ProfilPenjualPage profilPage = new ProfilPenjualPage();
+            double jarak = pengiriman.hitungJarakPelangganPenjual(
+                    usernameStr,
+                    bahan.getNamaPenjual()
+            );
+            stage.setScene(
+                    profilPage.getProfilScene(
+                            stage,
+                            userType,
+                            usernameStr,
+                            bahan.getNamaPenjual(),   // nama toko yang dikunjungi
+                            jarak
+                    )
+            );
         });
 
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(15));
         leftPane.getChildren().add(backButton);
 
+        // ========== RIGHT PANE (DETAIL) ==========
         VBox mainRight = new VBox(25);
         mainRight.setPadding(new Insets(40, 60, 40, 60));
         mainRight.setAlignment(Pos.TOP_LEFT);
@@ -122,6 +126,25 @@ public class FoodInspectionPage {
         Label restoLabel = new Label(bahan.getNamaPenjual());
         restoLabel.setFont(Font.font(FONT, 26));
         restoLabel.setTextFill(Color.GRAY);
+        restoLabel.setCursor(Cursor.HAND);
+        restoLabel.setOnMouseEntered(e -> restoLabel.setTextFill(Color.web("#444444")));
+        restoLabel.setOnMouseExited(e -> restoLabel.setTextFill(Color.GRAY));
+        restoLabel.setOnMouseClicked(e -> {
+            ProfilPenjualPage profilPage = new ProfilPenjualPage();
+            double jarak = pengiriman.hitungJarakPelangganPenjual(
+                    usernameStr,
+                    bahan.getNamaPenjual()
+            );
+            stage.setScene(
+                    profilPage.getProfilScene(
+                            stage,
+                            userType,
+                            usernameStr,
+                            bahan.getNamaPenjual(),
+                            jarak
+                    )
+            );
+        });
 
         String descText;
         if (bahan != null && bahan.getDeskripsiBahan() != null && !bahan.getDeskripsiBahan().isEmpty()) {
@@ -142,6 +165,7 @@ public class FoodInspectionPage {
 
         mainRight.getChildren().addAll(topArea, spacer);
 
+        // ========== KONTROL QTY & TOTAL ==========
         HBox qtyBox = new HBox(15);
         qtyBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -188,7 +212,7 @@ public class FoodInspectionPage {
                     bahan.getNamaBahan()
             );
         } catch (Exception ex) {
-            initialQty = 1; 
+            initialQty = 1;
         }
         if (initialQty <= 0) {
             initialQty = 1;
@@ -217,6 +241,7 @@ public class FoodInspectionPage {
             updateTotal.run();
         });
 
+        // ========== TOMBOL ORDER ==========
         Button orderButton = new Button("Tambahkan ke keranjang");
         orderButton.setFont(Font.font(FONT, 20));
         orderButton.setMaxWidth(Double.MAX_VALUE);

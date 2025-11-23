@@ -13,8 +13,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.ColorAdjust;
@@ -41,6 +39,7 @@ public class SaldoPage {
         root.setStyle("-fx-background-color: #f4f5f7;");
         StackPane wrapper = new StackPane();
 
+        // ================== POPUP TOPUP/WITHDRAW OVERLAY ==================
         Rectangle dimLayer = new Rectangle();
         dimLayer.setFill(Color.rgb(0, 0, 0, 0.45));
         dimLayer.widthProperty().bind(wrapper.widthProperty());
@@ -65,8 +64,8 @@ public class SaldoPage {
         Label amountLabel = new Label("+0");
         amountLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 32));
 
-        final String[] currentAmount = new String[] { "0" };
-        final boolean[] isWithdrawMode = new boolean[] { false };
+        final String[] currentAmount = new String[]{"0"};
+        final boolean[] isWithdrawMode = new boolean[]{false};
 
         Region headerSpacerLeft = new Region();
         Region headerSpacerRight = new Region();
@@ -168,11 +167,15 @@ public class SaldoPage {
                         "-fx-pref-height: 55;"
         );
 
-        popupCard.getChildren().addAll(headerPopup, separator, new HBox(keypad));
-        HBox keypadWrapper = new HBox(keypad);
-        keypadWrapper.setAlignment(Pos.CENTER);
-        keypadWrapper.setPadding(new Insets(10, 0, 0, 0));
-        popupCard.getChildren().set(2, keypadWrapper);
+        keypad.add(deleteBtn, 0, 3);
+        keypad.add(zeroBtn, 1, 3);
+        keypad.add(okBtn, 2, 3);
+
+        VBox keypadBox = new VBox(keypad);
+        keypadBox.setAlignment(Pos.CENTER);
+        keypadBox.setPadding(new Insets(10, 0, 0, 0));
+
+        popupCard.getChildren().addAll(headerPopup, separator, keypadBox);
 
         StackPane popupContainer = new StackPane(popupCard);
         popupContainer.setAlignment(Pos.CENTER);
@@ -244,9 +247,9 @@ public class SaldoPage {
 
                     warnPopup.show(stage);
 
-                    double popupWidth  = warnPopup.getWidth();
+                    double popupWidth = warnPopup.getWidth();
                     double popupHeight = warnPopup.getHeight();
-                    double x = stage.getX() + (stage.getWidth()  - popupWidth)  / 2;
+                    double x = stage.getX() + (stage.getWidth() - popupWidth) / 2;
                     double y = stage.getY() + (stage.getHeight() - popupHeight) / 2;
 
                     warnPopup.setX(x);
@@ -265,10 +268,6 @@ public class SaldoPage {
             }
         });
 
-        keypad.add(deleteBtn, 0, 3);
-        keypad.add(zeroBtn, 1, 3);
-        keypad.add(okBtn, 2, 3);
-
         closeLabel.setOnMouseClicked(e -> {
             dimLayer.setVisible(false);
             popupContainer.setVisible(false);
@@ -278,6 +277,7 @@ public class SaldoPage {
         StackPane.setAlignment(root, Pos.CENTER);
         StackPane.setAlignment(popupContainer, Pos.CENTER);
 
+        // ================== NAVBAR (DISESUAIKAN DENGAN HOMEPAGE) ==================
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -308,6 +308,7 @@ public class SaldoPage {
         HBox leftBox = new HBox(10, logo, logoTitle);
         leftBox.setAlignment(Pos.CENTER_LEFT);
 
+        // Menu tengah
         Label homeLabel = new Label("Home");
         homeLabel.setTextFill(Color.WHITE);
         homeLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
@@ -319,13 +320,13 @@ public class SaldoPage {
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-        saldoLabel.setStyle("-fx-underline: true;");
+        saldoLabel.setStyle("-fx-underline: true;"); // halaman aktif
 
-        Label extraMenuLabel = new Label();
+        Label extraMenuLabel = new Label(); // Keranjang
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan");      
+        Label pesananUlasanLabel = new Label("Pesanan"); // UlasanPelanggan
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -338,6 +339,7 @@ public class SaldoPage {
 
         } else {
             pesananLabel.setText("Daftar Pesanan");
+
             extraMenuLabel.setVisible(false);
             extraMenuLabel.setManaged(false);
 
@@ -345,10 +347,8 @@ public class SaldoPage {
             pesananUlasanLabel.setManaged(false);
         }
 
-
         HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel, pesananUlasanLabel);
         menuBox.setAlignment(Pos.CENTER);
-
 
         Label usernameLabel = new Label(usernameStr != null ? usernameStr : "username");
         usernameLabel.setTextFill(Color.WHITE);
@@ -367,25 +367,33 @@ public class SaldoPage {
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
+        // Cursor
         homeLabel.setCursor(Cursor.HAND);
         pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.DEFAULT);
-        pesananUlasanLabel.setCursor(Cursor.DEFAULT); 
+        extraMenuLabel.setCursor(Cursor.DEFAULT);
+        pesananUlasanLabel.setCursor(Cursor.DEFAULT);
 
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             extraMenuLabel.setCursor(Cursor.HAND);
         }
 
+        // ====== NAVBAR HANDLERS (DISAMAKAN DENGAN HOMEPAGE) ======
+
+        // Home
         homeLabel.setOnMouseClicked(e -> {
             HomePage homePage = new HomePage();
             stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
         });
+
+        // Pesanan utama
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setOnMouseClicked(e -> {
                 PesananPage pesananPage = new PesananPage();
                 stage.setScene(pesananPage.getDataPesananScene(stage, userType, usernameStr));
             });
 
+            // Pesanan (ulasan)
             pesananUlasanLabel.setCursor(Cursor.HAND);
             pesananUlasanLabel.setOnMouseClicked(e -> {
                 UlasanPelanggan ulasanPage = new UlasanPelanggan();
@@ -398,6 +406,18 @@ public class SaldoPage {
                 stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, usernameStr));
             });
         }
+
+        // Saldo (current page) → tidak dikasih handler
+
+        // Keranjang (extraMenuLabel) – INI YANG TADI BELUM ADA
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            extraMenuLabel.setOnMouseClicked(e -> {
+                KeranjangPage keranjangPage = new KeranjangPage();
+                stage.setScene(keranjangPage.getKeranjangScene(stage, userType, usernameStr));
+            });
+        }
+
+        // Profile popup
         Popup profilePopup = createProfilePopup(stage, usernameStr, userType);
 
         userIcon.setOnMouseClicked(e -> {
@@ -412,6 +432,7 @@ public class SaldoPage {
             }
         });
 
+        // ================== CENTER: SALDO & RIWAYAT ==================
         VBox centerBox = new VBox(25);
         centerBox.setPadding(new Insets(30, 60, 40, 60));
         centerBox.setAlignment(Pos.TOP_CENTER);
@@ -637,7 +658,7 @@ public class SaldoPage {
 
             profileLabel.setOnMouseClicked(e -> {
                 ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, 200.00));
+                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
                 popup.hide();
             });
 
@@ -680,7 +701,7 @@ public class SaldoPage {
             avatar.setEffect(normal);
 
             avatar.setOnMouseEntered(e -> avatar.setEffect(darker));
-            avatar.setOnMouseExited(e -> avatar.setEffect(normal));
+            avatar.setOnMouseExited(e -> avatar .setEffect(normal));
 
             getChildren().add(avatar);
             setAlignment(Pos.CENTER);

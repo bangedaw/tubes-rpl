@@ -23,9 +23,6 @@ public class PengirimanController {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
-        System.out.println(String.valueOf(pelanggan.getIdPelanggan()));
-        System.out.println(String.valueOf(penjual.getIDPenjual()));
-
 
         // Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 

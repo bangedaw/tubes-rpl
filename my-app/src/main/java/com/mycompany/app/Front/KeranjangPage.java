@@ -646,7 +646,7 @@ public class KeranjangPage {
 
             profileLabel.setOnMouseClicked(e -> {
                 ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, 200.00));
+                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
                 popup.hide();
             });
 

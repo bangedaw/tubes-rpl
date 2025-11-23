@@ -11,6 +11,13 @@ public class SaldoController {
         this.penjualDAO = new PenjualDAO();
     }
 
+    /**
+     * 
+     * @param namaPengguna
+     * @param nominal
+     * @return
+     * 1 - success, 2 - melebihi saldo
+     */
     public int withdrawSaldo(String namaPengguna, int nominal) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPengguna);
         Penjual penjual = penjualDAO.searchPenjualByName(namaPengguna);
@@ -33,9 +40,20 @@ public class SaldoController {
         }
     }
 
+    /**
+     * 
+     * @param namaPengguna
+     * @param nominal
+     * @return
+     * 1 - success, 2 - over limit
+     */
     public int addSaldo(String namaPengguna, int nominal) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPengguna);
         Penjual penjual = penjualDAO.searchPenjualByName(namaPengguna);
+
+        if (nominal > 999999999) {
+            return 2;
+        }
 
         if (pelanggan != null) {
             pelanggan.setSaldoPelanggan(pelanggan.getSaldoPelanggan() + nominal);

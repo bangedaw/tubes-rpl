@@ -211,7 +211,7 @@ public class KeranjangController {
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
 
         if (pesanan == null) {
-            return -1;
+            return 0;
         }
 
         List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(pesanan.getIdPesanan());

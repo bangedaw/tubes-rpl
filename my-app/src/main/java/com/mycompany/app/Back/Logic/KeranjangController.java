@@ -44,7 +44,7 @@ public class KeranjangController {
             return 2;
         }
         else {
-            pesananDAO.createPesanan(penjual.getIDPenjual(), pelanggan.getIdPelanggan(), WaktuTanggalController.getCurrentDate(),1, 0, Pesanan.detailEnum.PENDING.ordinal());
+            pesananDAO.createPesanan(penjual.getIDPenjual(), pelanggan.getIdPelanggan(), WaktuTanggalController.getCurrentDate(),1, 0, Pesanan.detailEnum.PADDING.ordinal());
             return 1;
         }
     }
@@ -147,6 +147,7 @@ public class KeranjangController {
      * @param namaPelanggan
      * @param tipePengiriman : 1 - reguler, 2 - ambil sendiri
      * @return
+     * 1 - success, 2 - keranjang sudah di finalisasi
      */
     public int finalizeKeranjang(String namaPelanggan, int tipePengiriman) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
@@ -159,6 +160,11 @@ public class KeranjangController {
             hargaOngkos = 0;
         }
         int hargaTotalBahan = getTotalHargaBahan(namaPelanggan);
+
+        if (pesanan.getDetailStatusPesanan() == Pesanan.detailEnum.PADDING.ordinal()) {
+            return 2;
+        }
+
         pesanan.setTotalHargaPesanan(hargaOngkos + hargaTotalBahan);
         pesananDAO.editPesanan(pesanan);
         return 1;
@@ -169,6 +175,10 @@ public class KeranjangController {
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
 
         if (pesanan == null) {
+            return null;
+        }
+
+        if (pesanan.getDetailStatusPesanan() == Pesanan.detailEnum.PENDING.ordinal()) {
             return null;
         }
 

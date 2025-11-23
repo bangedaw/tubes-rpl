@@ -29,6 +29,7 @@ public class TransaksiController {
      * @return
      * 1 : success
      * 2 : kurang saldo
+     * 3 : penjual sudah over limit, transaksi tetap berhasil tapi penjual gk ditambah
      */
     public int doTransaksi(String namaPelanggan, String metodeTransaksi) { 
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
@@ -40,8 +41,15 @@ public class TransaksiController {
             }
             pelanggan.setSaldoPelanggan(pelanggan.getSaldoPelanggan() - pesanan.getTotalHargaPesanan());
             pelangganDAO.editPelanggan(pelanggan);
-            penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesanan.getTotalHargaPesanan());
-            penjualDAO.editPenjual(penjual);
+            if (pesanan.getTotalHargaPesanan() + penjual.getSaldoPenjual() > 999999999) {
+                penjual.setSaldoPenjual(999999999);
+                penjualDAO.editPenjual(penjual);
+                return 3;
+            }
+            else {
+                penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesanan.getTotalHargaPesanan());
+                penjualDAO.editPenjual(penjual);
+            }
             transaksiPesananDAO.createTransaksiPesanan(pesanan.getIdPesanan(), pesanan.getTanggalPesanan(), "SALDO", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
             return 1;
         }

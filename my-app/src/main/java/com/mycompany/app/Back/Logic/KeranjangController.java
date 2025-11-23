@@ -95,7 +95,7 @@ public class KeranjangController {
         Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
         Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
 
-        DaftarPesanan daftarPesanan = daftarPesananDAO.searchDaftarPesananByIDBahan(bahan.getIdBahan());
+        DaftarPesanan daftarPesanan = daftarPesananDAO.searchDaftarPesananByIDBahanAndIDPesanan(bahan.getIdBahan(), pesanan.getIdPesanan());
 
         if (daftarPesanan.getJumlahBahan() == 0) {
             daftarPesananDAO.deleteDaftarPesanan(daftarPesanan.getIdDaftarPesanan());

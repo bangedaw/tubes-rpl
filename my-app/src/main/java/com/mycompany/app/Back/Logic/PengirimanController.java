@@ -112,7 +112,7 @@ public class PengirimanController {
             return 2;
         }
         else {
-            pengirimanDAO.createPengiriman(pesanan.getIdPesanan(), metodePengiriman, pelanggan.getCoorX(), pelanggan.getCoorY(), penjual.getCoorX(), penjual.getCoorY(), Pengiriman.statusPengirimanEnum.ONGOING.ordinal(), countOngkos(namaPelanggan), timerCounter(namaPelanggan));
+            pengirimanDAO.createPengiriman(pesanan.getIdPesanan(), metodePengiriman, pelanggan.getCoorX(), pelanggan.getCoorY(), penjual.getCoorX(), penjual.getCoorY(), Pengiriman.statusPengirimanEnum.ONGOING.ordinal(), countOngkos(namaPelanggan), 0);
             return 1;
         }
     }

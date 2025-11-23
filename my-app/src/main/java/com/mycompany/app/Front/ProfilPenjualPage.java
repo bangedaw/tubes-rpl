@@ -26,7 +26,7 @@ public class ProfilPenjualPage {
     private Stage ownerStage;
     private VBox menuList;
 
-    public Scene getProfilScene(Stage stage, String userType, String namaToko, String jarak) {
+    public Scene getProfilScene(Stage stage, String userType, String namaToko, Double jarak) {
         this.ownerStage = stage;
 
         StackPane root = new StackPane();
@@ -94,9 +94,32 @@ public class ProfilPenjualPage {
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
+        boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
+
+        if (isPelanggan) {
+            riwayatLabel.setText("Daftar Pesanan");  
+        } else {
+            riwayatLabel.setText("Data Pesanan");    
+        }
+
         homeLabel.setCursor(Cursor.HAND);
         riwayatLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.HAND);
+
+        homeLabel.setOnMouseClicked(e -> {
+            HomePage homePage = new HomePage();
+            stage.setScene(homePage.getHomeScene(stage, userType, namaToko));
+        });
+
+        riwayatLabel.setOnMouseClicked(e -> {
+            DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
+            stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, namaToko));
+        });
+
+        saldoLabel.setOnMouseClicked(e -> {
+            SaldoPage saldoPage = new SaldoPage();
+            stage.setScene(saldoPage.getSaldoScene(stage, userType, namaToko));
+        });
 
         VBox centerBox = new VBox(25);
         centerBox.setPadding(new Insets(30, 60, 40, 60));
@@ -192,10 +215,13 @@ public class ProfilPenjualPage {
         StackPane.setAlignment(addMenuBtn, Pos.BOTTOM_RIGHT);
         StackPane.setMargin(addMenuBtn, new Insets(0, 24, 24, 0));
 
-        return new Scene(root, 400, 650);
+        Scene scene = new Scene(root);
+        root.prefWidthProperty().bind(stage.widthProperty());
+        root.prefHeightProperty().bind(stage.heightProperty());
+
+        return scene;
     }
 
-    // Pop Up Ulasan
     private void showReviewsPopup(Stage owner, String namaToko) {
         StackPane overlay = new StackPane();
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.35);");
@@ -239,7 +265,6 @@ public class ProfilPenjualPage {
         ((StackPane) ownerStage.getScene().getRoot()).getChildren().add(overlay);
     }
 
-    // Kartu Ulasan (+ tombol Balas)
     private VBox createReviewCard(String nama, int rating, String isiUlasan, String balasanPenjualAwal) {
         VBox card = new VBox(8);
         card.setPadding(new Insets(12));
@@ -308,7 +333,6 @@ public class ProfilPenjualPage {
         return card;
     }
 
-    // Popup tulis balasan
     private void showReplyPopup(Label replyText, VBox replyBox, Button replyBtn) {
         StackPane root = (StackPane) ownerStage.getScene().getRoot();
 
@@ -347,8 +371,7 @@ public class ProfilPenjualPage {
         kirimBtn.setStyle("-fx-background-color: #1f7a3b;-fx-background-radius: 14;-fx-padding: 4 16 4 16;");
 
         kirimBtn.setOnAction(e -> {
-            String balasan =
-                    textArea.getText().trim();
+            String balasan = textArea.getText().trim();
             if (balasan.isEmpty()) {
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.initOwner(ownerStage);
@@ -376,7 +399,6 @@ public class ProfilPenjualPage {
         root.getChildren().add(overlay);
     }
 
-    // Popup Tambah Menu
     private void showAddMenuPopup() {
         StackPane root = (StackPane) ownerStage.getScene().getRoot();
 

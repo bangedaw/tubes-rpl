@@ -182,21 +182,21 @@ public class dummyDataCreator {
         int STATUS_OPEN    = Penjual.statusPenjualEnum.OPEN.ordinal();
         int STATUS_CLOSED  = Penjual.statusPenjualEnum.CLOSED.ordinal();
 
-        penjualDAO.createPenjual(
-                "Warung Sederhana",
-                "warung123",
-                STATUS_OPEN,
-                10.0,
-                20.0,
-                500000
+       penjualDAO.createPenjual(
+        "Warung Sederhana",
+        "warung123",
+        STATUS_OPEN,
+        0.20,
+        0.75,
+        500000
         );
 
         penjualDAO.createPenjual(
                 "Dapur Bunda",
                 "dapur456",
                 STATUS_OPEN,
-                12.5,
-                18.0,
+                0.55,
+                0.90,
                 750000
         );
 
@@ -204,8 +204,8 @@ public class dummyDataCreator {
                 "Kedai Malam",
                 "kedai789",
                 STATUS_OPEN,
-                15.0,
-                25.5,
+                0.10,
+                0.65,
                 300000
         );
 
@@ -213,8 +213,8 @@ public class dummyDataCreator {
                 "Roti Pagi",
                 "roti123",
                 STATUS_PADDING,
-                8.5,
-                21.0,
+                0.35,
+                0.80,
                 100000
         );
 
@@ -222,10 +222,11 @@ public class dummyDataCreator {
                 "Bakmie Enak",
                 "bakmie555",
                 STATUS_CLOSED,
-                9.0,
-                23.0,
+                0.60,
+                0.95,
                 250000
         );
+
     }
 
     public void createDummyToko() {

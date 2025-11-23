@@ -27,8 +27,7 @@ public class FoodInspectionPage {
 
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: white;");
-
-        // ================== LEFT SIDE (IMAGE + BACK BUTTON) ==================
+        
         StackPane leftPane = new StackPane();
         leftPane.setMinWidth(900);
         leftPane.setPrefWidth(900);
@@ -88,21 +87,19 @@ public class FoodInspectionPage {
 
         backButton.setOnAction(e -> {
             if ("Penjual".equalsIgnoreCase(userType)) {
-                // PENJUAL: kembali ke profil tokonya sendiri
                 ProfilPenjualPage profilPage = new ProfilPenjualPage();
                 stage.setScene(profilPage.getProfilScene(
                         stage,
-                        userType,      // "Penjual"
-                        usernameStr,   // nama akun penjual yang sedang login
-                        200.0          // jarak dummy / nanti dari DB
+                        userType,      
+                        usernameStr,   
+                        200.0          
                 ));
             } else {
-                // PELANGGAN: kembali ke HomePage sebagai pelanggan
                 HomePage homePage = new HomePage();
                 stage.setScene(homePage.getHomeScene(
                         stage,
-                        userType,      // "Pelanggan"
-                        usernameStr    // nama pelanggan
+                        userType,      
+                        usernameStr   
                 ));
             }
         });
@@ -111,13 +108,10 @@ public class FoodInspectionPage {
         StackPane.setMargin(backButton, new Insets(15));
         leftPane.getChildren().add(backButton);
 
-        // ================== RIGHT SIDE (DETAIL) ==================
-        // Kita pakai VBox mainRight + nanti dibungkus StackPane
         VBox mainRight = new VBox(25);
         mainRight.setPadding(new Insets(40, 60, 40, 60));
         mainRight.setAlignment(Pos.TOP_LEFT);
 
-        // ---- TOP: Nama Bahan, Penjual, Deskripsi ----
         VBox topArea = new VBox(15);
         topArea.setAlignment(Pos.TOP_LEFT);
 
@@ -143,13 +137,11 @@ public class FoodInspectionPage {
 
         topArea.getChildren().addAll(titleLabel, restoLabel, descLabel);
 
-        // Spacer supaya konten lain tidak nempel di bawah
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
         mainRight.getChildren().addAll(topArea, spacer);
 
-        // ================== QTY + TOTAL PRICE + BUTTON (FLOAT DI BAWAH) ==================
         HBox qtyBox = new HBox(15);
         qtyBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -187,7 +179,6 @@ public class FoodInspectionPage {
         StackPane.setAlignment(totalPriceLabel, Pos.CENTER_RIGHT);
         StackPane.setMargin(totalPriceLabel, new Insets(0, 40, 0, 0));
 
-        // KERANJANG CONTROLLER & QTY AWAL DARI BACKEND
         KeranjangController keranjangController = new KeranjangController();
 
         int initialQty = 1;
@@ -197,7 +188,7 @@ public class FoodInspectionPage {
                     bahan.getNamaBahan()
             );
         } catch (Exception ex) {
-            initialQty = 1; // fallback
+            initialQty = 1; 
         }
         if (initialQty <= 0) {
             initialQty = 1;
@@ -258,7 +249,6 @@ public class FoodInspectionPage {
         orderButton.setOnMouseEntered(e -> orderButton.setStyle(orderBtnHover));
         orderButton.setOnMouseExited(e -> orderButton.setStyle(orderBtn));
 
-        // Handler Tambahkan ke keranjang
         orderButton.setOnAction(e -> {
             String namaPelanggan = usernameStr;
             String namaPenjual = bahan.getNamaPenjual();
@@ -307,19 +297,15 @@ public class FoodInspectionPage {
             }
         });
 
-        // BOTTOM CONTROLS (qty + tombol) yang diposisikan "mengambang" di bawah
         VBox bottomControls = new VBox(20);
         bottomControls.setAlignment(Pos.CENTER);
         bottomControls.setFillWidth(true);
         bottomControls.getChildren().addAll(qtyAndPriceRow, orderButton);
 
-        // ===== Bungkus kanan dengan StackPane supaya bottomControls bisa di-anchored =====
         StackPane rightWrapper = new StackPane(mainRight, bottomControls);
         StackPane.setAlignment(bottomControls, Pos.BOTTOM_CENTER);
-        // ini yang mengatur "naik" dari bawah (ubah 60 kalau mau lebih/kurang tinggi)
         StackPane.setMargin(bottomControls, new Insets(0, 60, 60, 60));
 
-        // ================== ROOT CONTENT ==================
         HBox mainContent = new HBox(leftPane, rightWrapper);
         HBox.setHgrow(leftPane, Priority.NEVER);
         HBox.setHgrow(rightWrapper, Priority.ALWAYS);
@@ -333,7 +319,6 @@ public class FoodInspectionPage {
         return scene;
     }
 
-    // ===================== HELPER POPUP =====================
     private static void showPopup(Stage stage,
                                   String titleText,
                                   String messageText,

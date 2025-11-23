@@ -325,17 +325,30 @@ public class SaldoPage {
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
+        Label pesananUlasanLabel = new Label("Pesanan");      
+        pesananUlasanLabel.setTextFill(Color.WHITE);
+        pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setText("Pesanan");
             extraMenuLabel.setText("Keranjang");
+
+            pesananUlasanLabel.setVisible(true);
+            pesananUlasanLabel.setManaged(true);
+
         } else {
             pesananLabel.setText("Daftar Pesanan");
             extraMenuLabel.setVisible(false);
             extraMenuLabel.setManaged(false);
+
+            pesananUlasanLabel.setVisible(false);
+            pesananUlasanLabel.setManaged(false);
         }
 
-        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel);
+
+        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel, pesananUlasanLabel);
         menuBox.setAlignment(Pos.CENTER);
+
 
         Label usernameLabel = new Label(usernameStr != null ? usernameStr : "username");
         usernameLabel.setTextFill(Color.WHITE);
@@ -357,6 +370,8 @@ public class SaldoPage {
         homeLabel.setCursor(Cursor.HAND);
         pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.DEFAULT);
+        pesananUlasanLabel.setCursor(Cursor.DEFAULT); 
+
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             extraMenuLabel.setCursor(Cursor.HAND);
         }
@@ -365,24 +380,24 @@ public class SaldoPage {
             HomePage homePage = new HomePage();
             stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
         });
-
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setOnMouseClicked(e -> {
                 PesananPage pesananPage = new PesananPage();
                 stage.setScene(pesananPage.getDataPesananScene(stage, userType, usernameStr));
             });
 
-            extraMenuLabel.setOnMouseClicked(e -> {
-                KeranjangPage keranjangPage = new KeranjangPage();
-                stage.setScene(keranjangPage.getKeranjangScene(stage, userType, usernameStr));
+            pesananUlasanLabel.setCursor(Cursor.HAND);
+            pesananUlasanLabel.setOnMouseClicked(e -> {
+                UlasanPelanggan ulasanPage = new UlasanPelanggan();
+                stage.setScene(ulasanPage.getUlasanScene(stage, userType, usernameStr));
             });
+
         } else {
             pesananLabel.setOnMouseClicked(e -> {
                 DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
                 stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, usernameStr));
             });
         }
-
         Popup profilePopup = createProfilePopup(stage, usernameStr, userType);
 
         userIcon.setOnMouseClicked(e -> {

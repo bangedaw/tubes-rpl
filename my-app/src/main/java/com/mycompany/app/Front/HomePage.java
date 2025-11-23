@@ -90,17 +90,30 @@ public class HomePage {
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
+        Label pesananUlasanLabel = new Label("Pesanan");      
+        
+        pesananUlasanLabel.setTextFill(Color.WHITE);
+        pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setText("Pesanan");
             extraMenuLabel.setText("Keranjang");
+            pesananUlasanLabel.setVisible(true);
+            pesananUlasanLabel.setManaged(true);
+
         } else {
             pesananLabel.setText("Daftar Pesanan");
             extraMenuLabel.setVisible(false);
             extraMenuLabel.setManaged(false);
+
+            pesananUlasanLabel.setVisible(false);
+            pesananUlasanLabel.setManaged(false);
         }
 
-        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel);
+        
+        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel, pesananUlasanLabel);
         menuBox.setAlignment(Pos.CENTER);
+
 
         Label username = new Label(usernameStr);
         username.setTextFill(Color.WHITE);
@@ -123,18 +136,30 @@ public class HomePage {
         pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.HAND);
         extraMenuLabel.setCursor(Cursor.DEFAULT);
+        pesananUlasanLabel.setCursor(Cursor.DEFAULT);  
+
 
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setOnMouseClicked(e -> {
                 PesananPage pesananPage = new PesananPage();
                 stage.setScene(pesananPage.getDataPesananScene(stage, userType, usernameStr));
             });
+
+
+            pesananUlasanLabel.setCursor(Cursor.HAND);
+            pesananUlasanLabel.setOnMouseClicked(e -> {
+                UlasanPelanggan ulasanPage = new UlasanPelanggan();
+                stage.setScene(ulasanPage.getUlasanScene(stage, userType, usernameStr));
+            });
+
         } else {
             pesananLabel.setOnMouseClicked(e -> {
                 DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
                 stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, usernameStr));
             });
         }
+
+
 
         saldoLabel.setOnMouseClicked(e -> {
             SaldoPage saldoPage = new SaldoPage();
@@ -448,13 +473,6 @@ public class HomePage {
 
         return popup;
     }
-
-    /**
-     * Card untuk **Makanan** (punya objek Bahan).
-     * Di sini klik card:
-     *  - createKeranjang + addBahanQuantityToKeranjang
-     *  - lalu switch ke FoodInspectionPage
-     */
 private void addFoodCard(GridPane grid,
                          int col,
                          int row,
@@ -503,12 +521,6 @@ private void addFoodCard(GridPane grid,
 
     grid.add(card, col, row);
 }
-
-
-    /**
-     * Card untuk **Restoran** (tanpa objek Bahan, hanya nama restoran).
-     * Tidak ada aksi klik spesial untuk sekarang.
-     */
     private void addRestaurantCard(GridPane grid,
                                    int col,
                                    int row,
@@ -567,5 +579,5 @@ private void addFoodCard(GridPane grid,
             getChildren().add(avatar);
             setAlignment(Pos.CENTER);
         }
-    }
+    }   
 }

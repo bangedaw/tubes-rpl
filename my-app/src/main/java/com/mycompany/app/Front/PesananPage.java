@@ -69,26 +69,36 @@ public class PesananPage {
         Label pesananLabel = new Label();
         pesananLabel.setTextFill(Color.WHITE);
         pesananLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-        pesananLabel.setStyle("-fx-underline: true;");
+        pesananLabel.setStyle("-fx-underline: true;"); 
 
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label extraMenuLabel = new Label();
+        Label extraMenuLabel = new Label(); 
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+
+        Label pesananUlasanLabel = new Label("Pesanan");  
+        pesananUlasanLabel.setTextFill(Color.WHITE);
+        pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setText("Pesanan");
             extraMenuLabel.setText("Keranjang");
+
+            pesananUlasanLabel.setVisible(true);
+            pesananUlasanLabel.setManaged(true);
         } else {
             pesananLabel.setText("Daftar Pesanan");
+
             extraMenuLabel.setVisible(false);
             extraMenuLabel.setManaged(false);
+            pesananUlasanLabel.setVisible(false);
+            pesananUlasanLabel.setManaged(false);
         }
 
-        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel);
+        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel, pesananUlasanLabel);
         menuBox.setAlignment(Pos.CENTER);
 
         Label usernameLabel = new Label(usernameStr != null ? usernameStr : "username");
@@ -108,12 +118,12 @@ public class PesananPage {
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
+
         homeLabel.setCursor(Cursor.HAND);
-        pesananLabel.setCursor(Cursor.DEFAULT);
+        pesananLabel.setCursor(Cursor.DEFAULT);  
         saldoLabel.setCursor(Cursor.HAND);
-        if ("Pelanggan".equalsIgnoreCase(userType)) {
-            extraMenuLabel.setCursor(Cursor.HAND);
-        }
+        extraMenuLabel.setCursor(Cursor.DEFAULT);
+        pesananUlasanLabel.setCursor(Cursor.DEFAULT);
 
         homeLabel.setOnMouseClicked(e -> {
             HomePage homePage = new HomePage();
@@ -126,11 +136,21 @@ public class PesananPage {
         });
 
         if ("Pelanggan".equalsIgnoreCase(userType)) {
+            extraMenuLabel.setCursor(Cursor.HAND);
             extraMenuLabel.setOnMouseClicked(e -> {
                 KeranjangPage keranjangPage = new KeranjangPage();
                 stage.setScene(keranjangPage.getKeranjangScene(stage, userType, usernameStr));
             });
+
+            pesananUlasanLabel.setCursor(Cursor.HAND);
+            pesananUlasanLabel.setOnMouseClicked(e -> {
+                UlasanPelanggan ulasanPage = new UlasanPelanggan();
+                stage.setScene(ulasanPage.getUlasanScene(stage, userType, usernameStr));
+            });
+
+
         } else {
+            pesananLabel.setCursor(Cursor.HAND);
             pesananLabel.setOnMouseClicked(e -> {
                 DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
                 stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, usernameStr));
@@ -270,9 +290,9 @@ public class PesananPage {
 
         topRow.getChildren().addAll(statusLabel, topSpacer, timeLabel);
 
-        String diterimaPath = "/images/ProgressPesanan/Diterima.png";
-        String diantarPath  = "/images/ProgressPesanan/Diantar.png";
-        String selesaiPath  = "/images/ProgressPesanan/Selesai.png";
+        String diterimaPath = "/ProgressPesanan/Diterima.png";
+        String diantarPath  = "/ProgressPesanan/Diantar.png";
+        String selesaiPath  = "/ProgressPesanan/Selesai.png";
 
         ImageView progressView = createProgressImageView(diterimaPath);
         progressView.setPreserveRatio(true);
@@ -392,9 +412,11 @@ public class PesananPage {
         } else {
             Label profileLabel = new Label("Profile");
             profileLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
-            profileLabel.setTextFill(Color.BLACK);
+            profileLabel.setStyle("-fx-text-fill: blue;");
 
             profileLabel.setOnMouseClicked(e -> {
+                ProfilPenjualPage profile = new ProfilPenjualPage();
+                stage.setScene(profile.getProfilScene(stage, userType, usernameText, 200.00));
                 popup.hide();
             });
 

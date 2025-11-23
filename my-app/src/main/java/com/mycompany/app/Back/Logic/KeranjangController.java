@@ -165,6 +165,7 @@ public class KeranjangController {
             return 2;
         }
 
+        pesanan.setDetailStatusPesanan(Pesanan.detailEnum.PENDING.ordinal());
         pesanan.setTotalHargaPesanan(hargaOngkos + hargaTotalBahan);
         pesananDAO.editPesanan(pesanan);
         return 1;

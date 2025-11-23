@@ -69,7 +69,7 @@ public class KeranjangController {
         bahan.setStok(bahan.getStok() - 1);
         bahanDAO.editBahan(bahan);
 
-        DaftarPesanan daftarPesanan = daftarPesananDAO.searchDaftarPesananByIDBahan(bahan.getIdBahan());
+        DaftarPesanan daftarPesanan = daftarPesananDAO.searchDaftarPesananByIDBahanAndIDPesanan(bahan.getIdBahan(), pesanan.getIdPesanan());
 
         if (daftarPesanan == null) {
             daftarPesananDAO.createDaftarPesanan(pesanan.getIdPesanan(), bahan.getIdBahan(), namaBahan, 1, bahan.getHarga());

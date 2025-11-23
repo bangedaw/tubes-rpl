@@ -20,6 +20,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
 
+import com.mycompany.app.App;
 import com.mycompany.app.Back.Logic.LoginController;
 import com.mycompany.app.Back.Logic.RegisterController;
 
@@ -103,7 +104,7 @@ public class LoginRegisterApp {
     private void switchToHome(Stage stage, String userType, String username) {
         HomePage home = new HomePage();
         String placeholderId = "0";
-        stage.setScene(home.getHomeScene(stage, userType, username, placeholderId));
+        stage.setScene(home.getHomeScene(stage, userType, username));
     }
 
     private void showLoginForm() {
@@ -169,17 +170,16 @@ public class LoginRegisterApp {
             }
 
             int resultCode = loginService.loginPengguna(username, password);
-
+            String userType;
             if (resultCode == 1) {
-                String userType = "Pelanggan";
+                if (loginService.getTipePengguna() == 1) {
+                        userType = "Pelanggan";
+                }
+                else {
+                        userType = "Penjual";
+                }
 
-                showRegisterResultPopup(
-                        "Login Berhasil",
-                        "Selamat datang, " + username + "!",
-                        true,
-                        () -> switchToHome(stage, userType, username)
-                );
-
+                switchToHome(stage, userType, username);
             } else if (resultCode == 2) {
                 showRegisterResultPopup(
                         "Login Gagal",
@@ -605,9 +605,9 @@ public class LoginRegisterApp {
         content.setPadding(new Insets(20));
 
         VBox popupCard = new VBox(content);
-        popupCard.setAlignment(Pos.CENTER);
+        popupCard.setAlignment(Pos.CENTER);     
         popupCard.setPadding(new Insets(10));
-        popupCard.setMaxWidth(450);
+        popupCard.setMaxWidth(550);
         popupCard.setMaxHeight(150);
         popupCard.setStyle(
                 "-fx-background-color: white;" +

@@ -1,5 +1,12 @@
 package com.mycompany.app.Front;
 
+import com.mycompany.app.Back.DAO.PesananDAO;
+import com.mycompany.app.Back.DAO.Bahan;
+import com.mycompany.app.Back.DAO.Toko;
+import com.mycompany.app.Back.Logic.SearchController;
+import com.mycompany.app.Back.Logic.TokoController;
+import com.mycompany.app.Back.Logic.KeranjangController;
+
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -9,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ComboBox;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -23,15 +31,14 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 
+import java.util.List;
+
 public class HomePage {
 
-    /**
-     * @param stage       stage utama
-     * @param userType    "Pelanggan" atau "Penjual" (atau lainnya)
-     * @param usernameStr nama user yang ditampilkan di navbar
-     * @param idStr       id user (bisa kosong kalau nggak perlu)
-     */
-    public Scene getHomeScene(Stage stage, String userType, String usernameStr, String idStr) {
+    public Scene getHomeScene(Stage stage, String userType, String usernameStr) {
+
+        TokoController tokoController = new TokoController();
+        SearchController searchController = new SearchController();
 
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #333333;");
@@ -71,15 +78,28 @@ public class HomePage {
         homeLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
         homeLabel.setStyle("-fx-underline: true;");
 
-        Label riwayatLabel = new Label("Data Pesanan");
-        riwayatLabel.setTextFill(Color.WHITE);
-        riwayatLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+        Label pesananLabel = new Label();
+        pesananLabel.setTextFill(Color.WHITE);
+        pesananLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        HBox menuBox = new HBox(30, homeLabel, riwayatLabel, saldoLabel);
+        Label extraMenuLabel = new Label();
+        extraMenuLabel.setTextFill(Color.WHITE);
+        extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
+
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            pesananLabel.setText("Pesanan");
+            extraMenuLabel.setText("Keranjang");
+        } else {
+            pesananLabel.setText("Daftar Pesanan");
+            extraMenuLabel.setVisible(false);
+            extraMenuLabel.setManaged(false);
+        }
+
+        HBox menuBox = new HBox(30, homeLabel, pesananLabel, saldoLabel, extraMenuLabel);
         menuBox.setAlignment(Pos.CENTER);
 
         Label username = new Label(usernameStr);
@@ -100,15 +120,36 @@ public class HomePage {
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
         homeLabel.setCursor(Cursor.DEFAULT);
-        riwayatLabel.setCursor(Cursor.HAND);
+        pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.HAND);
+        extraMenuLabel.setCursor(Cursor.DEFAULT);
+
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            pesananLabel.setOnMouseClicked(e -> {
+                PesananPage pesananPage = new PesananPage();
+                stage.setScene(pesananPage.getDataPesananScene(stage, userType, usernameStr));
+            });
+        } else {
+            pesananLabel.setOnMouseClicked(e -> {
+                DaftarPesananPage daftarPesananPage = new DaftarPesananPage();
+                stage.setScene(daftarPesananPage.getDaftarPesananScene(stage, userType, usernameStr));
+            });
+        }
 
         saldoLabel.setOnMouseClicked(e -> {
             SaldoPage saldoPage = new SaldoPage();
-            stage.setScene(saldoPage.getSaldoScene(stage, userType, usernameStr, idStr));
+            stage.setScene(saldoPage.getSaldoScene(stage, userType, usernameStr));
         });
 
-        Popup profilePopup = createProfilePopup(stage, usernameStr, idStr, userType);
+        if ("Pelanggan".equalsIgnoreCase(userType)) {
+            extraMenuLabel.setCursor(Cursor.HAND);
+            extraMenuLabel.setOnMouseClicked(e -> {
+                KeranjangPage keranjangPage = new KeranjangPage();
+                stage.setScene(keranjangPage.getKeranjangScene(stage, userType, usernameStr));
+            });
+        }
+
+        Popup profilePopup = createProfilePopup(stage, usernameStr, userType);
 
         userIcon.setOnMouseClicked(e -> {
             if (profilePopup.isShowing()) {
@@ -211,9 +252,23 @@ public class HomePage {
 
         bannerStack.getChildren().addAll(banner, btnPrev, btnNext);
 
-        HBox searchBox = new HBox();
+        HBox searchBox = new HBox(20);
         searchBox.setPadding(new Insets(15, 0, 10, 0));
         searchBox.setAlignment(Pos.CENTER);
+
+        ComboBox<String> filterCombo = new ComboBox<>();
+        filterCombo.getItems().addAll("Makanan", "Restoran");
+        filterCombo.setValue("Makanan");
+        filterCombo.setPrefWidth(200);
+        filterCombo.setPrefHeight(45);
+        filterCombo.setStyle(
+                "-fx-background-radius: 18;" +
+                        "-fx-border-radius: 18;" +
+                        "-fx-background-color: white;" +
+                        "-fx-border-color: #dddddd;" +
+                        "-fx-font-size: 20;" +
+                        "-fx-font-family: 'Century Gothic';"
+        );
 
         Image imgSearch = new Image(getClass().getResourceAsStream("/search.png"));
         ImageView ivSearch = new ImageView(imgSearch);
@@ -221,7 +276,7 @@ public class HomePage {
         ivSearch.setFitHeight(22);
 
         TextField searchField = new TextField();
-        searchField.setPromptText("Cari restoran atau makanan");
+        searchField.setPromptText("Cari Makanan");
         searchField.setPrefHeight(45);
         searchField.setPrefWidth(450);
         searchField.setStyle(
@@ -238,7 +293,8 @@ public class HomePage {
         StackPane.setAlignment(ivSearch, Pos.CENTER_LEFT);
         StackPane.setMargin(ivSearch, new Insets(0, 0, 0, 10));
         searchStack.getChildren().add(ivSearch);
-        searchBox.getChildren().add(searchStack);
+
+        searchBox.getChildren().addAll(filterCombo, searchStack);
 
         GridPane grid = new GridPane();
         grid.setHgap(25);
@@ -246,15 +302,66 @@ public class HomePage {
         grid.setPadding(new Insets(5, 0, 0, 0));
         grid.setAlignment(Pos.TOP_CENTER);
 
-        addFoodCard(grid, 0, 0, "Nasi Ayam Geprek", "Bandung House");
-        addFoodCard(grid, 1, 0, "Pecel Lele Nikmat", "Krispar");
-        addFoodCard(grid, 2, 0, "Kue Tar", "Meranto");
-        addFoodCard(grid, 3, 0, "Nasi Goreng Seafood", "Red Jaya");
+        Runnable refreshTop20 = () -> {
+            grid.getChildren().clear();
+            String mode = filterCombo.getValue();
 
-        addFoodCard(grid, 0, 1, "Pecel Lele", "Krispar");
-        addFoodCard(grid, 1, 1, "Nasi Ayam Geprek", "Bandung House");
-        addFoodCard(grid, 2, 1, "Nasi Goreng Seafood", "Red Jaya");
-        addFoodCard(grid, 3, 1, "Kue Tar", "Meranto");
+            if ("Makanan".equals(mode)) {
+                List<Bahan> list = tokoController.getTop20Bahan();
+                for (int i = 0; i < list.size(); i++) {
+                    Bahan b = list.get(i);
+                    addFoodCard(grid, i % 4, i / 4, b, b.getNamaPenjual(), stage, userType, usernameStr);
+                }
+            } else {
+                List<Toko> list = tokoController.getTop20Toko();
+                for (int i = 0; i < list.size(); i++) {
+                    Toko t = list.get(i);
+                    addRestaurantCard(grid, i % 4, i / 4, t.getNamaPenjual(), "Restoran");
+                }
+            }
+        };
+
+        java.util.function.BiConsumer<String, String> refreshSearch = (mode, keyword) -> {
+            grid.getChildren().clear();
+            keyword = keyword == null ? "" : keyword.trim();
+
+            if (keyword.isEmpty()) {
+                refreshTop20.run();
+                return;
+            }
+
+            if ("Makanan".equals(mode)) {
+                List<Bahan> list = searchController.searchBahanControl(keyword);
+                for (int i = 0; i < list.size(); i++) {
+                    Bahan b = list.get(i);
+                    addFoodCard(grid, i % 4, i / 4, b, b.getNamaPenjual(), stage, userType, usernameStr);
+                }
+            } else {
+                List<Toko> list = searchController.searchPenjualControl(keyword);
+                for (int i = 0; i < list.size(); i++) {
+                    Toko t = list.get(i);
+                    addRestaurantCard(grid, i % 4, i / 4, t.getNamaPenjual(), "Restoran");
+                }
+            }
+        };
+
+        refreshTop20.run();
+
+        filterCombo.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if ("Makanan".equals(newVal)) {
+                searchField.setPromptText("Cari Makanan");
+            } else {
+                searchField.setPromptText("Cari Restoran");
+            }
+            searchField.clear();
+            refreshTop20.run();
+        });
+
+        searchField.setOnAction(e -> {
+            String mode = filterCombo.getValue();
+            String keyword = searchField.getText();
+            refreshSearch.accept(mode, keyword);
+        });
 
         centerBox.getChildren().addAll(bannerStack, searchBox, grid);
 
@@ -275,14 +382,8 @@ public class HomePage {
         return scene;
     }
 
-    /**
-     * Popup profile:
-     * - Kalau userType "Pelanggan" → username, id, Logout
-     * - Selain itu (Penjual) → Profile, Logout
-     */
     private Popup createProfilePopup(Stage stage,
                                      String usernameText,
-                                     String idText,
                                      String userType) {
         Popup popup = new Popup();
         boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
@@ -300,9 +401,6 @@ public class HomePage {
             Label nameLabel = new Label(usernameText);
             nameLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 22));
 
-            Label idLabel = new Label(idText);
-            idLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
-
             Label logoutLabel = new Label("Logout");
             logoutLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
             logoutLabel.setStyle("-fx-text-fill: #ff0000ff;");
@@ -318,13 +416,17 @@ public class HomePage {
                 stage.setScene(login.getLoginScene(stage));
             });
 
-            box.getChildren().addAll(nameLabel, idLabel, logoutLabel);
+            box.getChildren().addAll(nameLabel, logoutLabel);
         } else {
             Label profileLabel = new Label("Profile");
             profileLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
-            profileLabel.setTextFill(Color.BLACK);
+            profileLabel.setStyle(
+                    "-fx-text-fill: 'blue'"
+            );
 
             profileLabel.setOnMouseClicked(e -> {
+                ProfilPenjualPage profile = new ProfilPenjualPage();
+                stage.setScene(profile.getProfilScene(stage, userType, usernameText, 200.00));
                 popup.hide();
             });
 
@@ -347,8 +449,71 @@ public class HomePage {
         return popup;
     }
 
-    private void addFoodCard(GridPane grid, int col, int row,
-                             String title, String restaurant) {
+    /**
+     * Card untuk **Makanan** (punya objek Bahan).
+     * Di sini klik card:
+     *  - createKeranjang + addBahanQuantityToKeranjang
+     *  - lalu switch ke FoodInspectionPage
+     */
+private void addFoodCard(GridPane grid,
+                         int col,
+                         int row,
+                         Bahan bahan,
+                         String restaurant,
+                         Stage stage,
+                         String userType,
+                         String usernameStr) {
+
+    String title = bahan.getNamaBahan();
+
+    VBox card = new VBox(8);
+    card.setPadding(new Insets(10));
+    card.setAlignment(Pos.TOP_CENTER);
+    card.setStyle(
+            "-fx-background-color: white;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);"
+    );
+    card.setPrefSize(350, 350);
+
+    Rectangle imgPlaceholder = new Rectangle(350, 350);
+    imgPlaceholder.setArcWidth(8);
+    imgPlaceholder.setArcHeight(8);
+    imgPlaceholder.setFill(Color.LIGHTGRAY);
+
+    Label titleLbl = new Label(title);
+    titleLbl.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 17));
+
+    Label restoLbl = new Label(restaurant);
+    restoLbl.setFont(Font.font("Century Gothic", 15));
+    restoLbl.setTextFill(Color.GRAY);
+
+    card.getChildren().addAll(imgPlaceholder, titleLbl, restoLbl);
+
+    if ("Pelanggan".equalsIgnoreCase(userType)) {
+        card.setCursor(Cursor.HAND);
+
+        card.setOnMouseClicked(e -> {
+                FoodInspectionPage foodPage = new FoodInspectionPage();
+                Scene previousScene = stage.getScene();
+                stage.setScene(FoodInspectionPage.getFoodInspectionScene(stage, bahan,  usernameStr, userType));
+
+        });
+    }
+
+    grid.add(card, col, row);
+}
+
+
+    /**
+     * Card untuk **Restoran** (tanpa objek Bahan, hanya nama restoran).
+     * Tidak ada aksi klik spesial untuk sekarang.
+     */
+    private void addRestaurantCard(GridPane grid,
+                                   int col,
+                                   int row,
+                                   String title,
+                                   String restaurant) {
 
         VBox card = new VBox(8);
         card.setPadding(new Insets(10));

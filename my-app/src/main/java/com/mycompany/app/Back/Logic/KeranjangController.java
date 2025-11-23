@@ -219,6 +219,10 @@ public class KeranjangController {
             return 0;
         }
 
+        if (pesanan.getDetailStatusPesanan() == Pesanan.detailEnum.PENDING.ordinal()) {
+            return 0;
+        }
+
         List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(pesanan.getIdPesanan());
         int totalHargaPesanan = 0;
         for (DaftarPesanan daftarPesanan : listDaftarPesanan) {

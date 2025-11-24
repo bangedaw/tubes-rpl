@@ -240,4 +240,48 @@ public class PesananDAO {
         }
         return null;
     }
+
+    public List<Pesanan> getPesananByDateAndIDPenjual(String tanggalPesanan, int idPenjual) {
+        String command = "SELECT * FROM pesanan WHERE tanggalPesanan = ? AND idPenjual = ? AND statusPesanan = ?";
+        List<Pesanan> hasil = new ArrayList<>();
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setString(1, tanggalPesanan);
+            input.setInt(2, idPenjual);
+            input.setInt(3, Pesanan.statusPesananEnum.DONE.ordinal());
+            try (ResultSet success = input.executeQuery()) {
+                while (success.next()) {
+                    hasil.add(SQLToPesanan(success));
+                }
+            }
+        } 
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return hasil;
+    }
+
+    public List<Pesanan> getPesananByDetailStatus(int detailStatus, int idPenjual) {
+        String command = "SELECT * FROM pesanan WHERE detailStatusPesanan = ? AND idPenjual = ?";
+        List<Pesanan> hasil = new ArrayList<>();
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setInt(1, detailStatus);
+            input.setInt(2, idPenjual);
+            try (ResultSet success = input.executeQuery()) {
+                while (success.next()) {
+                    hasil.add(SQLToPesanan(success));
+                }
+            }
+        } 
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return hasil;
+    }
+
 }

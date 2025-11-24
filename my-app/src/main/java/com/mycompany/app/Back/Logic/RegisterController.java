@@ -58,7 +58,7 @@ public class RegisterController {
      * 3 : nama pengguna null
      * 4 : password pengguna null
      */
-    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, Point2D postPenjual, int saldoPenjual, String pathToImagePenjual) {
+    public int registerPenjual(String namaPenjual, String passwordPenjual, int statusPenjual, Point2D postPenjual, int saldoPenjual) {
         int hasil = checkNamePenjual(namaPenjual, passwordPenjual);
 
         if (hasil == 1) {
@@ -68,7 +68,7 @@ public class RegisterController {
             }
             
             Penjual penjual = penjualDAO.createPenjual(namaPenjual, passwordPenjual, statusPenjual, postPenjual.getX(), postPenjual.getY(), saldoPenjual);
-            tokoDAO.createToko(penjual.getIDPenjual(), namaPenjual, 0, pathToImagePenjual, null, 0);
+            tokoDAO.createToko(penjual.getIDPenjual(), namaPenjual, 0, null, null, 0);
             return 1;
         }
         else if (hasil == 2) {

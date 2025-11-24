@@ -391,8 +391,7 @@ private void switchToHome(Stage stage, String userType, String username) {
                         password,
                         0,
                         selectedLocation,
-                        0,
-                        null
+                        0
                 );
             }
 

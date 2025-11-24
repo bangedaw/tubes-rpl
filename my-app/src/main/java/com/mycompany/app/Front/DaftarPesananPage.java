@@ -1,5 +1,14 @@
 package com.mycompany.app.Front;
 
+import com.mycompany.app.Back.DAO.*;
+import com.mycompany.app.Back.Logic.PesananController;
+import com.mycompany.app.Back.Logic.SaldoController;
+
+import java.util.List;
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Comparator;
+
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -199,11 +208,20 @@ public class DaftarPesananPage {
 
         VBox rowsBox = new VBox(8);
 
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Dimasak"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "OTW"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Dimasak"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "OTW"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+
+        PesananController pesananController = new PesananController();
+        List<Pesanan> listPesanan = pesananController.getRiwayatPesanan(usernameStr);
+        
+
+        for (Pesanan pesanan : listPesanan) {
+            rowsBox.getChildren().add(createOrderRow(pesanan.getIdPesanan(), pesananController.getTotalHargaBahanFromIDPesanan(pesanan.getIdPesanan()), pesanan.getDetailStatusPesanan()));
+        }
+
 
         leftCard.getChildren().addAll(headerRow, rowsBox);
 
@@ -220,23 +238,32 @@ public class DaftarPesananPage {
         Label laporanTitle = new Label("Laporan");
         laporanTitle.setStyle("-fx-font-size: 18; -fx-font-weight: bold;");
 
+        int penghasilanHariIni = pesananController.getPenghasilanToday(usernameStr);
+        int totalPending = pesananController.getTotalPesananPending(usernameStr);
+        SaldoController saldoController = new SaldoController();
+        int saldoPengguna = saldoController.getSaldoPengguna(usernameStr);
+
+        DecimalFormat decimalFormat = new DecimalFormat("#,###");
+        String saldoPenggunaString = decimalFormat.format(saldoPengguna);
+        String penghasilanHariIniString = decimalFormat.format(penghasilanHariIni);
+
         VBox todaysSalesCard = createMiniReportCard(
                 "Today's Sales",
-                "$342.50",
-                " $ ",
+                "Rp " + penghasilanHariIniString,
+                " Rp ",
                 "#e3f7e9"
         );
 
         VBox pendingOrdersCard = createMiniReportCard(
                 "Pending Orders",
-                "12",
+                String.valueOf(totalPending),
                 "\uD83D\uDDD3",
                 "#ffeede"
         );
 
         VBox walletBalanceCard = createMiniReportCard(
                 "Wallet Balance",
-                "$1,248.75",
+                "Rp " + saldoPenggunaString,
                 "\uD83D\uDCB3",
                 "#f6f7fb"
         );
@@ -258,7 +285,24 @@ public class DaftarPesananPage {
         return scene;
     }
 
-    private HBox createOrderRow(String namaPesanan, int harga, String initialStatus) {
+    private HBox createOrderRow(int idPesanan, int harga, int initialStatusInt) {
+        String namaPesanan = "Pesanan#" + idPesanan;
+        String initialStatus;
+
+        if (initialStatusInt == Pesanan.detailEnum.PENDING.ordinal()) {
+            initialStatus = "Pending";
+        }
+        else if (initialStatusInt == Pesanan.detailEnum.PROCESSING.ordinal()) {
+            initialStatus = "Dimasak";
+        }
+        else if (initialStatusInt == Pesanan.detailEnum.SENDING.ordinal()) {
+            initialStatus = "OTW";
+        }
+        else {
+            initialStatus = "freak";
+        }
+
+
         HBox row = new HBox();
         row.setAlignment(Pos.CENTER_LEFT);
         row.setSpacing(60);
@@ -281,11 +325,11 @@ public class DaftarPesananPage {
 
         statusBox.setButtonCell(createStatusCell());
         statusBox.setCellFactory(cb -> createStatusCell());
-        updateStatusStyle(statusBox, initialStatus);
+        updateStatusStyle(statusBox, initialStatus, idPesanan);
 
         statusBox.valueProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
-                updateStatusStyle(statusBox, newVal);
+                updateStatusStyle(statusBox, newVal, idPesanan);
             }
         });
 
@@ -312,7 +356,7 @@ public class DaftarPesananPage {
         };
     }
 
-    private void updateStatusStyle(ComboBox<String> box, String status) {
+    private void updateStatusStyle(ComboBox<String> box, String status, int idPesanan) {
         String base =
                 "-fx-padding: 4 14 4 14;" +
                 "-fx-background-radius: 999;" +
@@ -320,16 +364,21 @@ public class DaftarPesananPage {
                 "-fx-border-color: transparent;" +
                 "-fx-font-size: 13;";
 
+        PesananController pesananController = new PesananController();
+
         String style;
         switch (status) {
             case "Dimasak":
                 style = base + "-fx-background-color: #f7cf56ff; -fx-text-fill: #333333;";
+                pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PROCESSING.ordinal());
                 break;
             case "OTW":
                 style = base + "-fx-background-color: #65d080ff; -fx-text-fill: white;";
+                pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.SENDING.ordinal());
                 break;
             default:
                 style = base + "-fx-background-color: #e0e0e0; -fx-text-fill: #333333;";
+                pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PENDING.ordinal());
                 break;
         }
         box.setStyle(style);

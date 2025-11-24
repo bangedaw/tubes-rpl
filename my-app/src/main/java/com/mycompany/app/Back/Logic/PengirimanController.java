@@ -114,6 +114,8 @@ public class PengirimanController {
         }
     }
 
+    // public int createPengirimanByIDPesananController(int idPelanggan, )
+
     public int setStatusPengiriman(int idPesanan, int statusPengiriman) {
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(idPesanan);
 

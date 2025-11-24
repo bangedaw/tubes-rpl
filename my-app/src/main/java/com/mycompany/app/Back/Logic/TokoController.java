@@ -97,6 +97,28 @@ public class TokoController {
         return listPesanan;
     }
 
+    /**
+     * 
+     * @param namaPenjual
+     * @param deskripsiToko
+     * @param imagePathToko
+     * @return
+     * 1 - success, 2 - toko null
+     */
+    public int editToko(String namaPenjual, String deskripsiToko, String imagePathToko) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+
+        if (toko == null) {
+            return 2;
+        }
+
+        toko.setDescription(deskripsiToko);
+        toko.setImagePath(imagePathToko);
+        tokoDAO.editToko(toko);
+        return 1;
+    }
+
     // logic isi bahan
     /**
      * 

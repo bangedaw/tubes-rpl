@@ -276,14 +276,14 @@ public class PesananPage {
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
 
         long duration = 0;
-        try {
-            TimerController timer = TimerController.createTimer();
-            timer.startTimerPelanggan(usernameStr, pengirimanController.timerCounter(usernameStr));
-            duration = timer.getSecondTimerPelanggan(usernameStr);
-            System.out.println(String.valueOf(duration));
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
+        // try {
+        //     TimerController timer = TimerController.createTimer();
+        //     timer.startTimerPelanggan(usernameStr, pengirimanController.timerCounter(usernameStr));
+        //     duration = timer.getSecondTimerPelanggan(usernameStr);
+        //     System.out.println(String.valueOf(duration));
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        // }
         if (duration < 0) {
             duration = 0;
         } 

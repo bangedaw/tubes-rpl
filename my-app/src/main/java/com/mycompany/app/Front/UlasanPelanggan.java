@@ -34,20 +34,17 @@ public class UlasanPelanggan {
 
     private Stage ownerStage;
 
-    // ===== CONTROLLER & DAO BACKEND =====
     private PesananController pesananController = new PesananController();
     private UlasanController ulasanController = new UlasanController();
     private com.mycompany.app.Back.DAO.PenjualDAO penjualDAO = new com.mycompany.app.Back.DAO.PenjualDAO();
     private UlasanDAO ulasanDAO = new UlasanDAO();
-
-    // DATA PER PESANAN (SATU BARIS DI LIST)
     private static class OrderData {
         int idPesanan;
         String namaToko;
         String hargaText;
         String tanggalWaktu;
         boolean reviewed;
-        int rating; // 1–5
+        int rating; 
 
         OrderData(int idPesanan, String toko, String harga, String tglJam, boolean reviewed, int rating) {
             this.idPesanan = idPesanan;
@@ -62,13 +59,11 @@ public class UlasanPelanggan {
     public Scene getUlasanScene(Stage stage, String userType, String usernameStr) {
         this.ownerStage = stage;
 
-        // ROOT
         StackPane root = new StackPane();
         BorderPane mainRoot = new BorderPane();
         root.getChildren().add(mainRoot);
         root.setStyle("-fx-background-color: #f4f5f7;");
 
-        // ================== NAVBAR (SAMA POLA DENGAN HOMEPAGE) ==================
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -114,14 +109,14 @@ public class UlasanPelanggan {
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan");
+        Label pesananUlasanLabel = new Label("Rating");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
         pesananUlasanLabel.setStyle("-fx-underline: true;");
 
         boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
         if (isPelanggan) {
-            pesananLabel.setText("Pesanan");
+            pesananLabel.setText("Rating");
             extraMenuLabel.setText("Keranjang");
 
             pesananUlasanLabel.setVisible(true);
@@ -205,7 +200,6 @@ public class UlasanPelanggan {
             }
         });
 
-        // ================== CONTENT ==================
         VBox content = new VBox(20);
         content.setPadding(new Insets(30, 60, 40, 60));
         content.setAlignment(Pos.TOP_CENTER);
@@ -217,8 +211,8 @@ public class UlasanPelanggan {
         VBox listBox = new VBox(14);
         listBox.setMaxWidth(800);
 
-        // ======== AMBIL DATA PESANAN DARI BACKEND ========
         List<Pesanan> listPesanan = pesananController.getRiwayatPesanan(usernameStr);
+        System.out.println(String.valueOf(listPesanan.size()));
 
         if (listPesanan == null || listPesanan.isEmpty()) {
             Label empty = new Label("Belum ada pesanan yang selesai.");
@@ -226,8 +220,7 @@ public class UlasanPelanggan {
             empty.setTextFill(Color.GRAY);
             listBox.getChildren().add(empty);
         } else {
-            for (Pesanan p : listPesanan) {
-                // Hanya pesanan yang DONE yang boleh diberi ulasan
+            for (Pesanan p : listPesanan) { 
                 if (p.getStatusPesanan() != Pesanan.statusPesananEnum.DONE.ordinal()) {
                     continue;
                 }
@@ -236,7 +229,7 @@ public class UlasanPelanggan {
                 String namaToko = (penjual != null ? penjual.getNamaPenjual() : "Toko #" + p.getIdPenjual());
 
                 String hargaText = "Rp " + p.getTotalHargaPesanan();
-                String tanggal = p.getTanggalPesanan();  // format sudah dari DB
+                String tanggal = p.getTanggalPesanan();  
 
                 Ulasan ulasan = ulasanDAO.searchUlasanByIDPesanan(p.getIdPesanan());
                 boolean reviewed = false;
@@ -512,11 +505,8 @@ public class UlasanPelanggan {
             String isiUlasan = reviewArea.getText().trim();
             String tanggal = WaktuTanggalController.getCurrentDate();
 
-            // 1. Buat ulasan kalau belum ada (isi teks boleh kosong)
             int createRes = ulasanController.createUlasanController(order.idPesanan, isiUlasan, tanggal);
-            // createRes == 2 artinya sudah ada ulasan, nggak apa-apa
 
-            // 2. Isi rating (wajib)
             int ratingRes = ulasanController.fillRatingUlasanController(order.idPesanan, selected[0]);
             if (ratingRes == 2) {
                 Alert a = new Alert(Alert.AlertType.INFORMATION);

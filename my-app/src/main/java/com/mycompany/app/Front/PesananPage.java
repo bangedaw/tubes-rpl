@@ -280,7 +280,7 @@ public class PesananPage {
             TimerController timer = TimerController.createTimer();
             timer.startTimerPelanggan(usernameStr, pengirimanController.timerCounter(usernameStr));
             duration = timer.getSecondTimerPelanggan(usernameStr);
-            System.out.println(String.valueOf(duration));
+            // System.out.println(String.valueOf(duration));
         } catch (Exception ex) {
             ex.printStackTrace();
         }

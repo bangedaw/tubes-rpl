@@ -122,28 +122,33 @@ public class FoodInspectionPage {
         titleLabel.setFont(Font.font(FONT, 44));
         titleLabel.setTextFill(Color.BLACK);
 
-        Label restoLabel = new Label(bahan.getNamaPenjual());
+       Label restoLabel = new Label(bahan.getNamaPenjual());
         restoLabel.setFont(Font.font(FONT, 26));
         restoLabel.setTextFill(Color.GRAY);
         restoLabel.setCursor(Cursor.HAND);
+
         restoLabel.setOnMouseEntered(e -> restoLabel.setTextFill(Color.web("#444444")));
         restoLabel.setOnMouseExited(e -> restoLabel.setTextFill(Color.GRAY));
+
         restoLabel.setOnMouseClicked(e -> {
-            HomePagePenjual profilPage = new HomePagePenjual();
+            HomePagePenjual homePenjualPage = new HomePagePenjual();
+
             double jarak = pengiriman.hitungJarakPelangganPenjual(
                     usernameStr,
                     bahan.getNamaPenjual()
             );
+
             stage.setScene(
-                    profilPage.getHomePenjual(
+                    homePenjualPage.getHomePenjual(
                             stage,
-                            userType,
-                            usernameStr,
-                            bahan.getNamaPenjual(),
-                            jarak
+                            userType,                
+                            usernameStr,             
+                            bahan.getNamaPenjual(),   
+                            jarak                     
                     )
             );
         });
+
 
         String descText;
         if (bahan != null && bahan.getDeskripsiBahan() != null && !bahan.getDeskripsiBahan().isEmpty()) {

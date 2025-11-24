@@ -108,9 +108,28 @@ public class DaftarPesananPage {
             extraMenuLabel.setCursor(Cursor.HAND);
         }
 
+
         homeLabel.setOnMouseClicked(e -> {
-            HomePage homePage = new HomePage();
-            stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
+            if ("Pelanggan".equalsIgnoreCase(userType)) {
+                HomePage homePage = new HomePage();
+                stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
+            } else {
+
+                
+
+                HomePagePenjual homePenjual = new HomePagePenjual();
+                stage.setScene(homePenjual.getHomePenjual(
+                        stage,
+                        userType,         
+                        
+                        usernameStr,      
+                        
+                        usernameStr,       
+                        
+                        0.0                
+                        
+                ));
+            }
         });
 
         if ("Pelanggan".equalsIgnoreCase(userType)) {
@@ -390,8 +409,14 @@ public class DaftarPesananPage {
             );
 
             profileLabel.setOnMouseClicked(e -> {
-                ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                HomePagePenjual profile = new HomePagePenjual();
+                stage.setScene(profile.getHomePenjual(
+                        stage,
+                        userType,
+                        usernameText,
+                        usernameText,
+                        0.0
+                ));
                 popup.hide();
             });
 

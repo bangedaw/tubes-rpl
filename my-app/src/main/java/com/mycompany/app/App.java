@@ -1,6 +1,6 @@
 package com.mycompany.app;
 
-import com.mycompany.app.Front.ProfilPenjualPage;
+import com.mycompany.app.Front.HomePagePenjual;
 import com.mycompany.app.Front.UlasanPelanggan;
 // import com.mycompany.app.Front.LoginRegisterApp;
 // import com.mycompany.app.Front.SaldoPage;

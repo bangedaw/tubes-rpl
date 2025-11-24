@@ -39,7 +39,7 @@ public class SaldoPage {
         root.setStyle("-fx-background-color: #f4f5f7;");
         StackPane wrapper = new StackPane();
 
-        // ================== POPUP TOPUP/WITHDRAW OVERLAY ==================
+
         Rectangle dimLayer = new Rectangle();
         dimLayer.setFill(Color.rgb(0, 0, 0, 0.45));
         dimLayer.widthProperty().bind(wrapper.widthProperty());
@@ -279,7 +279,6 @@ public class SaldoPage {
         StackPane.setAlignment(root, Pos.CENTER);
         StackPane.setAlignment(popupContainer, Pos.CENTER);
 
-        // ================== NAVBAR (DISESUAIKAN DENGAN HOMEPAGE) ==================
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -310,7 +309,7 @@ public class SaldoPage {
         HBox leftBox = new HBox(10, logo, logoTitle);
         leftBox.setAlignment(Pos.CENTER_LEFT);
 
-        // Menu tengah
+
         Label homeLabel = new Label("Home");
         homeLabel.setTextFill(Color.WHITE);
         homeLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
@@ -322,13 +321,13 @@ public class SaldoPage {
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-        saldoLabel.setStyle("-fx-underline: true;"); // halaman aktif
+        saldoLabel.setStyle("-fx-underline: true;"); 
 
-        Label extraMenuLabel = new Label(); // Keranjang
+        Label extraMenuLabel = new Label(); 
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan"); // UlasanPelanggan
+        Label pesananUlasanLabel = new Label("Pesanan"); 
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -369,7 +368,6 @@ public class SaldoPage {
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
-        // Cursor
         homeLabel.setCursor(Cursor.HAND);
         pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.DEFAULT);
@@ -380,22 +378,31 @@ public class SaldoPage {
             extraMenuLabel.setCursor(Cursor.HAND);
         }
 
-        // ====== NAVBAR HANDLERS (DISAMAKAN DENGAN HOMEPAGE) ======
-
-        // Home
         homeLabel.setOnMouseClicked(e -> {
-            HomePage homePage = new HomePage();
-            stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
+            if ("Pelanggan".equalsIgnoreCase(userType)) {
+
+                HomePage homePage = new HomePage();
+                stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
+            } else {
+
+                HomePagePenjual homePenjual = new HomePagePenjual();
+                stage.setScene(homePenjual.getHomePenjual(
+                        stage,
+                        userType,      
+                        usernameStr,   
+                        usernameStr,  
+                        0.0            
+                ));
+            }
         });
 
-        // Pesanan utama
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setOnMouseClicked(e -> {
                 PesananPage pesananPage = new PesananPage();
                 stage.setScene(pesananPage.getDataPesananScene(stage, userType, usernameStr));
             });
 
-            // Pesanan (ulasan)
+
             pesananUlasanLabel.setCursor(Cursor.HAND);
             pesananUlasanLabel.setOnMouseClicked(e -> {
                 UlasanPelanggan ulasanPage = new UlasanPelanggan();
@@ -409,9 +416,7 @@ public class SaldoPage {
             });
         }
 
-        // Saldo (current page) → tidak dikasih handler
 
-        // Keranjang (extraMenuLabel) – INI YANG TADI BELUM ADA
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             extraMenuLabel.setOnMouseClicked(e -> {
                 KeranjangPage keranjangPage = new KeranjangPage();
@@ -419,7 +424,7 @@ public class SaldoPage {
             });
         }
 
-        // Profile popup
+
         Popup profilePopup = createProfilePopup(stage, usernameStr, userType);
 
         userIcon.setOnMouseClicked(e -> {
@@ -434,7 +439,7 @@ public class SaldoPage {
             }
         });
 
-        // ================== CENTER: SALDO & RIWAYAT ==================
+
         VBox centerBox = new VBox(25);
         centerBox.setPadding(new Insets(30, 60, 40, 60));
         centerBox.setAlignment(Pos.TOP_CENTER);
@@ -659,8 +664,8 @@ public class SaldoPage {
             );
 
             profileLabel.setOnMouseClicked(e -> {
-                ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                HomePagePenjual profile = new HomePagePenjual();
+                stage.setScene(profile.getHomePenjual(stage, userType, usernameText, usernameText, 200.00));
                 popup.hide();
             });
 

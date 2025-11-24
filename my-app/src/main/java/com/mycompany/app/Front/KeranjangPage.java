@@ -15,6 +15,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
@@ -39,8 +40,8 @@ public class KeranjangPage {
     private Label deliveryValLabel;
     private Label totalValLabel;
 
-    private RadioButton rbAntar;  
-    private RadioButton rbAmbil;   
+    private RadioButton rbAntar;
+    private RadioButton rbAmbil;
 
     public KeranjangPage() {
         this.keranjangController = new KeranjangController();
@@ -98,9 +99,9 @@ public class KeranjangPage {
         Label extraMenuLabel = new Label();
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-        extraMenuLabel.setStyle("-fx-underline: true;"); 
+        extraMenuLabel.setStyle("-fx-underline: true;");
 
-        Label pesananUlasanLabel = new Label("Pesanan"); 
+        Label pesananUlasanLabel = new Label("Pesanan");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -110,7 +111,6 @@ public class KeranjangPage {
 
             pesananUlasanLabel.setVisible(true);
             pesananUlasanLabel.setManaged(true);
-
         } else {
             pesananLabel.setText("Daftar Pesanan");
 
@@ -144,13 +144,12 @@ public class KeranjangPage {
         pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.HAND);
         extraMenuLabel.setCursor(Cursor.DEFAULT);
-        pesananUlasanLabel.setCursor(Cursor.DEFAULT); 
+        pesananUlasanLabel.setCursor(Cursor.DEFAULT);
 
         homeLabel.setOnMouseClicked(e -> {
             HomePage homePage = new HomePage();
             stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
         });
-
 
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             pesananLabel.setOnMouseClicked(e -> {
@@ -344,11 +343,27 @@ public class KeranjangPage {
         placeOrderBtn.setOnAction(e -> {
             try {
                 String metodeTransaksi = rbEmoney.isSelected() ? "SALDO" : "TUNAI";
-
                 int tipePengiriman = rbAntar.isSelected() ? 1 : 2;
 
-                keranjangController.finalizeKeranjang(usernameStr, tipePengiriman);
+                int finRes = keranjangController.finalizeKeranjang(usernameStr, tipePengiriman);
+
+                if (finRes == 2) {
+                    showPopup(stage,
+                            "Pesanan sudah diproses",
+                            "Pesananmu sudah dalam proses dan tidak bisa diubah lagi.\n" +
+                                    "Silakan cek menu Pesanan.");
+                    reloadCartItems(itemsBox, stage, userType, usernameStr);
+                    refreshTotals(usernameStr);
+                    return;
+                }
+                else if (finRes == 3) {
+                    showPopup(stage, "Saldo tidak cukup", "Saldo tidak cukup");
+                    return;
+                }
+
                 int res = transaksiController.doTransaksi(usernameStr, metodeTransaksi);
+                PengirimanController pengirimanController = new PengirimanController();
+                pengirimanController.createPengirimanController(usernameStr, tipePengiriman);
 
                 if (res == 1) {
                     PesananPage pesananPage = new PesananPage();
@@ -505,8 +520,18 @@ public class KeranjangPage {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label qtyValue = new Label(String.valueOf(item.getJumlahBahan()));
-        qtyValue.setFont(Font.font("Century Gothic", FontWeight.BOLD, 14));
+        final int[] currentQty = { item.getJumlahBahan() };
+
+        TextField qtyField = new TextField(String.valueOf(currentQty[0]));
+        qtyField.setFont(Font.font("Century Gothic", FontWeight.BOLD, 14));
+        qtyField.setPrefWidth(45);
+        qtyField.setMaxWidth(45);
+        qtyField.setAlignment(Pos.CENTER);
+        qtyField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (!newVal.matches("\\d*")) {
+                qtyField.setText(newVal.replaceAll("[^\\d]", ""));
+            }
+        });
 
         Button minusBtn = new Button("-");
         Button plusBtn = new Button("+");
@@ -530,15 +555,23 @@ public class KeranjangPage {
         qtyTextLbl.setFont(Font.font("Century Gothic", 12));
         qtyTextLbl.setTextFill(Color.GRAY);
 
-        HBox qtyBox = new HBox(6, qtyTextLbl, minusBtn, qtyValue, plusBtn);
+        HBox qtyBox = new HBox(6, qtyTextLbl, minusBtn, qtyField, plusBtn);
         qtyBox.setAlignment(Pos.CENTER_RIGHT);
 
         plusBtn.setOnAction(e -> {
+            List<DaftarPesanan> listNow = keranjangController.getListBahanKeranjang(namaPelanggan);
+            if (listNow == null) {
+                showPopup(stage,
+                        "Pesanan sudah diproses",
+                        "Pesananmu sudah diproses dan keranjang tidak bisa diubah lagi.");
+                return;
+            }
+
             int result = keranjangController.addBahanQuantityToKeranjang(namaPelanggan, item.getNamaBahan());
             if (result == 1) {
-                int now = Integer.parseInt(qtyValue.getText()) + 1;
-                qtyValue.setText(String.valueOf(now));
-                priceLbl.setText("Rp " + (item.getHargaBahan() * now));
+                currentQty[0]++;
+                qtyField.setText(String.valueOf(currentQty[0]));
+                priceLbl.setText("Rp " + (item.getHargaBahan() * currentQty[0]));
                 refreshTotals(namaPelanggan);
             } else if (result == 2) {
                 showPopup(stage,
@@ -548,13 +581,40 @@ public class KeranjangPage {
         });
 
         minusBtn.setOnAction(e -> {
+            List<DaftarPesanan> listNow = keranjangController.getListBahanKeranjang(namaPelanggan);
+            if (listNow == null) {
+                showPopup(stage,
+                        "Pesanan sudah diproses",
+                        "Pesananmu sudah diproses dan keranjang tidak bisa diubah lagi.");
+                return;
+            }
+            if (currentQty[0] == 1 && listNow.size() == 1) {
+                showConfirmPopup(
+                        stage,
+                        "Kosongkan keranjang?",
+                        "Keranjangmu akan dikosongkan.\n",
+                        () -> {
+                            int res = keranjangController.deleteKeranjang(namaPelanggan);
+                            if (res != 1) {
+                                showPopup(stage,
+                                        "Gagal mengosongkan keranjang",
+                                        "Terjadi kesalahan saat menghapus keranjang.");
+                            }
+                            reloadCartItems(parent, stage, userType, namaPelanggan);
+                            refreshTotals(namaPelanggan);
+                        },
+                        () -> {
+                        }
+                );
+                return;
+            }
+
             int result = keranjangController.subtractBahanQuantityFromKeranjang(namaPelanggan, item.getNamaBahan());
             if (result == 1) {
-                int current = Integer.parseInt(qtyValue.getText());
-                if (current > 1) {
-                    int now = current - 1;
-                    qtyValue.setText(String.valueOf(now));
-                    priceLbl.setText("Rp " + (item.getHargaBahan() * now));
+                if (currentQty[0] > 1) {
+                    currentQty[0]--;
+                    qtyField.setText(String.valueOf(currentQty[0]));
+                    priceLbl.setText("Rp " + (item.getHargaBahan() * currentQty[0]));
                     refreshTotals(namaPelanggan);
                 } else {
                     reloadCartItems(parent, stage, userType, namaPelanggan);
@@ -564,8 +624,113 @@ public class KeranjangPage {
             }
         });
 
+        qtyField.setOnAction(e ->
+                handleQtyFieldCommit(qtyField, priceLbl, item, namaPelanggan, stage, userType, parent, currentQty)
+        );
+
+        qtyField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+            if (!isNowFocused) {
+                handleQtyFieldCommit(qtyField, priceLbl, item, namaPelanggan, stage, userType, parent, currentQty);
+            }
+        });
+
         row.getChildren().addAll(foodImg, textBox, spacer, qtyBox);
         parent.getChildren().add(row);
+    }
+
+    private void handleQtyFieldCommit(TextField qtyField,
+                                      Label priceLbl,
+                                      DaftarPesanan item,
+                                      String namaPelanggan,
+                                      Stage stage,
+                                      String userType,
+                                      VBox parent,
+                                      int[] currentQtyRef) {
+
+        List<DaftarPesanan> listNow = keranjangController.getListBahanKeranjang(namaPelanggan);
+        if (listNow == null) {
+            showPopup(stage,
+                    "Pesanan sudah diproses",
+                    "Pesananmu sudah diproses dan keranjang tidak bisa diubah lagi.");
+            qtyField.setText(String.valueOf(currentQtyRef[0]));
+            return;
+        }
+
+        String text = qtyField.getText().trim();
+        if (text.isEmpty()) {
+            qtyField.setText(String.valueOf(currentQtyRef[0]));
+            return;
+        }
+
+        int newQty;
+        try {
+            newQty = Integer.parseInt(text);
+        } catch (NumberFormatException ex) {
+            qtyField.setText(String.valueOf(currentQtyRef[0]));
+            return;
+        }
+
+        if (newQty < 1) {
+            showPopup(stage,
+                    "Jumlah tidak valid",
+                    "Jumlah minimal adalah 1.");
+            qtyField.setText(String.valueOf(currentQtyRef[0]));
+            return;
+        }
+
+        int oldQty = currentQtyRef[0];
+
+        if (newQty == oldQty) {
+            qtyField.setText(String.valueOf(oldQty));
+            return;
+        }
+
+        if (newQty > oldQty) {
+            int diff = newQty - oldQty;
+            for (int i = 0; i < diff; i++) {
+                int result = keranjangController.addBahanQuantityToKeranjang(namaPelanggan, item.getNamaBahan());
+                if (result == 1) {
+                    oldQty++;
+                } else if (result == 2) {
+                    showPopup(stage,
+                            "Stok habis",
+                            "Stok untuk " + item.getNamaBahan() + " tidak mencukupi.");
+                    break;
+                } else {
+                    showPopup(stage,
+                            "Gagal",
+                            "Terjadi kesalahan saat memperbarui jumlah.");
+                    break;
+                }
+            }
+        } else {
+            int diff = oldQty - newQty;
+            for (int i = 0; i < diff; i++) {
+                int result = keranjangController.subtractBahanQuantityFromKeranjang(namaPelanggan, item.getNamaBahan());
+                if (result == 1) {
+                    oldQty--;
+                    if (oldQty <= 0) {
+                        reloadCartItems(parent, stage, userType, namaPelanggan);
+                        refreshTotals(namaPelanggan);
+                        return;
+                    }
+                } else if (result == 2) {
+                    reloadCartItems(parent, stage, userType, namaPelanggan);
+                    refreshTotals(namaPelanggan);
+                    return;
+                } else {
+                    showPopup(stage,
+                            "Gagal",
+                            "Terjadi kesalahan saat memperbarui jumlah.");
+                    break;
+                }
+            }
+        }
+
+        currentQtyRef[0] = oldQty;
+        qtyField.setText(String.valueOf(oldQty));
+        priceLbl.setText("Rp " + (item.getHargaBahan() * oldQty));
+        refreshTotals(namaPelanggan);
     }
 
     private void showPopup(Stage stage, String title, String message) {
@@ -602,6 +767,81 @@ public class KeranjangPage {
 
         popup.setAutoHide(true);
         popup.show(stage);
+    }
+
+    private void showConfirmPopup(Stage stage,
+                                  String title,
+                                  String message,
+                                  Runnable onYes,
+                                  Runnable onNo) {
+
+        Popup popup = new Popup();
+
+        VBox box = new VBox(14);
+        box.setPadding(new Insets(20));
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 20, 0, 0, 6);"
+        );
+
+        Label titleLbl = new Label(title);
+        titleLbl.setFont(Font.font("Century Gothic", FontWeight.BOLD, 17));
+        titleLbl.setTextFill(Color.web("#333"));
+
+        Label msgLbl = new Label(message);
+        msgLbl.setFont(Font.font("Century Gothic", 14));
+        msgLbl.setWrapText(true);
+        msgLbl.setMaxWidth(320);
+
+        HBox btnRow = new HBox(12);
+        btnRow.setAlignment(Pos.CENTER_RIGHT);
+
+        Button noBtn = new Button("Tidak");
+        noBtn.setFont(Font.font("Century Gothic", 14));
+        noBtn.setStyle(
+                "-fx-background-color: #999999;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 6 18;"
+        );
+
+        Button yesBtn = new Button("Iya");
+        yesBtn.setFont(Font.font("Century Gothic", 14));
+        yesBtn.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 6 18;"
+        );
+
+        noBtn.setOnAction(e -> {
+            popup.hide();
+            if (onNo != null) onNo.run();
+        });
+
+        yesBtn.setOnAction(e -> {
+            popup.hide();
+            if (onYes != null) onYes.run();
+        });
+
+        btnRow.getChildren().addAll(noBtn, yesBtn);
+
+        box.getChildren().addAll(titleLbl, msgLbl, btnRow);
+
+        box.setOnMouseClicked(e -> e.consume());
+        popup.getContent().add(box);
+        popup.setAutoHide(true);
+
+        popup.show(stage);
+
+        double popupWidth = popup.getWidth();
+        double popupHeight = popup.getHeight();
+        double x = stage.getX() + (stage.getWidth() - popupWidth) / 2;
+        double y = stage.getY() + (stage.getHeight() - popupHeight) / 2;
+        popup.setX(x);
+        popup.setY(y);
     }
 
     private Popup createProfilePopup(Stage stage,
@@ -645,8 +885,8 @@ public class KeranjangPage {
             profileLabel.setStyle("-fx-text-fill: blue;");
 
             profileLabel.setOnMouseClicked(e -> {
-                ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                HomePagePenjual profile = new HomePagePenjual();
+                stage.setScene(profile.getHomePenjual(stage, userType, usernameText, usernameText, 200.00));
                 popup.hide();
             });
 

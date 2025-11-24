@@ -1,6 +1,8 @@
 package com.mycompany.app.Front;
 
 import com.mycompany.app.Back.Logic.PengirimanController;
+import com.mycompany.app.Back.Logic.TimerController;
+
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.property.IntegerProperty;
@@ -273,15 +275,20 @@ public class PesananPage {
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
 
-        int duration = 0;
+        long duration = 0;
         try {
-            duration = pengirimanController.timerCounter(usernameStr);
+            TimerController timer = TimerController.createTimer();
+            timer.startTimerPelanggan(usernameStr, pengirimanController.timerCounter(usernameStr));
+            duration = timer.getSecondTimerPelanggan(usernameStr);
+            System.out.println(String.valueOf(duration));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        if (duration < 0) duration = 0;
+        if (duration < 0) {
+            duration = 0;
+        } 
 
-        int totalSeconds = duration + 60;
+        int totalSeconds = (int) (duration + 60);
 
         Label timeLabel = new Label();
         timeLabel.setTextFill(Color.WHITE);
@@ -415,8 +422,8 @@ public class PesananPage {
             profileLabel.setStyle("-fx-text-fill: blue;");
 
             profileLabel.setOnMouseClicked(e -> {
-                ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                HomePagePenjual profile = new HomePagePenjual();
+                stage.setScene(profile.getHomePenjual(stage, userType, usernameText, usernameText, 200.00));
                 popup.hide();
             });
 

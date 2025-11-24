@@ -3,6 +3,8 @@ package com.mycompany.app.Front;
 import com.mycompany.app.Back.DAO.*;
 import com.mycompany.app.Back.Logic.PesananController;
 import com.mycompany.app.Back.Logic.SaldoController;
+import com.mycompany.app.Back.Logic.TimerController;
+import com.mycompany.app.Back.Logic.PengirimanController;
 
 import java.util.List;
 import java.text.DecimalFormat;
@@ -375,6 +377,14 @@ public class DaftarPesananPage {
             case "OTW":
                 style = base + "-fx-background-color: #65d080ff; -fx-text-fill: white;";
                 pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.SENDING.ordinal());
+                try {
+                    TimerController timer = TimerController.createTimer();
+                    timer.startTimerPesanan(idPesanan);
+                    // duration = timer.getSecondTimerPelanggan(usernameStr);
+                    // System.out.println(String.valueOf(duration));
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
                 break;
             default:
                 style = base + "-fx-background-color: #e0e0e0; -fx-text-fill: #333333;";

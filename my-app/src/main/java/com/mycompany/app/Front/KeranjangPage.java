@@ -345,7 +345,7 @@ public class KeranjangPage {
                 String metodeTransaksi = rbEmoney.isSelected() ? "SALDO" : "TUNAI";
                 int tipePengiriman = rbAntar.isSelected() ? 1 : 2;
 
-                int finRes = keranjangController.finalizeKeranjang(usernameStr, tipePengiriman);
+                int finRes = keranjangController.finalizeKeranjang(usernameStr, tipePengiriman, metodeTransaksi);
 
                 if (finRes == 2) {
                     showPopup(stage,

@@ -168,9 +168,10 @@ public class KeranjangController {
             return 2;
         }
 
-        if (pelanggan.getSaldoPelanggan() < hargaTotalBahan + hargaOngkos && metodePembayaran.equals("Saldo")) {
+        if (pelanggan.getSaldoPelanggan() < hargaTotalBahan + hargaOngkos && metodePembayaran.equals("SALDO")) {
             return 3;
         }
+
 
         pesanan.setDetailStatusPesanan(Pesanan.detailEnum.PENDING.ordinal());
         pesanan.setTotalHargaPesanan(hargaOngkos + hargaTotalBahan);

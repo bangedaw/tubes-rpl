@@ -101,7 +101,7 @@ public class PengirimanController {
     public int createPengirimanController(String namaPelanggan, int metodePengiriman) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
-        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPesanan());
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
 
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 

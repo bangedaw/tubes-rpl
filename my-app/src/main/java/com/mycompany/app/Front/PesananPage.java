@@ -26,7 +26,6 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.control.ScrollPane;
 
-
 public class PesananPage {
 
     private PengirimanController pengirimanController;
@@ -73,17 +72,17 @@ public class PesananPage {
         Label pesananLabel = new Label();
         pesananLabel.setTextFill(Color.WHITE);
         pesananLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-        pesananLabel.setStyle("-fx-underline: true;"); 
+        pesananLabel.setStyle("-fx-underline: true;");
 
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label extraMenuLabel = new Label(); 
+        Label extraMenuLabel = new Label();
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan");  
+        Label pesananUlasanLabel = new Label("Pesanan");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -122,9 +121,8 @@ public class PesananPage {
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
-
         homeLabel.setCursor(Cursor.HAND);
-        pesananLabel.setCursor(Cursor.DEFAULT);  
+        pesananLabel.setCursor(Cursor.DEFAULT);
         saldoLabel.setCursor(Cursor.HAND);
         extraMenuLabel.setCursor(Cursor.DEFAULT);
         pesananUlasanLabel.setCursor(Cursor.DEFAULT);
@@ -151,8 +149,6 @@ public class PesananPage {
                 UlasanPelanggan ulasanPage = new UlasanPelanggan();
                 stage.setScene(ulasanPage.getUlasanScene(stage, userType, usernameStr));
             });
-
-
         } else {
             pesananLabel.setCursor(Cursor.HAND);
             pesananLabel.setOnMouseClicked(e -> {
@@ -288,7 +284,7 @@ public class PesananPage {
         // }
         if (duration < 0) {
             duration = 0;
-        } 
+        }
 
         int totalSeconds = (int) (duration + 60);
 
@@ -312,15 +308,17 @@ public class PesananPage {
 
         ScrollPane scrollPane = new ScrollPane(centerBox);
         scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(false); 
         scrollPane.setPannable(true);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setStyle(
                 "-fx-background-color: transparent;" +
                 "-fx-background: transparent;"
         );
 
-
         root.setTop(navbar);
-        root.setCenter(centerBox);
+        root.setCenter(scrollPane);  
 
         if (totalSeconds > 0) {
             IntegerProperty remainingSeconds = new SimpleIntegerProperty(totalSeconds);

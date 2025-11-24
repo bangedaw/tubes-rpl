@@ -3,6 +3,7 @@ package com.mycompany.app.Front;
 import com.mycompany.app.Back.DAO.*;
 import com.mycompany.app.Back.Logic.TokoController;
 import com.mycompany.app.Back.Logic.UlasanController;
+import com.mycompany.app.Back.Logic.WaktuTanggalController;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
@@ -250,7 +251,7 @@ public class HomePagePenjual {
         HBox topRow = new HBox(24);
         topRow.setAlignment(Pos.TOP_LEFT);
 
-        VBox profileCard = buildProfileCard();
+        VBox profileCard = buildProfileCard(userType);
         VBox reviewPreview = buildReviewPreview();
 
         Button lihatSemuaBtn = new Button("Lihat Semua Ulasan");
@@ -358,7 +359,7 @@ mainRoot.setCenter(mainScroll);
 
     
 
-    private VBox buildProfileCard() {
+    private VBox buildProfileCard(String userType) {
         VBox card = new VBox(10);
         card.setPadding(new Insets(18, 24, 18, 24));
         card.setAlignment(Pos.CENTER_LEFT);
@@ -399,16 +400,25 @@ mainRoot.setCenter(mainScroll);
         
         int views = 0;
         String deskripsi = "description description description description description description description";
+        int jumlahUlasan = 0;
+        double ratingToko = 0;
+
         try {
             Toko toko = tokoController.getDataToko(currentNamaToko);
+            UlasanController ulasanController = new UlasanController();
             if (toko != null) {
                 views = toko.getViews();
                 if (toko.getDescription() != null && !toko.getDescription().trim().isEmpty()) {
                     deskripsi = toko.getDescription();
                 }
+                jumlahUlasan = ulasanController.getListUlasan(currentNamaToko).size();
+                ratingToko = toko.getReview();
+                
+            }
+            if (userType == "Pelanggan") {
+                tokoController.addViewToko(currentNamaToko);
             }
             
-            tokoController.addViewToko(currentNamaToko);
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -416,15 +426,16 @@ mainRoot.setCenter(mainScroll);
         HBox ratingRow = new HBox(6);
         ratingRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label ratingLabel = new Label("4.8 ★");
+
+        Label ratingLabel = new Label(ratingToko + "★");
         ratingLabel.setTextFill(Color.web("#FFC107"));
         ratingLabel.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 14));
 
-        Label ulasanLabel = new Label("(128 ulasan)");
+        Label ulasanLabel = new Label("(" + jumlahUlasan + " ulasan)");
         ulasanLabel.setTextFill(Color.web("#777777"));
         ulasanLabel.setFont(Font.font("Century Gothic", 12));
 
-        Label viewLabel = new Label("<" + views + " view>");
+        Label viewLabel = new Label("· " + views + " view");
         viewLabel.setTextFill(Color.web("#777777"));
         viewLabel.setFont(Font.font("Century Gothic", 12));
 
@@ -453,12 +464,31 @@ mainRoot.setCenter(mainScroll);
         HBox row = new HBox(14);
         row.setAlignment(Pos.CENTER_LEFT);
 
-        row.getChildren().addAll(
-                createMiniReviewCard("Nama pelanggan", 5,
-                        "isi komen isi komen isi komen isi komen isi komen..."),
-                createMiniReviewCard("Nama pelanggan", 4,
-                        "isi komen isi komen isi komen isi komen isi komen...")
-        );
+        UlasanController ulasanController = new UlasanController();
+        Ulasan ulasanTerbaik = ulasanController.getBestReview(currentNamaToko);
+        Ulasan ulasanTerburuk = ulasanController.getWorstReview(currentNamaToko);
+
+        if (ulasanTerbaik != null && ulasanTerburuk == null) {
+            row.getChildren().addAll(
+                    createMiniReviewCard(ulasanTerbaik.getNamaPelanggan(), (int) ulasanTerbaik.getRatingUlasan(),
+                            ulasanTerbaik.getIsiUlasan())
+            );
+        }
+        else if (ulasanTerbaik == null && ulasanTerburuk != null) {
+            row.getChildren().addAll(
+                    createMiniReviewCard(ulasanTerburuk.getNamaPelanggan(), (int) ulasanTerburuk.getRatingUlasan(),
+                            ulasanTerburuk.getIsiUlasan())
+            );
+        }
+        else if (ulasanTerbaik != null && ulasanTerburuk != null) {
+            row.getChildren().addAll(
+                    createMiniReviewCard(ulasanTerbaik.getNamaPelanggan(), (int) ulasanTerbaik.getRatingUlasan(),
+                            ulasanTerbaik.getIsiUlasan()),
+                    createMiniReviewCard(ulasanTerburuk.getNamaPelanggan(), (int) ulasanTerburuk.getRatingUlasan(),
+                            ulasanTerburuk.getIsiUlasan())
+            );
+        }
+            
 
         box.getChildren().add(row);
         return box;
@@ -637,20 +667,13 @@ mainRoot.setCenter(mainScroll);
         for (Ulasan ulasan : listUlasan) {
             BalasanUlasan balasanUlasan = balasanUlasanDAO.searchBalasanUlasanByIDUlasan(ulasan.getIdUlasan());
             if (balasanUlasan == null) {
-                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), ""));
+                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), "", ulasan.getIdPesanan()));
             }
             else {
-                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), balasanUlasan.getIsiBalasan()));
+                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), balasanUlasan.getIsiBalasan(), ulasan.getIdPesanan()));
             }
         }
 
-
-        // reviewList.getChildren().addAll(
-        //         createReviewCard("Andi", 5, "Mi Sop-nya gurih banget, porsinya pas dan sate kerangnya mantap.", ""),
-        //         createReviewCard("Rina", 4, "BPK-nya garing di luar, juicy di dalam. Sambal darahnya nagih.", "Makasih kak Rina, kami selalu panggang fresh setiap hari. Salam buat keluarga ya!"),
-        //         createReviewCard("Budi", 5, "Mi Keriting Siantar-nya autentik, topping daging merahnya banyak.", ""),
-        //         createReviewCard("Sari", 4, "Tempatnya bersih, pelayanan ramah. Porsinya mengenyangkan.", "Terima kasih kak Sari sudah mampir, kami akan terus jaga kebersihan dan pelayanan 😊")
-        // );
 
         ScrollPane scroll = new ScrollPane(reviewList);
         scroll.setFitToWidth(true);
@@ -671,7 +694,7 @@ mainRoot.setCenter(mainScroll);
         ((StackPane) ownerStage.getScene().getRoot()).getChildren().add(overlay);
     }
 
-    private VBox createReviewCard(String nama, int rating, String isiUlasan, String balasanPenjualAwal) {
+    private VBox createReviewCard(String nama, int rating, String isiUlasan, String balasanPenjualAwal, int idPesanan) {
         VBox card = new VBox(8);
         card.setPadding(new Insets(12));
         card.setSpacing(8);
@@ -724,7 +747,7 @@ mainRoot.setCenter(mainScroll);
         replyBtn.setStyle("-fx-background-color: white;-fx-border-color: #1f7a3b;-fx-border-radius: 999;-fx-background-radius: 999;-fx-padding: 3 14 3 14;");
         replyBtn.setOnMouseEntered(e -> replyBtn.setStyle("-fx-background-color: #eaf5ee;-fx-border-color: #1f7a3b;-fx-border-radius: 999;-fx-background-radius: 999;-fx-padding: 3 14 3 14;"));
         replyBtn.setOnMouseExited(e -> replyBtn.setStyle("-fx-background-color: white;-fx-border-color: #1f7a3b;-fx-border-radius: 999;-fx-background-radius: 999;-fx-padding: 3 14 3 14;"));
-        replyBtn.setOnAction(e -> showReplyPopup(replyText, replyBox, replyBtn));
+        replyBtn.setOnAction(e -> showReplyPopup(replyText, replyBox, replyBtn, idPesanan));
 
         HBox bottomRow = new HBox();
         bottomRow.setAlignment(Pos.CENTER_RIGHT);
@@ -739,7 +762,7 @@ mainRoot.setCenter(mainScroll);
         return card;
     }
 
-    private void showReplyPopup(Label replyText, VBox replyBox, Button replyBtn) {
+    private void showReplyPopup(Label replyText, VBox replyBox, Button replyBtn, int idPesanan) {
         StackPane root = (StackPane) ownerStage.getScene().getRoot();
 
         StackPane overlay = new StackPane();
@@ -794,6 +817,9 @@ mainRoot.setCenter(mainScroll);
 
             replyBtn.setVisible(false);
             replyBtn.setManaged(false);
+
+            UlasanController ulasanController = new UlasanController();
+            ulasanController.createBalasanUlasanController(idPesanan, balasan, WaktuTanggalController.getCurrentDate());
 
             root.getChildren().remove(overlay);
         });

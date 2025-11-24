@@ -46,7 +46,7 @@ public class TimerController {
      * @param idPesanan
      * @param durasiDetik
      * @return
-     * 1 - success, 2 - sudah ada timer
+     * 1 - success, 2 - sudah ada timer, 3 - pengiriman tidak ada
      */
     public int startTimerPesanan(int idPesanan) {
         PesananDAO pesananDAO = new PesananDAO();
@@ -54,6 +54,10 @@ public class TimerController {
 
         PengirimanDAO pengirimanDAO = new PengirimanDAO();
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(idPesanan);
+
+        if (pengiriman == null) {
+            return 3;
+        }
 
         PelangganDAO pelangganDAO = new PelangganDAO();
         Pelanggan pelanggan = pelangganDAO.searchPelangganByID(pesanan.getIdPelanggan());

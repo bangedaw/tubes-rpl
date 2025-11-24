@@ -72,7 +72,7 @@ public class UlasanController {
             return 1;
         }
         
-        int totalRating = 0;
+        double totalRating = 0;
         int jumlahRating = 0;
 
         for (Ulasan u : listUlasan) {
@@ -85,6 +85,7 @@ public class UlasanController {
         }
         else {
             toko.setReview(totalRating / jumlahRating);
+            tokoDAO.editToko(toko);
             return 1;
         }
     }
@@ -118,6 +119,30 @@ public class UlasanController {
         DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         listUlasan.sort(Comparator.comparing((Ulasan ulasan)  -> LocalDate.parse(ulasan.getTanggalUlasan(), timeFormat)).reversed());
         return listUlasan;
+    }
+
+    public Ulasan getBestReview(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());
+
+        if (listUlasan == null || listUlasan.isEmpty()) {
+            return null;
+        }
+
+        listUlasan.sort(Comparator.comparingDouble(Ulasan::getRatingUlasan).reversed());
+        return listUlasan.get(0);
+    }
+
+    public Ulasan getWorstReview(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());
+
+        if (listUlasan == null || listUlasan.isEmpty()) {
+            return null;
+        }
+
+        listUlasan.sort(Comparator.comparingDouble(Ulasan::getRatingUlasan));
+        return listUlasan.get(0);
     }
 
     public BalasanUlasan getBalasanUlasanByIDUlasan(int idUlasan) {

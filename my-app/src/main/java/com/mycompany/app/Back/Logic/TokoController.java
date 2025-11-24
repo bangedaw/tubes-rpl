@@ -10,12 +10,14 @@ public class TokoController {
     private PenjualDAO penjualDAO;
     private TokoDAO tokoDAO;
     private PesananDAO pesananDAO;
+    private UlasanDAO ulasanDAO;
     
     public TokoController() {
         this.bahanDAO = new BahanDAO();
         this.penjualDAO = new PenjualDAO();
         this.tokoDAO = new TokoDAO();
         this.pesananDAO = new PesananDAO();
+        this.ulasanDAO = new UlasanDAO();
     }
 
     // umum
@@ -201,6 +203,21 @@ public class TokoController {
         bahanDAO.editBahan(bahan);
         return 1;
     }
+
+    // public int getAvgRatingToko(String namaPenjual) {
+    //     Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+    //     List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());
+    //     if (listUlasan == null || listUlasan.isEmpty()) {
+    //         return 0;
+    //     }
+
+    //     double totalRating = 0;
+    //     int jumlahRating = 0;
+    //     for (Ulasan ulasan : listUlasan) {
+    //         totalRating += ulasan.getRatingUlasan();
+    //         jumlahRating++;
+    //     }
+    // }
 
 
 }

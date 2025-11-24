@@ -346,6 +346,14 @@ plusBtn.setOnAction(e -> {
                 return;
             }
 
+            if (resultCreate == 2) {
+                showPopup(stage,
+                        "Anda masih memiliki pesanan yang belum selesai",
+                        "Mohon tunggu sampai pesanan tersebut selesai sebelum membuat pesanan baru.",
+                        true);
+                return;
+            }
+
             int qty;
             try {
                 qty = Integer.parseInt(qtyField.getText().trim());

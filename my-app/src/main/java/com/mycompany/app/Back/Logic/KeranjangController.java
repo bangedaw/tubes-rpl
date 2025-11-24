@@ -27,26 +27,28 @@ public class KeranjangController {
      * 
      * @param namaPelanggan
      * @return
-     * 1 - success, 2 - sudah ada pesanan ongoing, 3 - sudah ada pesanan dari toko lain
+     * 1 - success, 2 - sudah ada pesanan ongoing, 3 - sudah ada pesanan dari toko lain, 4 - freak
      */
     public int createKeranjang (String namaPelanggan, String namaPenjual) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         
-        
-        if (pesanan != null) {
-            Penjual currentPenjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
-
-            if (!penjual.getNamaPenjual().equals(currentPenjual.getNamaPenjual())) {
-                return 3;
-            }
-            return 2;
-        }
-        else {
+        if (pesanan == null) {
             pesananDAO.createPesanan(penjual.getIDPenjual(), pelanggan.getIdPelanggan(), WaktuTanggalController.getCurrentDate(),Pesanan.statusPesananEnum.ONGOING.ordinal(), 0, Pesanan.detailEnum.PADDING.ordinal());
             return 1;
         }
+        
+        if (pesanan.getDetailStatusPesanan() != Pesanan.detailEnum.PADDING.ordinal()) {
+            return 2;
+        }
+
+        Penjual currentPenjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
+
+        if (!penjual.getNamaPenjual().equals(currentPenjual.getNamaPenjual())) {
+            return 3;
+        }
+        return 4;
     }
 
     /**
@@ -162,7 +164,7 @@ public class KeranjangController {
         }
         int hargaTotalBahan = getTotalHargaBahan(namaPelanggan);
 
-        if (pesanan.getDetailStatusPesanan() == Pesanan.detailEnum.PENDING.ordinal()) {
+        if (pesanan.getDetailStatusPesanan() != Pesanan.detailEnum.PADDING.ordinal()) {
             return 2;
         }
 
@@ -184,7 +186,7 @@ public class KeranjangController {
             return null;
         }
 
-        if (pesanan.getDetailStatusPesanan() == Pesanan.detailEnum.PENDING.ordinal()) {
+        if (pesanan.getDetailStatusPesanan() != Pesanan.detailEnum.PADDING.ordinal()) {
             return null;
         }
 
@@ -220,7 +222,7 @@ public class KeranjangController {
             return 0;
         }
 
-        if (pesanan.getDetailStatusPesanan() == Pesanan.detailEnum.PENDING.ordinal()) {
+        if (pesanan.getDetailStatusPesanan() != Pesanan.detailEnum.PADDING.ordinal()) {
             return 0;
         }
 

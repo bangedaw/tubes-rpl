@@ -293,17 +293,13 @@ public class DaftarPesananPage {
 
         if (initialStatusInt == Pesanan.detailEnum.PENDING.ordinal()) {
             initialStatus = "Pending";
-        }
-        else if (initialStatusInt == Pesanan.detailEnum.PROCESSING.ordinal()) {
+        } else if (initialStatusInt == Pesanan.detailEnum.PROCESSING.ordinal()) {
             initialStatus = "Dimasak";
-        }
-        else if (initialStatusInt == Pesanan.detailEnum.SENDING.ordinal()) {
+        } else if (initialStatusInt == Pesanan.detailEnum.SENDING.ordinal()) {
             initialStatus = "OTW";
+        } else {
+            initialStatus = "Pending"; 
         }
-        else {
-            initialStatus = "freak";
-        }
-
 
         HBox row = new HBox();
         row.setAlignment(Pos.CENTER_LEFT);
@@ -321,17 +317,66 @@ public class DaftarPesananPage {
         hargaLabel.setMinWidth(120);
 
         ComboBox<String> statusBox = new ComboBox<>();
-        statusBox.getItems().addAll("Pending", "Dimasak", "OTW");
-        statusBox.getSelectionModel().select(initialStatus);
         statusBox.setPrefWidth(140);
 
-        statusBox.setButtonCell(createStatusCell());
-        statusBox.setCellFactory(cb -> createStatusCell());
+        if ("Pending".equals(initialStatus)) {
+            statusBox.getItems().setAll("Pending", "Dimasak");
+        } else if ("Dimasak".equals(initialStatus)) {
+            statusBox.getItems().setAll("Dimasak", "OTW");
+        } else if ("OTW".equals(initialStatus)) {
+            statusBox.getItems().setAll("OTW");
+            statusBox.setDisable(true); 
+        }
+
+        statusBox.getSelectionModel().select(initialStatus);
+
+        statusBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                }
+            }
+        });
+
+        statusBox.setCellFactory(cb -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setVisible(true);
+                    setManaged(true);
+                } else {
+                    String selected = statusBox.getValue();
+                    if (item.equals(selected)) {
+                        setText(null);
+                        setVisible(false);
+                        setManaged(false);
+                    } else {
+                        setText(item);
+                        setVisible(true);
+                        setManaged(true);
+                    }
+                }
+            }
+        });
+
         updateStatusStyle(statusBox, initialStatus, idPesanan);
 
         statusBox.valueProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                updateStatusStyle(statusBox, newVal, idPesanan);
+            if (newVal == null || newVal.equals(oldVal)) return;
+
+            updateStatusStyle(statusBox, newVal, idPesanan);
+
+            if ("Pending".equals(oldVal) && "Dimasak".equals(newVal)) {
+                statusBox.getItems().setAll("Dimasak", "OTW");
+            } else if ("Dimasak".equals(oldVal) && "OTW".equals(newVal)) {
+                statusBox.getItems().setAll("OTW");
+                statusBox.setDisable(true);
             }
         });
 
@@ -342,6 +387,8 @@ public class DaftarPesananPage {
         );
         return row;
     }
+
+
 
     private ListCell<String> createStatusCell() {
         return new ListCell<>() {
@@ -358,41 +405,44 @@ public class DaftarPesananPage {
         };
     }
 
-    private void updateStatusStyle(ComboBox<String> box, String status, int idPesanan) {
-        String base =
-                "-fx-padding: 4 14 4 14;" +
-                "-fx-background-radius: 999;" +
-                "-fx-border-radius: 999;" +
-                "-fx-border-color: transparent;" +
-                "-fx-font-size: 13;";
+private void updateStatusStyle(ComboBox<String> box, String status, int idPesanan) {
+    String base =
+            "-fx-padding: 4 14 4 14;" +
+            "-fx-background-radius: 999;" +
+            "-fx-border-radius: 999;" +
+            "-fx-border-color: transparent;" +
+            "-fx-font-size: 13;";
 
-        PesananController pesananController = new PesananController();
+    PesananController pesananController = new PesananController();
 
-        String style;
-        switch (status) {
-            case "Dimasak":
-                style = base + "-fx-background-color: #f7cf56ff; -fx-text-fill: #333333;";
-                pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PROCESSING.ordinal());
-                break;
-            case "OTW":
-                style = base + "-fx-background-color: #65d080ff; -fx-text-fill: white;";
-                pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.SENDING.ordinal());
-                try {
-                    TimerController timer = TimerController.createTimer();
-                    timer.startTimerPesanan(idPesanan);
-                    // duration = timer.getSecondTimerPelanggan(usernameStr);
-                    // System.out.println(String.valueOf(duration));
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-                break;
-            default:
-                style = base + "-fx-background-color: #e0e0e0; -fx-text-fill: #333333;";
-                pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PENDING.ordinal());
-                break;
-        }
-        box.setStyle(style);
+    String style;
+    switch (status) {
+        case "Dimasak":
+            style = base + "-fx-background-color: #f7cf56ff; -fx-text-fill: #333333;";
+            pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PROCESSING.ordinal());
+            break;
+
+        case "OTW":
+            style = base + "-fx-background-color: #65d080ff; -fx-text-fill: white;";
+            pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.SENDING.ordinal());
+            try {
+                TimerController timer = TimerController.createTimer();
+                timer.startTimerPesanan(idPesanan);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+            break;
+
+        default: 
+            style = base + "-fx-background-color: #e0e0e0; -fx-text-fill: #333333;";
+            pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PENDING.ordinal());
+            break;
     }
+
+    box.setStyle(style);
+}
+
+
 
     private VBox createMiniReportCard(String title, String value, String iconText, String bgColor) {
         VBox card = new VBox(6);

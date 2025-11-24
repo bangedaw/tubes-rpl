@@ -235,62 +235,59 @@ public class HomePagePenjual {
 
         
 
-VBox centerRoot = new VBox();
-centerRoot.setAlignment(Pos.TOP_CENTER);
-centerRoot.setPadding(new Insets(30, 0, 40, 0));
+        VBox centerRoot = new VBox();
+        centerRoot.setAlignment(Pos.TOP_CENTER);
+        centerRoot.setPadding(new Insets(30, 0, 40, 0));
 
 
 
-VBox contentBox = new VBox(28);
-contentBox.setAlignment(Pos.TOP_LEFT);
-contentBox.setMaxWidth(1060);      
-contentBox.setFillWidth(true);
+        VBox contentBox = new VBox(28);
+        contentBox.setAlignment(Pos.TOP_LEFT);
+        contentBox.setMaxWidth(1060);      
+        contentBox.setFillWidth(true);
 
 
-HBox topRow = new HBox(24);
-topRow.setAlignment(Pos.CENTER_LEFT);
+        HBox topRow = new HBox(24);
+        topRow.setAlignment(Pos.TOP_LEFT);
 
-VBox profileCard = buildProfileCard();         
-VBox reviewPreview = buildReviewPreview();     
-HBox.setHgrow(reviewPreview, Priority.ALWAYS);
+        VBox profileCard = buildProfileCard();
+        VBox reviewPreview = buildReviewPreview();
 
-Button arrowBtn = new Button(">");
-arrowBtn.setCursor(Cursor.HAND);
-arrowBtn.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-arrowBtn.setTextFill(Color.web("#555555"));
-arrowBtn.setStyle(
-        "-fx-background-color: white;" +
-        "-fx-background-radius: 999;" +
-        "-fx-min-width: 38;" +
-        "-fx-min-height: 38;" +
-        "-fx-max-width: 38;" +
-        "-fx-max-height: 38;" +
-        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
-);
-arrowBtn.setOnMouseEntered(e -> arrowBtn.setStyle(
-        "-fx-background-color: #f0f0f0;" +
-        "-fx-background-radius: 999;" +
-        "-fx-min-width: 38;" +
-        "-fx-min-height: 38;" +
-        "-fx-max-width: 38;" +
-        "-fx-max-height: 38;" +
-        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
-));
-arrowBtn.setOnMouseExited(e -> arrowBtn.setStyle(
-        "-fx-background-color: white;" +
-        "-fx-background-radius: 999;" +
-        "-fx-min-width: 38;" +
-        "-fx-min-height: 38;" +
-        "-fx-max-width: 38;" +
-        "-fx-max-height: 38;" +
-        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
-));
-arrowBtn.setOnAction(e -> showReviewsPopup(stage, currentNamaToko));
+        Button lihatSemuaBtn = new Button("Lihat Semua Ulasan");
+        lihatSemuaBtn.setCursor(Cursor.HAND);
+        lihatSemuaBtn.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 18));
+        lihatSemuaBtn.setTextFill(Color.WHITE);
+        lihatSemuaBtn.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                "-fx-background-radius: 999;" +
+                "-fx-padding: 10 60 10 60;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
+        );
 
-topRow.getChildren().addAll(profileCard, reviewPreview, arrowBtn);
+        lihatSemuaBtn.setOnMouseEntered(e -> lihatSemuaBtn.setStyle(
+                "-fx-background-color: #16602d;" +
+                "-fx-background-radius: 999;" +
+                "-fx-padding: 10 60 10 60;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
+        ));
+        lihatSemuaBtn.setOnMouseExited(e -> lihatSemuaBtn.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                "-fx-background-radius: 999;" +
+                "-fx-padding: 10 60 10 60;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
+        ));
 
+        lihatSemuaBtn.setOnAction(e -> showReviewsPopup(stage, currentNamaToko));
+        HBox lihatSemuaWrapper = new HBox(lihatSemuaBtn);
+        lihatSemuaWrapper.setAlignment(Pos.CENTER);
+        lihatSemuaWrapper.setPadding(new Insets(12, 0, 0, 0));
 
-contentBox.getChildren().add(topRow);
+        VBox rightColumn = new VBox(12, reviewPreview, lihatSemuaWrapper);
+        rightColumn.setAlignment(Pos.TOP_CENTER);
+        topRow.getChildren().addAll(profileCard, rightColumn);
+
+        contentBox.getChildren().add(topRow);
+
 
 
 if (!isPelanggan) {
@@ -310,7 +307,7 @@ if (!isPelanggan) {
     );
     Label plusLabel = new Label("+");
     plusLabel.setTextFill(Color.WHITE);
-    plusLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 28));
+    plusLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 36));
     plusCircle.getChildren().add(plusLabel);
 
     Label tambahText = new Label("Tambah bahan");
@@ -607,17 +604,24 @@ mainRoot.setCenter(mainScroll);
         return popup;
     }
 
-    
-
     private void showReviewsPopup(Stage owner, String namaToko) {
         StackPane overlay = new StackPane();
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.35);");
         overlay.setAlignment(Pos.CENTER);
 
-        VBox popup = new VBox(15);
+        VBox popup = new VBox(15);      
         popup.setPadding(new Insets(20));
         popup.setAlignment(Pos.TOP_CENTER);
         popup.setStyle("-fx-background-color: white;-fx-background-radius: 20;");
+        popup.setMaxHeight(600);
+        popup.setMaxWidth(800);     
+
+        popup.setStyle(
+                "-fx-background-color: #f5f5f5ff;" +   
+                "-fx-background-radius: 20;" +        
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0, 0, 4);" 
+        );
+
 
         Label title = new Label("Semua Ulasan");
         title.setTextFill(Color.web("#222222"));

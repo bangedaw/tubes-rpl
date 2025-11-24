@@ -24,6 +24,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.control.ScrollPane;
+
 
 public class PesananPage {
 
@@ -307,6 +309,15 @@ public class PesananPage {
 
         statusCard.getChildren().addAll(topRow, progressView);
         centerBox.getChildren().addAll(mapWrapper, statusCard);
+
+        ScrollPane scrollPane = new ScrollPane(centerBox);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPannable(true);
+        scrollPane.setStyle(
+                "-fx-background-color: transparent;" +
+                "-fx-background: transparent;"
+        );
+
 
         root.setTop(navbar);
         root.setCenter(centerBox);

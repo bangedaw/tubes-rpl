@@ -146,10 +146,11 @@ public class KeranjangController {
      * 
      * @param namaPelanggan
      * @param tipePengiriman : 1 - reguler, 2 - ambil sendiri
+     * @param metodePembayaran : "Saldo", "Tunai"
      * @return
      * 1 - success, 2 - keranjang sudah di finalisasi, 3 - saldo tidak cukup
      */
-    public int finalizeKeranjang(String namaPelanggan, int tipePengiriman) {
+    public int finalizeKeranjang(String namaPelanggan, int tipePengiriman, String metodePembayaran) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
         int hargaOngkos;
@@ -165,7 +166,7 @@ public class KeranjangController {
             return 2;
         }
 
-        if (pelanggan.getSaldoPelanggan() < hargaTotalBahan + hargaOngkos) {
+        if (pelanggan.getSaldoPelanggan() < hargaTotalBahan + hargaOngkos && metodePembayaran.equals("Saldo")) {
             return 3;
         }
 

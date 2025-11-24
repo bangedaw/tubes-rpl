@@ -64,11 +64,13 @@ public class TimerController {
         int durasiDetik = pengirimanController.timerCounter(pelanggan.getNamaPelanggan());
         
         long akhir = sekarang + durasiDetik;
+        
+        pengiriman.setSisaTimer(akhir);
+        pengirimanDAO.editPengiriman(pengiriman);
+
         if (pengiriman.getSisaTimer() > 0) {
             return 2;
         }
-        pengiriman.setSisaTimer(akhir);
-        pengirimanDAO.editPengiriman(pengiriman);
         return 1;
     }
 
@@ -79,8 +81,20 @@ public class TimerController {
         PesananDAO pesananDAO = new PesananDAO();
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
 
+        if (pesanan == null) {
+            return 0;
+        }
+
         PengirimanDAO pengirimanDAO = new PengirimanDAO();
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
+
+        if (pengiriman == null) {
+            return 0;
+        }
+
+        if (pengiriman.getSisaTimer() == 0) {
+            return 0;
+        }
 
         long sekarang = System.currentTimeMillis() / 1000;
         long akhir = pengiriman.getSisaTimer();

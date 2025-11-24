@@ -1,8 +1,8 @@
 package com.mycompany.app.Front;
 
-import com.mycompany.app.Back.DAO.Bahan;
-import com.mycompany.app.Back.DAO.Toko;
+import com.mycompany.app.Back.DAO.*;
 import com.mycompany.app.Back.Logic.TokoController;
+import com.mycompany.app.Back.Logic.UlasanController;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
@@ -630,12 +630,27 @@ mainRoot.setCenter(mainScroll);
         VBox reviewList = new VBox(14);
         reviewList.setFillWidth(true);
 
-        reviewList.getChildren().addAll(
-                createReviewCard("Andi", 5, "Mi Sop-nya gurih banget, porsinya pas dan sate kerangnya mantap.", ""),
-                createReviewCard("Rina", 4, "BPK-nya garing di luar, juicy di dalam. Sambal darahnya nagih.", "Makasih kak Rina, kami selalu panggang fresh setiap hari. Salam buat keluarga ya!"),
-                createReviewCard("Budi", 5, "Mi Keriting Siantar-nya autentik, topping daging merahnya banyak.", ""),
-                createReviewCard("Sari", 4, "Tempatnya bersih, pelayanan ramah. Porsinya mengenyangkan.", "Terima kasih kak Sari sudah mampir, kami akan terus jaga kebersihan dan pelayanan 😊")
-        );
+        UlasanController ulasanController = new UlasanController();
+        List<Ulasan> listUlasan = ulasanController.getListUlasan(namaToko);
+        BalasanUlasanDAO balasanUlasanDAO = new BalasanUlasanDAO();
+
+        for (Ulasan ulasan : listUlasan) {
+            BalasanUlasan balasanUlasan = balasanUlasanDAO.searchBalasanUlasanByIDUlasan(ulasan.getIdUlasan());
+            if (balasanUlasan == null) {
+                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), ""));
+            }
+            else {
+                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), balasanUlasan.getIsiBalasan()));
+            }
+        }
+
+
+        // reviewList.getChildren().addAll(
+        //         createReviewCard("Andi", 5, "Mi Sop-nya gurih banget, porsinya pas dan sate kerangnya mantap.", ""),
+        //         createReviewCard("Rina", 4, "BPK-nya garing di luar, juicy di dalam. Sambal darahnya nagih.", "Makasih kak Rina, kami selalu panggang fresh setiap hari. Salam buat keluarga ya!"),
+        //         createReviewCard("Budi", 5, "Mi Keriting Siantar-nya autentik, topping daging merahnya banyak.", ""),
+        //         createReviewCard("Sari", 4, "Tempatnya bersih, pelayanan ramah. Porsinya mengenyangkan.", "Terima kasih kak Sari sudah mampir, kami akan terus jaga kebersihan dan pelayanan 😊")
+        // );
 
         ScrollPane scroll = new ScrollPane(reviewList);
         scroll.setFitToWidth(true);

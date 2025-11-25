@@ -4,6 +4,7 @@ import com.mycompany.app.Back.DAO.DaftarPesanan;
 import com.mycompany.app.Back.Logic.TransaksiController;
 import com.mycompany.app.Back.Logic.KeranjangController;
 import com.mycompany.app.Back.Logic.PengirimanController;
+import com.mycompany.app.Back.Logic.TimerController;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
@@ -53,6 +54,9 @@ public class KeranjangPage {
 
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #333333;");
+
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
 
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));

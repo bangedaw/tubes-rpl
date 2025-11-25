@@ -82,6 +82,10 @@ public class TimerController {
         PelangganDAO pelangganDAO = new PelangganDAO();
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
 
+        if (pelanggan == null) {
+            return 0;
+        }
+
         PesananDAO pesananDAO = new PesananDAO();
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
 

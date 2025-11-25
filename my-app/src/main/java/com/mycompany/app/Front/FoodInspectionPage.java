@@ -19,6 +19,7 @@ import javafx.scene.control.TextField;
 import com.mycompany.app.Back.DAO.Bahan;
 import com.mycompany.app.Back.Logic.KeranjangController;
 import com.mycompany.app.Back.Logic.PengirimanController;
+import com.mycompany.app.Back.Logic.TimerController;
 import com.mycompany.app.Back.Logic.TokoController;
 
 public class FoodInspectionPage {
@@ -31,6 +32,8 @@ public class FoodInspectionPage {
                                         String usernameStr,
                                         String userType) {
 
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: white;");
 

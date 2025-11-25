@@ -1,6 +1,7 @@
 package com.mycompany.app.Front;
 
 import com.mycompany.app.Back.DAO.*;
+import com.mycompany.app.Back.Logic.TimerController;
 import com.mycompany.app.Back.Logic.TokoController;
 import com.mycompany.app.Back.Logic.UlasanController;
 import com.mycompany.app.Back.Logic.WaktuTanggalController;
@@ -79,6 +80,9 @@ public class HomePagePenjual {
         this.currentNamaToko = namaToko;
         this.currentJarak = jarak;
         this.isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
+
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(userName);
 
         StackPane root = new StackPane();
         this.rootContainer = root;              
@@ -579,7 +583,8 @@ public class HomePagePenjual {
                             isPlaceholderDesc[0] = false;
 
                         }
-
+                        Toko toko = tokoController.getDataToko(currentNamaToko);
+                        tokoController.editToko(currentNamaToko, newText, toko.getImagePath());
                         parent.getChildren().set(idx, descLabel);
                     }
                 });

@@ -5,6 +5,7 @@ import com.mycompany.app.Back.DAO.Pesanan;
 import com.mycompany.app.Back.DAO.Ulasan;
 import com.mycompany.app.Back.DAO.UlasanDAO;
 import com.mycompany.app.Back.Logic.PesananController;
+import com.mycompany.app.Back.Logic.TimerController;
 import com.mycompany.app.Back.Logic.UlasanController;
 import com.mycompany.app.Back.Logic.WaktuTanggalController;
 
@@ -58,6 +59,9 @@ public class UlasanPelanggan {
 
     public Scene getUlasanScene(Stage stage, String userType, String usernameStr) {
         this.ownerStage = stage;
+
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
 
         StackPane root = new StackPane();
         BorderPane mainRoot = new BorderPane();

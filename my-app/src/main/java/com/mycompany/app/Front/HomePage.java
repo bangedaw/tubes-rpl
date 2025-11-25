@@ -4,7 +4,8 @@
     import com.mycompany.app.Back.DAO.Bahan;
     import com.mycompany.app.Back.DAO.Toko;
     import com.mycompany.app.Back.Logic.SearchController;
-    import com.mycompany.app.Back.Logic.TokoController;
+import com.mycompany.app.Back.Logic.TimerController;
+import com.mycompany.app.Back.Logic.TokoController;
     import com.mycompany.app.Back.Logic.KeranjangController;
     import com.mycompany.app.Back.Logic.PengirimanController;
 
@@ -39,6 +40,8 @@
 
         public Scene getHomeScene(Stage stage, String userType, String usernameStr) {
 
+            TimerController timerController = TimerController.createTimer();
+            long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
             TokoController tokoController = new TokoController();
             SearchController searchController = new SearchController();
             final PengirimanController pengiriman = new PengirimanController();

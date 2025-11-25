@@ -35,6 +35,9 @@ public class PesananPage {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f4f5f7;");
 
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
+
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);

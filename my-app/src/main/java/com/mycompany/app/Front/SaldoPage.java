@@ -5,6 +5,7 @@ import com.mycompany.app.Back.DAO.PenjualDAO;
 import com.mycompany.app.Back.DAO.TransaksiPesanan;
 import com.mycompany.app.Back.Logic.TransaksiController;
 import com.mycompany.app.Back.Logic.SaldoController;
+import com.mycompany.app.Back.Logic.TimerController;
 
 import java.util.List;
 
@@ -38,6 +39,9 @@ public class SaldoPage {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f4f5f7;");
         StackPane wrapper = new StackPane();
+
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
 
 
         Rectangle dimLayer = new Rectangle();

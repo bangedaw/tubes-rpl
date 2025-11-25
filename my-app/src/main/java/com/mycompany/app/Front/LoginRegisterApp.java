@@ -23,6 +23,7 @@ import javafx.scene.shape.Rectangle;
 import com.mycompany.app.App;
 import com.mycompany.app.Back.Logic.LoginController;
 import com.mycompany.app.Back.Logic.RegisterController;
+import com.mycompany.app.Back.Logic.TimerController;
 
 public class LoginRegisterApp {
 

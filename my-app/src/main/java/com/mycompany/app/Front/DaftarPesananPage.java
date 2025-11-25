@@ -1,5 +1,16 @@
 package com.mycompany.app.Front;
 
+import com.mycompany.app.Back.DAO.*;
+import com.mycompany.app.Back.Logic.PesananController;
+import com.mycompany.app.Back.Logic.SaldoController;
+import com.mycompany.app.Back.Logic.TimerController;
+import com.mycompany.app.Back.Logic.PengirimanController;
+
+import java.util.List;
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Comparator;
+
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -108,9 +119,28 @@ public class DaftarPesananPage {
             extraMenuLabel.setCursor(Cursor.HAND);
         }
 
+
         homeLabel.setOnMouseClicked(e -> {
-            HomePage homePage = new HomePage();
-            stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
+            if ("Pelanggan".equalsIgnoreCase(userType)) {
+                HomePage homePage = new HomePage();
+                stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
+            } else {
+
+                
+
+                HomePagePenjual homePenjual = new HomePagePenjual();
+                stage.setScene(homePenjual.getHomePenjual(
+                        stage,
+                        userType,         
+                        
+                        usernameStr,      
+                        
+                        usernameStr,       
+                        
+                        0.0                
+                        
+                ));
+            }
         });
 
         if ("Pelanggan".equalsIgnoreCase(userType)) {
@@ -180,11 +210,20 @@ public class DaftarPesananPage {
 
         VBox rowsBox = new VBox(8);
 
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Dimasak"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "OTW"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
-        rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Dimasak"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "OTW"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+        // rowsBox.getChildren().add(createOrderRow("Ayam goreng", 10000, "Pending"));
+
+        PesananController pesananController = new PesananController();
+        List<Pesanan> listPesanan = pesananController.getRiwayatPesanan(usernameStr);
+        
+
+        for (Pesanan pesanan : listPesanan) {
+            rowsBox.getChildren().add(createOrderRow(pesanan.getIdPesanan(), pesananController.getTotalHargaBahanFromIDPesanan(pesanan.getIdPesanan()), pesanan.getDetailStatusPesanan()));
+        }
+
 
         leftCard.getChildren().addAll(headerRow, rowsBox);
 
@@ -201,23 +240,32 @@ public class DaftarPesananPage {
         Label laporanTitle = new Label("Laporan");
         laporanTitle.setStyle("-fx-font-size: 18; -fx-font-weight: bold;");
 
+        int penghasilanHariIni = pesananController.getPenghasilanToday(usernameStr);
+        int totalPending = pesananController.getTotalPesananPending(usernameStr);
+        SaldoController saldoController = new SaldoController();
+        int saldoPengguna = saldoController.getSaldoPengguna(usernameStr);
+
+        DecimalFormat decimalFormat = new DecimalFormat("#,###");
+        String saldoPenggunaString = decimalFormat.format(saldoPengguna);
+        String penghasilanHariIniString = decimalFormat.format(penghasilanHariIni);
+
         VBox todaysSalesCard = createMiniReportCard(
                 "Today's Sales",
-                "$342.50",
-                " $ ",
+                "Rp " + penghasilanHariIniString,
+                " Rp ",
                 "#e3f7e9"
         );
 
         VBox pendingOrdersCard = createMiniReportCard(
                 "Pending Orders",
-                "12",
+                String.valueOf(totalPending),
                 "\uD83D\uDDD3",
                 "#ffeede"
         );
 
         VBox walletBalanceCard = createMiniReportCard(
                 "Wallet Balance",
-                "$1,248.75",
+                "Rp " + saldoPenggunaString,
                 "\uD83D\uDCB3",
                 "#f6f7fb"
         );
@@ -239,7 +287,20 @@ public class DaftarPesananPage {
         return scene;
     }
 
-    private HBox createOrderRow(String namaPesanan, int harga, String initialStatus) {
+    private HBox createOrderRow(int idPesanan, int harga, int initialStatusInt) {
+        String namaPesanan = "Pesanan#" + idPesanan;
+        String initialStatus;
+
+        if (initialStatusInt == Pesanan.detailEnum.PENDING.ordinal()) {
+            initialStatus = "Pending";
+        } else if (initialStatusInt == Pesanan.detailEnum.PROCESSING.ordinal()) {
+            initialStatus = "Dimasak";
+        } else if (initialStatusInt == Pesanan.detailEnum.SENDING.ordinal()) {
+            initialStatus = "OTW";
+        } else {
+            initialStatus = "Pending"; 
+        }
+
         HBox row = new HBox();
         row.setAlignment(Pos.CENTER_LEFT);
         row.setSpacing(60);
@@ -256,17 +317,66 @@ public class DaftarPesananPage {
         hargaLabel.setMinWidth(120);
 
         ComboBox<String> statusBox = new ComboBox<>();
-        statusBox.getItems().addAll("Pending", "Dimasak", "OTW");
-        statusBox.getSelectionModel().select(initialStatus);
         statusBox.setPrefWidth(140);
 
-        statusBox.setButtonCell(createStatusCell());
-        statusBox.setCellFactory(cb -> createStatusCell());
-        updateStatusStyle(statusBox, initialStatus);
+        if ("Pending".equals(initialStatus)) {
+            statusBox.getItems().setAll("Pending", "Dimasak");
+        } else if ("Dimasak".equals(initialStatus)) {
+            statusBox.getItems().setAll("Dimasak", "OTW");
+        } else if ("OTW".equals(initialStatus)) {
+            statusBox.getItems().setAll("OTW");
+            statusBox.setDisable(true); 
+        }
+
+        statusBox.getSelectionModel().select(initialStatus);
+
+        statusBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                }
+            }
+        });
+
+        statusBox.setCellFactory(cb -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setVisible(true);
+                    setManaged(true);
+                } else {
+                    String selected = statusBox.getValue();
+                    if (item.equals(selected)) {
+                        setText(null);
+                        setVisible(false);
+                        setManaged(false);
+                    } else {
+                        setText(item);
+                        setVisible(true);
+                        setManaged(true);
+                    }
+                }
+            }
+        });
+
+        updateStatusStyle(statusBox, initialStatus, idPesanan);
 
         statusBox.valueProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                updateStatusStyle(statusBox, newVal);
+            if (newVal == null || newVal.equals(oldVal)) return;
+
+            updateStatusStyle(statusBox, newVal, idPesanan);
+
+            if ("Pending".equals(oldVal) && "Dimasak".equals(newVal)) {
+                statusBox.getItems().setAll("Dimasak", "OTW");
+            } else if ("Dimasak".equals(oldVal) && "OTW".equals(newVal)) {
+                statusBox.getItems().setAll("OTW");
+                statusBox.setDisable(true);
             }
         });
 
@@ -277,6 +387,8 @@ public class DaftarPesananPage {
         );
         return row;
     }
+
+
 
     private ListCell<String> createStatusCell() {
         return new ListCell<>() {
@@ -293,28 +405,44 @@ public class DaftarPesananPage {
         };
     }
 
-    private void updateStatusStyle(ComboBox<String> box, String status) {
-        String base =
-                "-fx-padding: 4 14 4 14;" +
-                "-fx-background-radius: 999;" +
-                "-fx-border-radius: 999;" +
-                "-fx-border-color: transparent;" +
-                "-fx-font-size: 13;";
+private void updateStatusStyle(ComboBox<String> box, String status, int idPesanan) {
+    String base =
+            "-fx-padding: 4 14 4 14;" +
+            "-fx-background-radius: 999;" +
+            "-fx-border-radius: 999;" +
+            "-fx-border-color: transparent;" +
+            "-fx-font-size: 13;";
 
-        String style;
-        switch (status) {
-            case "Dimasak":
-                style = base + "-fx-background-color: #f7cf56ff; -fx-text-fill: #333333;";
-                break;
-            case "OTW":
-                style = base + "-fx-background-color: #65d080ff; -fx-text-fill: white;";
-                break;
-            default:
-                style = base + "-fx-background-color: #e0e0e0; -fx-text-fill: #333333;";
-                break;
-        }
-        box.setStyle(style);
+    PesananController pesananController = new PesananController();
+
+    String style;
+    switch (status) {
+        case "Dimasak":
+            style = base + "-fx-background-color: #f7cf56ff; -fx-text-fill: #333333;";
+            pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PROCESSING.ordinal());
+            break;
+
+        case "OTW":
+            style = base + "-fx-background-color: #65d080ff; -fx-text-fill: white;";
+            pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.SENDING.ordinal());
+            try {
+                TimerController timer = TimerController.createTimer();
+                timer.startTimerPesanan(idPesanan);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+            break;
+
+        default: 
+            style = base + "-fx-background-color: #e0e0e0; -fx-text-fill: #333333;";
+            pesananController.setDetailStatusPesanan(idPesanan, Pesanan.detailEnum.PENDING.ordinal());
+            break;
     }
+
+    box.setStyle(style);
+}
+
+
 
     private VBox createMiniReportCard(String title, String value, String iconText, String bgColor) {
         VBox card = new VBox(6);
@@ -390,8 +518,14 @@ public class DaftarPesananPage {
             );
 
             profileLabel.setOnMouseClicked(e -> {
-                ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                HomePagePenjual profile = new HomePagePenjual();
+                stage.setScene(profile.getHomePenjual(
+                        stage,
+                        userType,
+                        usernameText,
+                        usernameText,
+                        0.0
+                ));
                 popup.hide();
             });
 

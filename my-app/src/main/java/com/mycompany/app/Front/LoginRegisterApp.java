@@ -101,11 +101,24 @@ public class LoginRegisterApp {
         return new Scene(root);
     }
 
-    private void switchToHome(Stage stage, String userType, String username) {
+private void switchToHome(Stage stage, String userType, String username) {
+    if ("Penjual".equalsIgnoreCase(userType)) {
+        HomePagePenjual homePenjual = new HomePagePenjual();
+        stage.setScene(
+                homePenjual.getHomePenjual(
+                        stage,
+                        userType,   
+                        username,   
+                        username,  
+                        0.0        
+                )
+        );
+    } else {
         HomePage home = new HomePage();
-        String placeholderId = "0";
         stage.setScene(home.getHomeScene(stage, userType, username));
     }
+}
+
 
     private void showLoginForm() {
         loginTitle.setStyle(TITLE_ACTIVE + "-fx-cursor: hand;");

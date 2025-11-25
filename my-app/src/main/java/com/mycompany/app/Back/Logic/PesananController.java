@@ -11,11 +11,13 @@ public class PesananController {
     private PesananDAO pesananDAO;
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
+    private DaftarPesananDAO daftarPesananDAO;
 
     public PesananController() {
         this.pesananDAO = new PesananDAO();
         this.pelangganDAO = new PelangganDAO();
         this.penjualDAO = new PenjualDAO();
+        this.daftarPesananDAO = new DaftarPesananDAO();
     }
 
     public List<Pesanan> getRiwayatPesanan(String namaPengguna) {
@@ -24,14 +26,16 @@ public class PesananController {
 
         if (pelanggan != null) {
             List<Pesanan> listPesanan = pesananDAO.getPesananByIDPelanggan(pelanggan.getIdPelanggan());
-            DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            listPesanan.sort(Comparator.comparing((Pesanan pesanan) -> LocalDate.parse(pesanan.getTanggalPesanan(), timeFormat)).reversed());
+            // DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            // listPesanan.sort(Comparator.comparing((Pesanan pesanan) -> LocalDate.parse(pesanan.getTanggalPesanan(), timeFormat)).reversed());
+            listPesanan.sort(Comparator.comparingInt(Pesanan::getIdPesanan).reversed());
             return listPesanan;
         }
         else {
             List<Pesanan> listPesanan = pesananDAO.getPesananByIDPenjual(penjual.getIDPenjual());
-            DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            listPesanan.sort(Comparator.comparing((Pesanan pesanan) -> LocalDate.parse(pesanan.getTanggalPesanan(), timeFormat)).reversed());
+            // DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            // listPesanan.sort(Comparator.comparing((Pesanan pesanan) -> LocalDate.parse(pesanan.getTanggalPesanan(), timeFormat)).reversed());
+            listPesanan.sort(Comparator.comparingInt(Pesanan::getIdPesanan).reversed());
             return listPesanan;
         }
     }
@@ -53,5 +57,30 @@ public class PesananController {
         pesanan.setDetailStatusPesanan(detailStatusPesanan);
         pesananDAO.editPesanan(pesanan);
         return 1;
+    }
+
+    public int getTotalHargaBahanFromIDPesanan(int idPesanan) {
+        List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(idPesanan);
+        int hasil = 0;
+        for (DaftarPesanan daftarPesanan : listDaftarPesanan) {
+            hasil += daftarPesanan.getHargaBahan() * daftarPesanan.getJumlahBahan();
+        }
+        return hasil;
+    }
+
+    public int getPenghasilanToday(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Pesanan> listPesanan = pesananDAO.getPesananByDateAndIDPenjual(WaktuTanggalController.getCurrentDate(), penjual.getIDPenjual());
+        int hasil = 0;
+        for (Pesanan pesanan : listPesanan) {
+            hasil += getTotalHargaBahanFromIDPesanan(pesanan.getIdPesanan());
+        }
+        return hasil;
+    }
+
+    public int getTotalPesananPending(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Pesanan> listPesanan = pesananDAO.getPesananByDetailStatus(Pesanan.detailEnum.PENDING.ordinal(), penjual.getIDPenjual());
+        return listPesanan.size();
     }
 }

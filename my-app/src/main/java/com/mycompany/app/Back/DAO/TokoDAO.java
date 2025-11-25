@@ -163,6 +163,26 @@ public class TokoDAO {
         return null;
     }
 
+    public Toko searchTokoByName(String namaPenjual) {
+        String command = "SELECT * FROM toko WHERE namaPenjual = ?";
+        try (
+            Connection connect = DriverManager.getConnection(path);
+            PreparedStatement input = connect.prepareStatement(command)
+        ) {
+            input.setString(1, namaPenjual);
+
+            try (ResultSet hasil = input.executeQuery()) {
+                if (hasil.next()) {
+                    return SQLToToko(hasil);
+                }
+            }
+        } 
+        catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public List<Toko> searchTokoByPartialName(String namaPenjual) {
         String command = "SELECT * FROM toko WHERE namaPenjual LIKE ? COLLATE NOCASE";
         List<Toko> hasil = new ArrayList<>();

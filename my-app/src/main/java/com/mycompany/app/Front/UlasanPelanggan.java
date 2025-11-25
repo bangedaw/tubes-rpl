@@ -1,5 +1,13 @@
 package com.mycompany.app.Front;
 
+import com.mycompany.app.Back.DAO.Penjual;
+import com.mycompany.app.Back.DAO.Pesanan;
+import com.mycompany.app.Back.DAO.Ulasan;
+import com.mycompany.app.Back.DAO.UlasanDAO;
+import com.mycompany.app.Back.Logic.PesananController;
+import com.mycompany.app.Back.Logic.UlasanController;
+import com.mycompany.app.Back.Logic.WaktuTanggalController;
+
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -20,19 +28,26 @@ import javafx.stage.Popup;
 import javafx.stage.Stage;
 
 import java.io.InputStream;
+import java.util.List;
 
 public class UlasanPelanggan {
 
     private Stage ownerStage;
 
+    private PesananController pesananController = new PesananController();
+    private UlasanController ulasanController = new UlasanController();
+    private com.mycompany.app.Back.DAO.PenjualDAO penjualDAO = new com.mycompany.app.Back.DAO.PenjualDAO();
+    private UlasanDAO ulasanDAO = new UlasanDAO();
     private static class OrderData {
+        int idPesanan;
         String namaToko;
         String hargaText;
         String tanggalWaktu;
         boolean reviewed;
-        int rating;
+        int rating; 
 
-        OrderData(String toko, String harga, String tglJam, boolean reviewed, int rating) {
+        OrderData(int idPesanan, String toko, String harga, String tglJam, boolean reviewed, int rating) {
+            this.idPesanan = idPesanan;
             this.namaToko = toko;
             this.hargaText = harga;
             this.tanggalWaktu = tglJam;
@@ -44,13 +59,11 @@ public class UlasanPelanggan {
     public Scene getUlasanScene(Stage stage, String userType, String usernameStr) {
         this.ownerStage = stage;
 
-        // ROOT
         StackPane root = new StackPane();
         BorderPane mainRoot = new BorderPane();
         root.getChildren().add(mainRoot);
         root.setStyle("-fx-background-color: #f4f5f7;");
 
-        // ================== NAVBAR (SAMA POLA DENGAN HOMEPAGE) ==================
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -92,16 +105,18 @@ public class UlasanPelanggan {
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label extraMenuLabel = new Label();   
+        Label extraMenuLabel = new Label();
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan");
+        Label pesananUlasanLabel = new Label("Rating");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-        pesananUlasanLabel.setStyle("-fx-underline: true;"); 
-        if ("Pelanggan".equalsIgnoreCase(userType)) {
-            pesananLabel.setText("Pesanan");
+        pesananUlasanLabel.setStyle("-fx-underline: true;");
+
+        boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
+        if (isPelanggan) {
+            pesananLabel.setText("Rating");
             extraMenuLabel.setText("Keranjang");
 
             pesananUlasanLabel.setVisible(true);
@@ -146,7 +161,7 @@ public class UlasanPelanggan {
             stage.setScene(homePage.getHomeScene(stage, userType, usernameStr));
         });
 
-        if ("Pelanggan".equalsIgnoreCase(userType)) {
+        if (isPelanggan) {
             pesananLabel.setOnMouseClicked(e -> {
                 PesananPage pesananPage = new PesananPage();
                 stage.setScene(pesananPage.getDataPesananScene(stage, userType, usernameStr));
@@ -163,7 +178,7 @@ public class UlasanPelanggan {
             stage.setScene(saldoPage.getSaldoScene(stage, userType, usernameStr));
         });
 
-        if ("Pelanggan".equalsIgnoreCase(userType)) {
+        if (isPelanggan) {
             extraMenuLabel.setCursor(Cursor.HAND);
             extraMenuLabel.setOnMouseClicked(e -> {
                 KeranjangPage keranjangPage = new KeranjangPage();
@@ -196,11 +211,53 @@ public class UlasanPelanggan {
         VBox listBox = new VBox(14);
         listBox.setMaxWidth(800);
 
-        OrderData o1 = new OrderData("Warung BPK Siantar", "Rp 35.000", "12 Mar 2025 • 18:30", false, 0);
-        OrderData o2 = new OrderData("Mi Sop Kampung Enak", "Rp 18.000", "10 Mar 2025 • 12:10", true, 4);
-        OrderData o3 = new OrderData("Mi Keriting Siantar", "Rp 22.000", "08 Mar 2025 • 20:45", true, 5);
+        List<Pesanan> listPesanan = pesananController.getRiwayatPesanan(usernameStr);
+        System.out.println(String.valueOf(listPesanan.size()));
 
-        listBox.getChildren().addAll(createOrderCard(o1), createOrderCard(o2), createOrderCard(o3));
+        if (listPesanan == null || listPesanan.isEmpty()) {
+            Label empty = new Label("Belum ada pesanan yang selesai.");
+            empty.setFont(Font.font("Century Gothic", 14));
+            empty.setTextFill(Color.GRAY);
+            listBox.getChildren().add(empty);
+        } else {
+            for (Pesanan p : listPesanan) { 
+                if (p.getStatusPesanan() != Pesanan.statusPesananEnum.DONE.ordinal()) {
+                    continue;
+                }
+
+                Penjual penjual = penjualDAO.searchPenjualByID(p.getIdPenjual());
+                String namaToko = (penjual != null ? penjual.getNamaPenjual() : "Toko #" + p.getIdPenjual());
+
+                String hargaText = "Rp " + p.getTotalHargaPesanan();
+                String tanggal = p.getTanggalPesanan();  
+
+                Ulasan ulasan = ulasanDAO.searchUlasanByIDPesanan(p.getIdPesanan());
+                boolean reviewed = false;
+                int rating = 0;
+
+                if (ulasan != null && ulasan.getRatingUlasan() > 0) {
+                    reviewed = true;
+                    rating = (int) Math.round(ulasan.getRatingUlasan());
+                }
+
+                OrderData od = new OrderData(
+                        p.getIdPesanan(),
+                        namaToko,
+                        hargaText,
+                        tanggal,
+                        reviewed,
+                        rating
+                );
+                listBox.getChildren().add(createOrderCard(od));
+            }
+
+            if (listBox.getChildren().isEmpty()) {
+                Label empty = new Label("Belum ada pesanan yang selesai.");
+                empty.setFont(Font.font("Century Gothic", 14));
+                empty.setTextFill(Color.GRAY);
+                listBox.getChildren().add(empty);
+            }
+        }
 
         content.getChildren().addAll(title, listBox);
 
@@ -212,7 +269,6 @@ public class UlasanPelanggan {
 
         mainRoot.setTop(navbar);
         mainRoot.setCenter(scroll);
-
 
         Scene scene = new Scene(root);
         root.prefWidthProperty().bind(stage.widthProperty());
@@ -262,8 +318,8 @@ public class UlasanPelanggan {
             profileLabel.setStyle("-fx-text-fill: blue;");
 
             profileLabel.setOnMouseClicked(e -> {
-                ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                HomePagePenjual profile = new HomePagePenjual();
+                stage.setScene(profile.getHomePenjual(stage, userType, usernameText, usernameText, 200.00));
                 popup.hide();
             });
 
@@ -402,12 +458,12 @@ public class UlasanPelanggan {
             starRow.getChildren().add(s);
         }
 
-        Label reviewLabel = new Label("Tulis ulasanmu:");
+        Label reviewLabel = new Label("Tulis ulasanmu (opsional):");
         reviewLabel.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 13));
         reviewLabel.setTextFill(Color.web("#222"));
 
         javafx.scene.control.TextArea reviewArea = new javafx.scene.control.TextArea();
-        reviewArea.setPromptText("Ketik ulasan di sini...");
+        reviewArea.setPromptText("Ketik ulasan di sini (boleh dikosongkan)...");
         reviewArea.setFont(Font.font("Century Gothic", 12));
         reviewArea.setWrapText(true);
         reviewArea.setPrefRowCount(3);
@@ -446,11 +502,22 @@ public class UlasanPelanggan {
                 return;
             }
 
+            String isiUlasan = reviewArea.getText().trim();
+            String tanggal = WaktuTanggalController.getCurrentDate();
+
+            int createRes = ulasanController.createUlasanController(order.idPesanan, isiUlasan, tanggal);
+
+            int ratingRes = ulasanController.fillRatingUlasanController(order.idPesanan, selected[0]);
+            if (ratingRes == 2) {
+                Alert a = new Alert(Alert.AlertType.INFORMATION);
+                a.setHeaderText(null);
+                a.setTitle("Ulasan sudah ada");
+                a.setContentText("Kamu sudah pernah memberi rating untuk pesanan ini.");
+                a.showAndWait();
+            }
+
             order.reviewed = true;
             order.rating = selected[0];
-
-            String isiUlasan = reviewArea.getText().trim();
-            System.out.println("Ulasan pengguna: " + isiUlasan);
 
             afterSubmit.run();
             root.getChildren().remove(overlay);
@@ -460,7 +527,17 @@ public class UlasanPelanggan {
             if (!card.isHover()) root.getChildren().remove(overlay);
         });
 
-        card.getChildren().addAll(topRow, title, starRow, reviewLabel, reviewArea, tagTitle, tagRow1, tagRow2, kirim);
+        card.getChildren().addAll(
+                topRow,
+                title,
+                starRow,
+                reviewLabel,
+                reviewArea,
+                tagTitle,
+                tagRow1,
+                tagRow2,
+                kirim
+        );
 
         overlay.getChildren().add(card);
         root.getChildren().add(overlay);

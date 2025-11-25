@@ -412,9 +412,8 @@
                 refreshSearch.accept(mode, keyword);
             });
 
-            // spacer kosong buat jarak bawah
             Region bottomSpacer = new Region();
-            bottomSpacer.setPrefHeight(60);   // bebas: 40 / 60 / 80 px sesuai selera
+            bottomSpacer.setPrefHeight(60);   
 
             centerBox.getChildren().addAll(bannerStack, searchBox, grid, bottomSpacer);
 
@@ -479,8 +478,8 @@
                 );
 
                 profileLabel.setOnMouseClicked(e -> {
-                    ProfilPenjualPage profile = new ProfilPenjualPage();
-                    stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                    HomePagePenjual profile = new HomePagePenjual();
+                    stage.setScene(profile.getHomePenjual(stage, userType, usernameText, usernameText, 200.00));
                     popup.hide();
                 });
 
@@ -512,7 +511,7 @@
                          String usernameStr) {
 
     String title = bahan.getNamaBahan();
-    String imagePath = bahan.getImagePath();   // <<< PAKAI GETTER INI
+    String imagePath = bahan.getImagePath();  
 
     VBox card = new VBox(8);
     card.setPadding(new Insets(10));
@@ -524,22 +523,18 @@
     );
     card.setPrefSize(350, 350);
 
-    // ============= GAMBAR MAKANAN =============
     ImageView imgView;
     try {
         Image img;
 
         if (imagePath != null && !imagePath.trim().isEmpty()) {
-            // diasumsikan imagePath = full path file lokal (hasil upload di ProfilPenjualPage)
             java.io.File file = new java.io.File(imagePath);
             if (file.exists()) {
                 img = new Image(file.toURI().toString());
             } else {
-                // fallback kalau filenya ilang
                 img = new Image("https://via.placeholder.com/350x200?text=No+Image");
             }
         } else {
-            // belum ada gambar tersimpan
             img = new Image("https://via.placeholder.com/350x200?text=No+Image");
         }
 
@@ -552,14 +547,11 @@
     imgView.setFitHeight(200);
     imgView.setPreserveRatio(true);
     imgView.setSmooth(true);
-
-    // Biar sudut gambar agak rounded
     javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(350, 200);
     clip.setArcWidth(8);
     clip.setArcHeight(8);
     imgView.setClip(clip);
 
-    // ============= TEKS =============
     Label titleLbl = new Label(title);
     titleLbl.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 17));
 
@@ -569,7 +561,6 @@
 
     card.getChildren().addAll(imgView, titleLbl, restoLbl);
 
-    // ============= BEHAVIOUR CLICK =============
     if ("Pelanggan".equalsIgnoreCase(userType)) {
         card.setCursor(Cursor.HAND);
 
@@ -623,29 +614,28 @@
 
     card.getChildren().addAll(imgPlaceholder, titleLbl, restoLbl);
 
-    // === BEHAVIOUR: klik kartu restoran -> ProfilPenjualPage ===
     card.setCursor(Cursor.HAND);
     card.setOnMouseClicked(e -> {
-        ProfilPenjualPage profilPage = new ProfilPenjualPage();
+        HomePagePenjual profilPage = new HomePagePenjual();
 
         double jarak = 0.0;
         if ("Pelanggan".equalsIgnoreCase(userType)) {
             try {
                 jarak = pengiriman.hitungJarakPelangganPenjual(
-                        usernameStr,         // nama pelanggan
-                        toko.getNamaPenjual() // nama penjual / toko
+                        usernameStr,         
+                        toko.getNamaPenjual() 
                 );
             } catch (Exception ex) {
-                jarak = 0.0; // fallback kalau ada error
+                jarak = 0.0; 
             }
         }
 
         stage.setScene(
-                profilPage.getProfilScene(
+                profilPage.getHomePenjual(
                         stage,
                         userType,
-                        usernameStr,           // akun yang login
-                        toko.getNamaPenjual(), // nama toko yang dikunjungi
+                        usernameStr,           
+                        toko.getNamaPenjual(), 
                         jarak
                 )
         );

@@ -22,6 +22,11 @@ public class PengirimanController {
     public int timerCounter(String namaPelanggan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return 0;
+        }
+
         Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
 
         // Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
@@ -101,7 +106,7 @@ public class PengirimanController {
     public int createPengirimanController(String namaPelanggan, int metodePengiriman) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
-        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPesanan());
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
 
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 
@@ -113,6 +118,8 @@ public class PengirimanController {
             return 1;
         }
     }
+
+    // public int createPengirimanByIDPesananController(int idPelanggan, )
 
     public int setStatusPengiriman(int idPesanan, int statusPengiriman) {
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(idPesanan);

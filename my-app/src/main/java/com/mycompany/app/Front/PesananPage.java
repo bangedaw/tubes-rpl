@@ -1,6 +1,8 @@
 package com.mycompany.app.Front;
 
 import com.mycompany.app.Back.Logic.PengirimanController;
+import com.mycompany.app.Back.Logic.TimerController;
+
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.property.IntegerProperty;
@@ -22,6 +24,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.control.ScrollPane;
 
 public class PesananPage {
 
@@ -69,17 +72,17 @@ public class PesananPage {
         Label pesananLabel = new Label();
         pesananLabel.setTextFill(Color.WHITE);
         pesananLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
-        pesananLabel.setStyle("-fx-underline: true;"); 
+        pesananLabel.setStyle("-fx-underline: true;");
 
         Label saldoLabel = new Label("Saldo");
         saldoLabel.setTextFill(Color.WHITE);
         saldoLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label extraMenuLabel = new Label(); 
+        Label extraMenuLabel = new Label();
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan");  
+        Label pesananUlasanLabel = new Label("Pesanan");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -118,9 +121,8 @@ public class PesananPage {
 
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
 
-
         homeLabel.setCursor(Cursor.HAND);
-        pesananLabel.setCursor(Cursor.DEFAULT);  
+        pesananLabel.setCursor(Cursor.DEFAULT);
         saldoLabel.setCursor(Cursor.HAND);
         extraMenuLabel.setCursor(Cursor.DEFAULT);
         pesananUlasanLabel.setCursor(Cursor.DEFAULT);
@@ -147,8 +149,6 @@ public class PesananPage {
                 UlasanPelanggan ulasanPage = new UlasanPelanggan();
                 stage.setScene(ulasanPage.getUlasanScene(stage, userType, usernameStr));
             });
-
-
         } else {
             pesananLabel.setCursor(Cursor.HAND);
             pesananLabel.setOnMouseClicked(e -> {
@@ -273,15 +273,21 @@ public class PesananPage {
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
 
-        int duration = 0;
+        long duration = 0;
         try {
-            duration = pengirimanController.timerCounter(usernameStr);
+            TimerController timer = TimerController.createTimer();
+            // timer.startTimerPelanggan(usernameStr, pengirimanController.timerCounter(usernameStr));
+            duration = timer.getSecondTimerPelanggan(usernameStr);
+            System.out.println(String.valueOf("duration : " + duration));
+            System.out.println(String.valueOf(System.currentTimeMillis()/1000));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        if (duration < 0) duration = 0;
+        if (duration < 0) {
+            duration = 0;
+        }
 
-        int totalSeconds = duration + 60;
+        int totalSeconds = (int) (duration + 60);
 
         Label timeLabel = new Label();
         timeLabel.setTextFill(Color.WHITE);
@@ -301,8 +307,19 @@ public class PesananPage {
         statusCard.getChildren().addAll(topRow, progressView);
         centerBox.getChildren().addAll(mapWrapper, statusCard);
 
+        ScrollPane scrollPane = new ScrollPane(centerBox);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(false); 
+        scrollPane.setPannable(true);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setStyle(
+                "-fx-background-color: transparent;" +
+                "-fx-background: transparent;"
+        );
+
         root.setTop(navbar);
-        root.setCenter(centerBox);
+        root.setCenter(scrollPane);  
 
         if (totalSeconds > 0) {
             IntegerProperty remainingSeconds = new SimpleIntegerProperty(totalSeconds);
@@ -415,8 +432,8 @@ public class PesananPage {
             profileLabel.setStyle("-fx-text-fill: blue;");
 
             profileLabel.setOnMouseClicked(e -> {
-                ProfilPenjualPage profile = new ProfilPenjualPage();
-                stage.setScene(profile.getProfilScene(stage, userType, usernameText, usernameText, 200.00));
+                HomePagePenjual profile = new HomePagePenjual();
+                stage.setScene(profile.getHomePenjual(stage, userType, usernameText, usernameText, 200.00));
                 popup.hide();
             });
 

@@ -4,6 +4,7 @@ import com.mycompany.app.Back.DAO.*;
 
 public class TimerController {
     private static TimerController timerController;
+    private static PengirimanController pengirimanController = new PengirimanController();
 
     private TimerController() {}
 
@@ -40,6 +41,43 @@ public class TimerController {
         return 1;
     }
 
+    /**
+     * 
+     * @param idPesanan
+     * @param durasiDetik
+     * @return
+     * 1 - success, 2 - sudah ada timer, 3 - pengiriman tidak ada
+     */
+    public int startTimerPesanan(int idPesanan) {
+        PesananDAO pesananDAO = new PesananDAO();
+        Pesanan pesanan = pesananDAO.searchPesananByID(idPesanan);
+
+        PengirimanDAO pengirimanDAO = new PengirimanDAO();
+        Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(idPesanan);
+
+        if (pengiriman == null) {
+            return 3;
+        }
+
+        PelangganDAO pelangganDAO = new PelangganDAO();
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByID(pesanan.getIdPelanggan());
+
+        long sekarang = System.currentTimeMillis() / 1000;
+
+        PengirimanController pengirimanController = new PengirimanController();
+        int durasiDetik = pengirimanController.timerCounter(pelanggan.getNamaPelanggan());
+        
+        long akhir = sekarang + durasiDetik;
+        
+        pengiriman.setSisaTimer(akhir);
+        pengirimanDAO.editPengiriman(pengiriman);
+
+        if (pengiriman.getSisaTimer() > 0) {
+            return 2;
+        }
+        return 1;
+    }
+
     public long getSecondTimerPelanggan(String namaPelanggan) {
         PelangganDAO pelangganDAO = new PelangganDAO();
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
@@ -47,12 +85,30 @@ public class TimerController {
         PesananDAO pesananDAO = new PesananDAO();
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
 
+        if (pesanan == null) {
+            return 0;
+        }
+
         PengirimanDAO pengirimanDAO = new PengirimanDAO();
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
+
+        if (pengiriman == null) {
+            return 0;
+        }
+
+        if (pengiriman.getSisaTimer() == 0) {
+            return 0;
+        }
 
         long sekarang = System.currentTimeMillis() / 1000;
         long akhir = pengiriman.getSisaTimer();
         long sisa = akhir - sekarang;
+
+        if (sisa <= 0) {
+            pengirimanController.setDetailStatusPesananDone(pesanan.getIdPesanan());
+            pengirimanController.setStatusPengiriman(pesanan.getIdPesanan(), Pengiriman.statusPengirimanEnum.DONE.ordinal());
+        }
+
         return Math.max(sisa, 0);
     }
 

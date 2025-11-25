@@ -28,6 +28,7 @@ import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 
 import java.io.File;
 import java.io.IOException;
@@ -384,71 +385,86 @@ public class HomePagePenjual {
         photoRect.setArcHeight(26);
         photoRect.setFill(Color.web("#eeeeee"));
 
-        // TODO: ganti ini dengan logic asli kamu (cek apakah foto profil sudah ada)
-        boolean hasProfilePhoto = false; // true kalau sudah ada foto, false kalau belum
 
-        // Container untuk foto + overlay ikon
+        boolean hasProfilePhoto = false; 
+
         StackPane photoStack = new StackPane();
         photoStack.getChildren().add(photoRect);
 
-        // =============== IKON "+" (TAMBAH FOTO) ===============
+        ImageView profileImageView = new ImageView();
+        profileImageView.setFitWidth(130);
+        profileImageView.setFitHeight(130);
+        profileImageView.setPreserveRatio(false);
+
+        Rectangle clip = new Rectangle(130, 130);
+        clip.setArcWidth(26);
+        clip.setArcHeight(26);
+        profileImageView.setClip(clip);
+
+        photoStack.getChildren().add(profileImageView);
+
         StackPane plusIcon = new StackPane();
         Circle plusCircle = new Circle(14);
-        plusCircle.setFill(Color.web("#28a745")); // hijau
+        plusCircle.setFill(Color.web("#28a745")); 
 
         Label plusLabel = new Label("+");
         plusLabel.setTextFill(Color.WHITE);
-        plusLabel.setFont(Font.font("Century Gothic", 18));
+        plusLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
 
         plusIcon.getChildren().addAll(plusCircle, plusLabel);
+        plusIcon.setCursor(Cursor.HAND);
 
-        // =============== IKON PENSIL (EDIT FOTO) ===============
-        StackPane editIcon = new StackPane();
-        Circle editCircle = new Circle(14);
-        editCircle.setFill(Color.web("#28a745")); // hijau
+        photoStack.getChildren().add(plusIcon);
 
-        Label editLabel = new Label("\u270E"); // karakter pensil ✎
-        editLabel.setTextFill(Color.WHITE);
-        editLabel.setFont(Font.font("Century Gothic", 14));
+        plusIcon.setOnMouseClicked(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Pilih foto profil");
+            fileChooser.getExtensionFilters().addAll(
+                    new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg")
+            );
+            File chosenFile = fileChooser.showOpenDialog(ownerStage);
+            if (chosenFile != null) {
+                Image img = new Image(chosenFile.toURI().toString());
+                profileImageView.setImage(img);
 
-        editIcon.getChildren().addAll(editCircle, editLabel);
+                plusIcon.setVisible(false);
 
-        // Awal: dua-duanya dimasukkan ke StackPane tapi nanti diatur visibility-nya
-        photoStack.getChildren().addAll(plusIcon, editIcon);
+                photoStack.setOnMouseEntered(ev -> {
+                    plusIcon.setVisible(true);
+                    photoStack.setCursor(Cursor.HAND);
+                });
 
-        // =============== PERILAKU BERDASARKAN STATUS FOTO ===============
+                photoStack.setOnMouseExited(ev -> {
+                    plusIcon.setVisible(false);
+                    photoStack.setCursor(Cursor.DEFAULT);
+                });
+            }
+        });
+
         if (!hasProfilePhoto) {
-            // Belum ada foto → tampilkan ikon +
             plusIcon.setVisible(true);
-            editIcon.setVisible(false);
-
-            // Boleh tambahkan hover efek kalau mau (opsional)
             photoStack.setOnMouseEntered(e -> photoStack.setCursor(Cursor.HAND));
             photoStack.setOnMouseExited(e -> photoStack.setCursor(Cursor.DEFAULT));
-
         } else {
-            // Sudah ada foto → ikon edit hanya muncul ketika hover
             plusIcon.setVisible(false);
-            editIcon.setVisible(false); // awalnya hidden
 
             photoStack.setOnMouseEntered(e -> {
-                editIcon.setVisible(true);
+                plusIcon.setVisible(true);
                 photoStack.setCursor(Cursor.HAND);
             });
 
             photoStack.setOnMouseExited(e -> {
-                editIcon.setVisible(false);
+                plusIcon.setVisible(false);
                 photoStack.setCursor(Cursor.DEFAULT);
             });
         }
 
-        // Masukkan ke photoBox (hapus penggunaan photoLabel yang lama)
+
         photoBox.getChildren().clear();
         photoBox.getChildren().add(photoStack);
         photoBox.setAlignment(Pos.CENTER);
 
 
-        
         VBox infoBox = new VBox(6);
         infoBox.setAlignment(Pos.TOP_LEFT);
 
@@ -458,7 +474,7 @@ public class HomePagePenjual {
 
         
         int views = 0;
-        String deskripsi = "description description description description description description description";
+        String deskripsi = "";
         int jumlahUlasan = 0;
         double ratingToko = 0;
 
@@ -500,11 +516,75 @@ public class HomePagePenjual {
 
         ratingRow.getChildren().addAll(ratingLabel, ulasanLabel, viewLabel);
 
-        Label descLabel = new Label(deskripsi);
+        Label descLabel = new Label();
         descLabel.setWrapText(true);
         descLabel.setMaxWidth(320);
-        descLabel.setTextFill(Color.web("#555555"));
         descLabel.setFont(Font.font("Century Gothic", 12));
+
+        final boolean[] isPlaceholderDesc = new boolean[1];
+
+        if (deskripsi == null || deskripsi.trim().isEmpty()) {
+            descLabel.setText("Tambahkan deskripsi");
+            descLabel.setTextFill(Color.web("#999999"));
+            descLabel.setStyle("-fx-font-style: italic;");
+            isPlaceholderDesc[0] = true;
+        } else {
+            descLabel.setText(deskripsi);
+            descLabel.setTextFill(Color.web("#555555"));
+            descLabel.setStyle("");
+            isPlaceholderDesc[0] = false;
+        }
+        if (!isPelanggan) {
+            descLabel.setCursor(Cursor.HAND);
+            descLabel.setOnMouseClicked(e -> {
+                if (!(descLabel.getParent() instanceof Pane)) {
+                    return;
+                }
+                Pane parent = (Pane) descLabel.getParent();
+
+                TextArea editArea = new TextArea();
+                editArea.setWrapText(true);
+                editArea.setMaxWidth(descLabel.getMaxWidth());
+                editArea.setFont(descLabel.getFont());
+
+                if (!isPlaceholderDesc[0]) {
+                    editArea.setText(descLabel.getText());
+                } else {
+                    editArea.clear();
+                }
+
+                int idx = parent.getChildren().indexOf(descLabel);
+                if (idx < 0) {
+                    return;
+                }
+                parent.getChildren().set(idx, editArea);
+
+                editArea.requestFocus();
+                editArea.positionCaret(editArea.getText().length());
+
+                editArea.setOnKeyPressed(keyEvent -> {
+                    if (keyEvent.getCode() == KeyCode.ENTER && !keyEvent.isShiftDown()) {
+                        keyEvent.consume();
+
+                        String newText = editArea.getText().trim();
+                        if (newText.isEmpty()) {
+                            descLabel.setText("Tambahkan deskripsi");
+                            descLabel.setTextFill(Color.web("#999999"));
+                            descLabel.setStyle("-fx-font-style: italic;");
+                            isPlaceholderDesc[0] = true;
+                        } else {
+                            descLabel.setText(newText);
+                            descLabel.setTextFill(Color.web("#555555"));
+                            descLabel.setStyle("");
+                            isPlaceholderDesc[0] = false;
+
+                        }
+
+                        parent.getChildren().set(idx, descLabel);
+                    }
+                });
+            });
+        }
 
         infoBox.getChildren().addAll(namaLabel, ratingRow, descLabel);
 

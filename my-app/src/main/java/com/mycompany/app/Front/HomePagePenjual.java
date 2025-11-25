@@ -395,7 +395,15 @@ public class HomePagePenjual {
         StackPane photoStack = new StackPane();
         photoStack.getChildren().add(photoRect);
 
-        ImageView profileImageView = new ImageView();
+        ImageView profileImageView;
+        Toko toko1 = tokoController.getDataToko(currentNamaToko);
+        if (toko1.getImagePath() != null && !toko1.getImagePath().isEmpty()) {
+            profileImageView = new ImageView(new Image(toko1.getImagePath()));
+        }
+        else {
+            profileImageView = new ImageView();
+        }
+
         profileImageView.setFitWidth(130);
         profileImageView.setFitHeight(130);
         profileImageView.setPreserveRatio(false);
@@ -428,20 +436,57 @@ public class HomePagePenjual {
             );
             File chosenFile = fileChooser.showOpenDialog(ownerStage);
             if (chosenFile != null) {
-                Image img = new Image(chosenFile.toURI().toString());
-                profileImageView.setImage(img);
+                try {
+                    String relativeImagePath = copyImageToResources(
+                            chosenFile.getAbsolutePath(),
+                            currentUserName,
+                            "Profile_Picture"
+                    );
 
-                plusIcon.setVisible(false);
+                    TokoController tokoController = new TokoController();
+                    TokoDAO tokoDAO = new TokoDAO();
+                    Toko toko = tokoDAO.searchTokoByName(currentNamaToko);
+                    tokoController.editToko(currentNamaToko, toko.getDescription(), relativeImagePath);
 
-                photoStack.setOnMouseEntered(ev -> {
-                    plusIcon.setVisible(true);
-                    photoStack.setCursor(Cursor.HAND);
-                });
+                    Image img;
+                    try {
+                        img = new Image(
+                                getClass().getResource(relativeImagePath).toExternalForm()
+                        );
+                    } catch (Exception ex) {
+                        img = new Image(chosenFile.toURI().toString());
+                    }
 
-                photoStack.setOnMouseExited(ev -> {
+                    profileImageView.setImage(img);
+
                     plusIcon.setVisible(false);
-                    photoStack.setCursor(Cursor.DEFAULT);
-                });
+
+                    photoStack.setOnMouseEntered(ev -> {
+                        plusIcon.setVisible(true);
+                        photoStack.setCursor(Cursor.HAND);
+                    });
+
+                    photoStack.setOnMouseExited(ev -> {
+                        plusIcon.setVisible(false);
+                        photoStack.setCursor(Cursor.DEFAULT);
+                    });
+
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+
+                    Image fallbackImg = new Image(chosenFile.toURI().toString());
+                    profileImageView.setImage(fallbackImg);
+
+                    plusIcon.setVisible(false);
+                    photoStack.setOnMouseEntered(ev -> {
+                        plusIcon.setVisible(true);
+                        photoStack.setCursor(Cursor.HAND);
+                    });
+                    photoStack.setOnMouseExited(ev -> {
+                        plusIcon.setVisible(false);
+                        photoStack.setCursor(Cursor.DEFAULT);
+                    });
+                }
             }
         });
 
@@ -1305,10 +1350,11 @@ public class HomePagePenjual {
     ImageView imageView;
     if (externalImage) {
         try {
-            Image img = new Image(new java.io.File(imagePath).toURI().toString());
-            imageView = new ImageView(img);
+            // Image img = new Image(new java.io.File(imagePath).toURI().toString());
+            System.out.println(imagePath);
+            imageView = new ImageView(new Image(imagePath));
         } catch (Exception e) {
-            imageView = new ImageView(new Image("/ProfilPenjual/mi_siantar.jpg"));
+            imageView = new ImageView(new Image("/Bahan/Penjual_Kedai Malam/bahan_burung_ishak.jpg"));
         }
     } else {
         imageView = loadFoodImage(imagePath);

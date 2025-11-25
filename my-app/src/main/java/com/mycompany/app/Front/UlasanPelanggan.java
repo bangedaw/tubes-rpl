@@ -116,7 +116,7 @@ public class UlasanPelanggan {
 
         boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
         if (isPelanggan) {
-            pesananLabel.setText("Rating");
+            pesananLabel.setText("Pesanan");
             extraMenuLabel.setText("Keranjang");
 
             pesananUlasanLabel.setVisible(true);
@@ -422,6 +422,7 @@ public class UlasanPelanggan {
         card.setStyle("-fx-background-color: white;-fx-background-radius: 16;");
         card.setMaxWidth(310);
         card.setMinWidth(280);
+        card.setMaxHeight(400);
 
         HBox topRow = new HBox();
         topRow.setAlignment(Pos.CENTER_RIGHT);

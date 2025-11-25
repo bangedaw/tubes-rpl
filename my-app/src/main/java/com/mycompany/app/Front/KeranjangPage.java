@@ -101,7 +101,7 @@ public class KeranjangPage {
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
         extraMenuLabel.setStyle("-fx-underline: true;");
 
-        Label pesananUlasanLabel = new Label("Pesanan");
+        Label pesananUlasanLabel = new Label("Rating");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 

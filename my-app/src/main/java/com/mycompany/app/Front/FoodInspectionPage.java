@@ -19,6 +19,7 @@ import javafx.scene.control.TextField;
 import com.mycompany.app.Back.DAO.Bahan;
 import com.mycompany.app.Back.Logic.KeranjangController;
 import com.mycompany.app.Back.Logic.PengirimanController;
+import com.mycompany.app.Back.Logic.TokoController;
 
 public class FoodInspectionPage {
 
@@ -122,7 +123,7 @@ public class FoodInspectionPage {
         titleLabel.setFont(Font.font(FONT, 44));
         titleLabel.setTextFill(Color.BLACK);
 
-       Label restoLabel = new Label(bahan.getNamaPenjual());
+        Label restoLabel = new Label(bahan.getNamaPenjual());
         restoLabel.setFont(Font.font(FONT, 26));
         restoLabel.setTextFill(Color.GRAY);
         restoLabel.setCursor(Cursor.HAND);
@@ -149,7 +150,8 @@ public class FoodInspectionPage {
             );
         });
 
-
+        TokoController tokoController = new TokoController();
+        tokoController.addViewBahan(bahan.getNamaBahan(), bahan.getNamaPenjual());
         String descText;
         if (bahan != null && bahan.getDeskripsiBahan() != null && !bahan.getDeskripsiBahan().isEmpty()) {
             descText = bahan.getDeskripsiBahan();
@@ -169,135 +171,133 @@ public class FoodInspectionPage {
 
         mainRight.getChildren().addAll(topArea, spacer);
 
-HBox qtyBox = new HBox(15);
-qtyBox.setAlignment(Pos.CENTER_LEFT);
+        HBox qtyBox = new HBox(15);
+        qtyBox.setAlignment(Pos.CENTER_LEFT);
 
-Button minusBtn = new Button("−");
-minusBtn.setFont(Font.font(FONT, 18));
-minusBtn.setPrefSize(40, 30);
-minusBtn.setStyle(
-        "-fx-background-color: #70ce8cff;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 20;"
-);
+        Button minusBtn = new Button("−");
+        minusBtn.setFont(Font.font(FONT, 18));
+        minusBtn.setPrefSize(40, 30);
+        minusBtn.setStyle(
+                "-fx-background-color: #70ce8cff;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 20;"
+        );
 
-Button plusBtn = new Button("+");
-plusBtn.setFont(Font.font(FONT, 18));
-plusBtn.setPrefSize(40, 30);
-plusBtn.setStyle(
-        "-fx-background-color: #24c554ff;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 20;"
-);
+        Button plusBtn = new Button("+");
+        plusBtn.setFont(Font.font(FONT, 18));
+        plusBtn.setPrefSize(40, 30);
+        plusBtn.setStyle(
+                "-fx-background-color: #24c554ff;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 20;"
+        );
 
-TextField qtyField = new TextField();
-qtyField.setFont(Font.font(FONT, 18));
-qtyField.setPrefWidth(60);
-qtyField.setMaxWidth(60);
-qtyField.setAlignment(Pos.CENTER);
+        TextField qtyField = new TextField();
+        qtyField.setFont(Font.font(FONT, 18));
+        qtyField.setPrefWidth(60);
+        qtyField.setMaxWidth(60);
+        qtyField.setAlignment(Pos.CENTER);
 
-qtyField.textProperty().addListener((obs, oldVal, newVal) -> {
-    if (!newVal.matches("\\d*")) {
-        qtyField.setText(newVal.replaceAll("[^\\d]", ""));
-    }
-});
+        qtyField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (!newVal.matches("\\d*")) {
+                qtyField.setText(newVal.replaceAll("[^\\d]", ""));
+            }
+        });
 
-qtyBox.getChildren().addAll(minusBtn, qtyField, plusBtn);
+        qtyBox.getChildren().addAll(minusBtn, qtyField, plusBtn);
 
-Label totalPriceLabel = new Label();
-totalPriceLabel.setFont(Font.font(FONT, 20));
-totalPriceLabel.setTextFill(Color.web("#555555"));
+        Label totalPriceLabel = new Label();
+        totalPriceLabel.setFont(Font.font(FONT, 20));
+        totalPriceLabel.setTextFill(Color.web("#555555"));
 
-StackPane qtyAndPriceRow = new StackPane();
-qtyAndPriceRow.getChildren().addAll(qtyBox, totalPriceLabel);
+        StackPane qtyAndPriceRow = new StackPane();
+        qtyAndPriceRow.getChildren().addAll(qtyBox, totalPriceLabel);
 
-StackPane.setAlignment(qtyBox, Pos.CENTER_LEFT);
-StackPane.setAlignment(totalPriceLabel, Pos.CENTER_RIGHT);
-StackPane.setMargin(totalPriceLabel, new Insets(0, 40, 0, 0));
+        StackPane.setAlignment(qtyBox, Pos.CENTER_LEFT);
+        StackPane.setAlignment(totalPriceLabel, Pos.CENTER_RIGHT);
+        StackPane.setMargin(totalPriceLabel, new Insets(0, 40, 0, 0));
 
-KeranjangController keranjangController = new KeranjangController();
+        KeranjangController keranjangController = new KeranjangController();
 
-int initialQty = 1;
-try {
-    initialQty = keranjangController.getQuantityBahanKeranjang(
-            usernameStr,
-            bahan.getNamaBahan()
-    );
-} catch (Exception ex) {
-    initialQty = 1;
-}
-if (initialQty <= 0) {
-    initialQty = 1;
-}
-qtyField.setText(String.valueOf(initialQty));
+        int initialQty = 1;
+        try {
+            initialQty = keranjangController.getQuantityBahanKeranjang(
+                    usernameStr,
+                    bahan.getNamaBahan()
+            );
+        } catch (Exception ex) {
+            initialQty = 1;
+        }
+        if (initialQty <= 0) {
+            initialQty = 1;
+        }
+        qtyField.setText(String.valueOf(initialQty));
 
-Runnable normalizeAndUpdate = () -> {
-    String text = qtyField.getText().trim();
-    if (text.isEmpty()) {
-        qtyField.setText("1");
-        text = "1";
-    }
-    int v;
-    try {
-        v = Integer.parseInt(text);
-    } catch (NumberFormatException ex) {
-        v = 1;
-        qtyField.setText("1");
-    }
-    if (v <= 0) {
-        v = 1;
-        qtyField.setText("1");
-    }
-    int total = v * bahan.getHarga();
-    totalPriceLabel.setText("Rp " + total);
-};
+        Runnable normalizeAndUpdate = () -> {
+            String text = qtyField.getText().trim();
+            if (text.isEmpty()) {
+                qtyField.setText("1");
+                text = "1";
+            }
+            int v;
+            try {
+                v = Integer.parseInt(text);
+            } catch (NumberFormatException ex) {
+                v = 1;
+                qtyField.setText("1");
+            }
+            if (v <= 0) {
+                v = 1;
+                qtyField.setText("1");
+            }
+            int total = v * bahan.getHarga();
+            totalPriceLabel.setText("Rp " + total);
+        };
 
-normalizeAndUpdate.run();
-
-qtyField.setOnAction(e -> normalizeAndUpdate.run());
-
-qtyField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
-    if (!isNowFocused) {
         normalizeAndUpdate.run();
-    }
-});
+
+        qtyField.setOnAction(e -> normalizeAndUpdate.run());
+
+        qtyField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+            if (!isNowFocused) {
+                normalizeAndUpdate.run();
+            }
+        });
 
 
-minusBtn.setOnAction(e -> {
-    String text = qtyField.getText().trim();
-    if (text.isEmpty()) text = "1";
+        minusBtn.setOnAction(e -> {
+            String text = qtyField.getText().trim();
+            if (text.isEmpty()) text = "1";
 
-    int v;
-    try {
-        v = Integer.parseInt(text);
-    } catch (NumberFormatException ex) {
-        v = 1;
-    }
+            int v;
+            try {
+                v = Integer.parseInt(text);
+            } catch (NumberFormatException ex) {
+                v = 1;
+            }
 
-    if (v > 1) {
-        v--;
-    }
-    qtyField.setText(String.valueOf(v));
-    normalizeAndUpdate.run();
-});
+            if (v > 1) {
+                v--;
+            }
+            qtyField.setText(String.valueOf(v));
+            normalizeAndUpdate.run();
+        });
 
-plusBtn.setOnAction(e -> {
-    String text = qtyField.getText().trim();
-    if (text.isEmpty()) text = "1";
+        plusBtn.setOnAction(e -> {
+            String text = qtyField.getText().trim();
+            if (text.isEmpty()) text = "1";
 
-    int v;
-    try {
-        v = Integer.parseInt(text);
-    } catch (NumberFormatException ex) {
-        v = 1;
-    }
+            int v;
+            try {
+                v = Integer.parseInt(text);
+            } catch (NumberFormatException ex) {
+                v = 1;
+            }
 
-    v++;
-    qtyField.setText(String.valueOf(v));
-    normalizeAndUpdate.run();
-});
-
-
+            v++;
+            qtyField.setText(String.valueOf(v));
+            normalizeAndUpdate.run();
+        });
 
         Button orderButton = new Button("Tambahkan ke keranjang");
         orderButton.setFont(Font.font(FONT, 20));

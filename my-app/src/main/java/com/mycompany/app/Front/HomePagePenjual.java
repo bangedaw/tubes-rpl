@@ -19,6 +19,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -142,7 +143,7 @@ public class HomePagePenjual {
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan");
+        Label pesananUlasanLabel = new Label("Rating");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -278,7 +279,7 @@ public class HomePagePenjual {
                 "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
         ));
 
-        lihatSemuaBtn.setOnAction(e -> showReviewsPopup(stage, currentNamaToko));
+        lihatSemuaBtn.setOnAction(e -> showReviewsPopup(stage, currentNamaToko, userType));
         HBox lihatSemuaWrapper = new HBox(lihatSemuaBtn);
         lihatSemuaWrapper.setAlignment(Pos.CENTER);
         lihatSemuaWrapper.setPadding(new Insets(12, 0, 0, 0));
@@ -291,62 +292,62 @@ public class HomePagePenjual {
 
 
 
-if (!isPelanggan) {
-    HBox addRow = new HBox(12);
-    addRow.setAlignment(Pos.CENTER_LEFT);
+    if (!isPelanggan) {
+        HBox addRow = new HBox(12);
+        addRow.setAlignment(Pos.CENTER_LEFT);
 
-    StackPane plusCircle = new StackPane();
-    plusCircle.setCursor(Cursor.HAND);
-    plusCircle.setStyle(
-            "-fx-background-color: #1f7a3b;" +
-            "-fx-background-radius: 999;" +
-            "-fx-min-width: 54;" +
-            "-fx-min-height: 54;" +
-            "-fx-max-width: 54;" +
-            "-fx-max-height: 54;" +
-            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 3);"
-    );
-    Label plusLabel = new Label("+");
-    plusLabel.setTextFill(Color.WHITE);
-    plusLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 36));
-    plusCircle.getChildren().add(plusLabel);
+        StackPane plusCircle = new StackPane();
+        plusCircle.setCursor(Cursor.HAND);
+        plusCircle.setStyle(
+                "-fx-background-color: #1f7a3b;" +
+                "-fx-background-radius: 999;" +
+                "-fx-min-width: 54;" +
+                "-fx-min-height: 54;" +
+                "-fx-max-width: 54;" +
+                "-fx-max-height: 54;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 3);"
+        );
+        Label plusLabel = new Label("+");
+        plusLabel.setTextFill(Color.WHITE);
+        plusLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 36));
+        plusCircle.getChildren().add(plusLabel);
 
-    Label tambahText = new Label("Tambah bahan");
-    tambahText.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 18));
-    tambahText.setTextFill(Color.web("#333333"));
+        Label tambahText = new Label("Tambah bahan");
+        tambahText.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 18));
+        tambahText.setTextFill(Color.web("#333333"));
 
-    HBox clickable = new HBox(12, plusCircle, tambahText);
-    clickable.setAlignment(Pos.CENTER_LEFT);
-    clickable.setCursor(Cursor.HAND);
-    clickable.setOnMouseClicked(e -> showAddMenuPopup());
+        HBox clickable = new HBox(12, plusCircle, tambahText);
+        clickable.setAlignment(Pos.CENTER_LEFT);
+        clickable.setCursor(Cursor.HAND);
+        clickable.setOnMouseClicked(e -> showAddMenuPopup());
 
-    addRow.getChildren().add(clickable);
-    contentBox.getChildren().add(addRow);
-}
-
-
-menuGrid = new FlowPane();
-menuGrid.setVgap(28);
-menuGrid.setHgap(28);
-menuGrid.setPadding(new Insets(10, 0, 10, 0));
-menuGrid.setPrefWrapLength(2000);
-
-menuGrid.setAlignment(Pos.TOP_CENTER);
-
-loadMenuFromDB();      
-
-contentBox.getChildren().add(menuGrid);
+        addRow.getChildren().add(clickable);
+        contentBox.getChildren().add(addRow);
+    }
 
 
-centerRoot.getChildren().add(contentBox);
+        menuGrid = new FlowPane();
+        menuGrid.setVgap(28);
+        menuGrid.setHgap(28);
+        menuGrid.setPadding(new Insets(10, 0, 10, 0));
+        menuGrid.setPrefWrapLength(2000);
 
-ScrollPane mainScroll = new ScrollPane(centerRoot);
-mainScroll.setFitToWidth(true);
-mainScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-mainScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-mainScroll.setStyle("-fx-background-color: transparent;");
+        menuGrid.setAlignment(Pos.TOP_CENTER);
 
-mainRoot.setCenter(mainScroll);
+        loadMenuFromDB();      
+
+        contentBox.getChildren().add(menuGrid);
+
+
+        centerRoot.getChildren().add(contentBox);
+
+        ScrollPane mainScroll = new ScrollPane(centerRoot);
+        mainScroll.setFitToWidth(true);
+        mainScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        mainScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        mainScroll.setStyle("-fx-background-color: transparent;");
+
+        mainRoot.setCenter(mainScroll);
 
 
 
@@ -383,11 +384,69 @@ mainRoot.setCenter(mainScroll);
         photoRect.setArcHeight(26);
         photoRect.setFill(Color.web("#eeeeee"));
 
-        Label photoLabel = new Label("Profile Photo");
-        photoLabel.setFont(Font.font("Century Gothic", 14));
-        photoLabel.setTextFill(Color.web("#666666"));
+        // TODO: ganti ini dengan logic asli kamu (cek apakah foto profil sudah ada)
+        boolean hasProfilePhoto = false; // true kalau sudah ada foto, false kalau belum
 
-        photoBox.getChildren().addAll(photoRect, photoLabel);
+        // Container untuk foto + overlay ikon
+        StackPane photoStack = new StackPane();
+        photoStack.getChildren().add(photoRect);
+
+        // =============== IKON "+" (TAMBAH FOTO) ===============
+        StackPane plusIcon = new StackPane();
+        Circle plusCircle = new Circle(14);
+        plusCircle.setFill(Color.web("#28a745")); // hijau
+
+        Label plusLabel = new Label("+");
+        plusLabel.setTextFill(Color.WHITE);
+        plusLabel.setFont(Font.font("Century Gothic", 18));
+
+        plusIcon.getChildren().addAll(plusCircle, plusLabel);
+
+        // =============== IKON PENSIL (EDIT FOTO) ===============
+        StackPane editIcon = new StackPane();
+        Circle editCircle = new Circle(14);
+        editCircle.setFill(Color.web("#28a745")); // hijau
+
+        Label editLabel = new Label("\u270E"); // karakter pensil ✎
+        editLabel.setTextFill(Color.WHITE);
+        editLabel.setFont(Font.font("Century Gothic", 14));
+
+        editIcon.getChildren().addAll(editCircle, editLabel);
+
+        // Awal: dua-duanya dimasukkan ke StackPane tapi nanti diatur visibility-nya
+        photoStack.getChildren().addAll(plusIcon, editIcon);
+
+        // =============== PERILAKU BERDASARKAN STATUS FOTO ===============
+        if (!hasProfilePhoto) {
+            // Belum ada foto → tampilkan ikon +
+            plusIcon.setVisible(true);
+            editIcon.setVisible(false);
+
+            // Boleh tambahkan hover efek kalau mau (opsional)
+            photoStack.setOnMouseEntered(e -> photoStack.setCursor(Cursor.HAND));
+            photoStack.setOnMouseExited(e -> photoStack.setCursor(Cursor.DEFAULT));
+
+        } else {
+            // Sudah ada foto → ikon edit hanya muncul ketika hover
+            plusIcon.setVisible(false);
+            editIcon.setVisible(false); // awalnya hidden
+
+            photoStack.setOnMouseEntered(e -> {
+                editIcon.setVisible(true);
+                photoStack.setCursor(Cursor.HAND);
+            });
+
+            photoStack.setOnMouseExited(e -> {
+                editIcon.setVisible(false);
+                photoStack.setCursor(Cursor.DEFAULT);
+            });
+        }
+
+        // Masukkan ke photoBox (hapus penggunaan photoLabel yang lama)
+        photoBox.getChildren().clear();
+        photoBox.getChildren().add(photoStack);
+        photoBox.setAlignment(Pos.CENTER);
+
 
         
         VBox infoBox = new VBox(6);
@@ -634,28 +693,42 @@ mainRoot.setCenter(mainScroll);
         return popup;
     }
 
-    private void showReviewsPopup(Stage owner, String namaToko) {
+    
+    private void showReviewsPopup(Stage owner, String namaToko, String userType) {
         StackPane overlay = new StackPane();
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.35);");
         overlay.setAlignment(Pos.CENTER);
 
-        VBox popup = new VBox(15);      
+        VBox popup = new VBox(15);
         popup.setPadding(new Insets(20));
         popup.setAlignment(Pos.TOP_CENTER);
-        popup.setStyle("-fx-background-color: white;-fx-background-radius: 20;");
         popup.setMaxHeight(600);
-        popup.setMaxWidth(800);     
-
+        popup.setMaxWidth(800);
         popup.setStyle(
-                "-fx-background-color: #f5f5f5ff;" +   
-                "-fx-background-radius: 20;" +        
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0, 0, 4);" 
+                "-fx-background-color: #f5f5f5ff;" +
+                "-fx-background-radius: 20;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0, 0, 4);"
         );
-
 
         Label title = new Label("Semua Ulasan");
         title.setTextFill(Color.web("#222222"));
         title.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
+
+        Region headerSpacer = new Region();
+        Label closeIcon = new Label("✕");
+        closeIcon.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
+        closeIcon.setTextFill(Color.web("#777777"));
+        closeIcon.setCursor(Cursor.HAND);
+        closeIcon.setOnMouseEntered(e -> closeIcon.setTextFill(Color.web("#333333")));
+        closeIcon.setOnMouseExited(e -> closeIcon.setTextFill(Color.web("#777777")));
+        closeIcon.setOnMouseClicked(e ->
+                ((StackPane) ownerStage.getScene().getRoot()).getChildren().remove(overlay)
+        );
+
+        HBox header = new HBox(title, headerSpacer, closeIcon);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.setSpacing(8);
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
         VBox reviewList = new VBox(14);
         reviewList.setFillWidth(true);
@@ -664,16 +737,42 @@ mainRoot.setCenter(mainScroll);
         List<Ulasan> listUlasan = ulasanController.getListUlasan(namaToko);
         BalasanUlasanDAO balasanUlasanDAO = new BalasanUlasanDAO();
 
-        for (Ulasan ulasan : listUlasan) {
-            BalasanUlasan balasanUlasan = balasanUlasanDAO.searchBalasanUlasanByIDUlasan(ulasan.getIdUlasan());
-            if (balasanUlasan == null) {
-                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), "", ulasan.getIdPesanan()));
-            }
-            else {
-                reviewList.getChildren().add(createReviewCard(ulasan.getNamaPelanggan(), (int) ulasan.getRatingUlasan(), ulasan.getIsiUlasan(), balasanUlasan.getIsiBalasan(), ulasan.getIdPesanan()));
+        if (listUlasan.isEmpty()) {
+            Label emptyLabel = new Label("Ulasan masih kosong");
+            emptyLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 14));
+            emptyLabel.setTextFill(Color.web("#777777"));
+            emptyLabel.setAlignment(Pos.CENTER);
+            emptyLabel.setMaxWidth(Double.MAX_VALUE);
+            reviewList.getChildren().add(emptyLabel);
+        } else {
+            for (Ulasan ulasan : listUlasan) {
+                BalasanUlasan balasanUlasan =
+                        balasanUlasanDAO.searchBalasanUlasanByIDUlasan(ulasan.getIdUlasan());
+                if (balasanUlasan == null) {
+                    reviewList.getChildren().add(
+                            createReviewCard(
+                                    ulasan.getNamaPelanggan(),
+                                    (int) ulasan.getRatingUlasan(),
+                                    ulasan.getIsiUlasan(),
+                                    "",
+                                    ulasan.getIdPesanan(),
+                                    userType
+                            )
+                    );
+                } else {
+                    reviewList.getChildren().add(
+                            createReviewCard(
+                                    ulasan.getNamaPelanggan(),
+                                    (int) ulasan.getRatingUlasan(),
+                                    ulasan.getIsiUlasan(),
+                                    balasanUlasan.getIsiBalasan(),
+                                    ulasan.getIdPesanan(),
+                                    userType
+                            )
+                    );
+                }
             }
         }
-
 
         ScrollPane scroll = new ScrollPane(reviewList);
         scroll.setFitToWidth(true);
@@ -681,20 +780,14 @@ mainRoot.setCenter(mainScroll);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scroll.setStyle("-fx-background-color: transparent;");
 
-        Button closeBtn = new Button("Tutup");
-        closeBtn.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 13));
-        closeBtn.setTextFill(Color.WHITE);
-        closeBtn.setCursor(Cursor.HAND);
-        closeBtn.setStyle("-fx-background-color: #1f7a3b;-fx-background-radius: 18;-fx-padding: 6 18 6 18;");
-        closeBtn.setOnAction(e -> ((StackPane) ownerStage.getScene().getRoot()).getChildren().remove(overlay));
-
-        popup.getChildren().addAll(title, scroll, closeBtn);
+        popup.getChildren().addAll(header, scroll);
 
         overlay.getChildren().add(popup);
         ((StackPane) ownerStage.getScene().getRoot()).getChildren().add(overlay);
     }
 
-    private VBox createReviewCard(String nama, int rating, String isiUlasan, String balasanPenjualAwal, int idPesanan) {
+
+    private VBox createReviewCard(String nama, int rating, String isiUlasan, String balasanPenjualAwal, int idPesanan, String userType) {
         VBox card = new VBox(8);
         card.setPadding(new Insets(12));
         card.setSpacing(8);
@@ -753,7 +846,7 @@ mainRoot.setCenter(mainScroll);
         bottomRow.setAlignment(Pos.CENTER_RIGHT);
         bottomRow.getChildren().add(replyBtn);
 
-        if (adaBalasanAwal) {
+        if (adaBalasanAwal || userType == "Pelanggan") {
             replyBtn.setVisible(false);
             replyBtn.setManaged(false);
         }

@@ -1,6 +1,7 @@
 package com.mycompany.app.Front;
 
 import com.mycompany.app.Back.DAO.*;
+import com.mycompany.app.Back.Logic.PesananController;
 import com.mycompany.app.Back.Logic.TimerController;
 import com.mycompany.app.Back.Logic.TokoController;
 import com.mycompany.app.Back.Logic.UlasanController;
@@ -37,7 +38,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -47,6 +49,7 @@ import java.nio.file.StandardCopyOption;
 
 import java.io.InputStream;
 import java.util.List;
+import java.util.Locale;
 
 public class HomePagePenjual {
 
@@ -1744,21 +1747,25 @@ public class HomePagePenjual {
         namaLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 22));
         namaLabel.setTextFill(Color.web("#1f7a3b"));
 
+        TokoController tokoController = new TokoController();
+        Toko toko = tokoController.getDataToko(currentNamaToko);
         
-        String tglJoin = "12 Januari 2024";
-        String alamat  = "Jl. Ganesha No. 10, Bandung";
 
-        Label tglLabel = new Label("Tanggal bergabung: " + tglJoin);
-        tglLabel.setFont(Font.font("Century Gothic", 14));
-        tglLabel.setTextFill(Color.web("#555555"));
+        // String tglJoin = "";
+        // String alamat  = "";
 
-        Label alamatLabel = new Label("Alamat: " + alamat);
-        alamatLabel.setFont(Font.font("Century Gothic", 14));
-        alamatLabel.setTextFill(Color.web("#555555"));
-        alamatLabel.setWrapText(true);
-        alamatLabel.setMaxWidth(400);
+        // Label tglLabel = new Label("Tanggal bergabung: " + tglJoin);
+        // tglLabel.setFont(Font.font("Century Gothic", 14));
+        // tglLabel.setTextFill(Color.web("#555555"));
 
-        textInfo.getChildren().addAll(namaLabel, tglLabel, alamatLabel);
+        // Label alamatLabel = new Label("Alamat: " + alamat);
+        // alamatLabel.setFont(Font.font("Century Gothic", 14));
+        // alamatLabel.setTextFill(Color.web("#555555"));
+        // alamatLabel.setWrapText(true);
+        // alamatLabel.setMaxWidth(400);
+
+        // textInfo.getChildren().addAll(namaLabel, tglLabel, alamatLabel);
+        textInfo.getChildren().addAll(namaLabel);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -1782,8 +1789,15 @@ public class HomePagePenjual {
         statsBox.setAlignment(Pos.CENTER);
         statsBox.setPadding(new Insets(6, 0, 0, 0));
 
-        int dummyTotalPesanan     = 248;
-        int dummyTotalPenghasilan = 8_750_000;
+        PesananController pesananController = new PesananController();
+        List<Pesanan> listPesanan = pesananController.getRiwayatPesanan(currentNamaToko);
+
+        int dummyTotalPesanan     = listPesanan.size();
+        int dummyTotalPenghasilan = 0;
+
+        for (Pesanan pesanan : listPesanan) {
+            dummyTotalPenghasilan += pesananController.getTotalHargaBahanFromIDPesanan(pesanan.getIdPesanan());
+        }
 
         VBox pesananCard = createProfileStatCard(
                 "Total Pesanan Diterima",

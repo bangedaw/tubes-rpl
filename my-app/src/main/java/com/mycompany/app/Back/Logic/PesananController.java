@@ -59,6 +59,29 @@ public class PesananController {
         return 1;
     }
 
+
+    public int getDetailStatusPesanan(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return -1;
+        }
+
+        return pesanan.getDetailStatusPesanan();
+    }
+
+    public boolean isPesananDone(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return false;
+        }
+
+        return pesanan.getStatusPesanan() == Pesanan.statusPesananEnum.DONE.ordinal();
+    }
+
     public int getTotalHargaBahanFromIDPesanan(int idPesanan) {
         List<DaftarPesanan> listDaftarPesanan = daftarPesananDAO.getAllDaftarPesananFromID(idPesanan);
         int hasil = 0;

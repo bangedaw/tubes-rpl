@@ -7,6 +7,7 @@ import com.mycompany.app.Back.Logic.TimerController;
 import com.mycompany.app.Back.Logic.PengirimanController;
 
 import java.util.List;
+import java.util.Timer;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,7 +32,14 @@ import javafx.stage.Stage;
 
 public class DaftarPesananPage {
 
+    
+
+
     public Scene getDaftarPesananScene(Stage stage, String userType, String usernameStr) {
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
+
+
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f4f5f7; -fx-font-family: 'Century Gothic';");
 

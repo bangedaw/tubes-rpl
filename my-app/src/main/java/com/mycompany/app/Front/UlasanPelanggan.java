@@ -5,6 +5,7 @@ import com.mycompany.app.Back.DAO.Pesanan;
 import com.mycompany.app.Back.DAO.Ulasan;
 import com.mycompany.app.Back.DAO.UlasanDAO;
 import com.mycompany.app.Back.Logic.PesananController;
+import com.mycompany.app.Back.Logic.TimerController;
 import com.mycompany.app.Back.Logic.UlasanController;
 import com.mycompany.app.Back.Logic.WaktuTanggalController;
 
@@ -58,6 +59,9 @@ public class UlasanPelanggan {
 
     public Scene getUlasanScene(Stage stage, String userType, String usernameStr) {
         this.ownerStage = stage;
+
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
 
         StackPane root = new StackPane();
         BorderPane mainRoot = new BorderPane();
@@ -116,7 +120,7 @@ public class UlasanPelanggan {
 
         boolean isPelanggan = "Pelanggan".equalsIgnoreCase(userType);
         if (isPelanggan) {
-            pesananLabel.setText("Rating");
+            pesananLabel.setText("Pesanan");
             extraMenuLabel.setText("Keranjang");
 
             pesananUlasanLabel.setVisible(true);
@@ -422,6 +426,7 @@ public class UlasanPelanggan {
         card.setStyle("-fx-background-color: white;-fx-background-radius: 16;");
         card.setMaxWidth(310);
         card.setMinWidth(280);
+        card.setMaxHeight(400);
 
         HBox topRow = new HBox();
         topRow.setAlignment(Pos.CENTER_RIGHT);

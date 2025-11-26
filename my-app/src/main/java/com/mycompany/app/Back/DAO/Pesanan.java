@@ -22,7 +22,8 @@ public class Pesanan {
         SENDING
     }
 
-    // status pesanan : 1 - ongoing, 2 - selesai, 3 - dikirim
+    // status pesanan : 1 - ongoing, 2 - done 
+    // detail status pesanan : 0 - padding, 1 - pending, 2 - processing, 3 - sending
 
     public Pesanan(int idPesanan, int idPenjual, int idPelanggan, String tanggalPesanan, int statusPesanan, int totalHargaPesanan, int detailStatusPesanan) {     
         this.idPesanan = idPesanan;

@@ -35,6 +35,9 @@ public class PesananPage {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f4f5f7;");
 
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
+
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -82,7 +85,7 @@ public class PesananPage {
         extraMenuLabel.setTextFill(Color.WHITE);
         extraMenuLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
-        Label pesananUlasanLabel = new Label("Pesanan");
+        Label pesananUlasanLabel = new Label("Rating");
         pesananUlasanLabel.setTextFill(Color.WHITE);
         pesananUlasanLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 18));
 
@@ -287,7 +290,7 @@ public class PesananPage {
             duration = 0;
         }
 
-        int totalSeconds = (int) (duration + 60);
+        int totalSeconds = (int) (duration);
 
         Label timeLabel = new Label();
         timeLabel.setTextFill(Color.WHITE);

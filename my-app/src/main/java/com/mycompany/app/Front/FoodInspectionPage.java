@@ -23,6 +23,7 @@ import com.mycompany.app.Back.Logic.TimerController;
 import com.mycompany.app.Back.Logic.TokoController;
 
 public class FoodInspectionPage {
+    
 
     private static final String FONT = "Century Gothic";
     private PengirimanController pengiriman = new PengirimanController();
@@ -32,10 +33,11 @@ public class FoodInspectionPage {
                                         String usernameStr,
                                         String userType) {
 
-        TimerController timerController = TimerController.createTimer();
-        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: white;");
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
+
 
         StackPane leftPane = new StackPane();
         leftPane.setMinWidth(900);
@@ -155,7 +157,7 @@ public class FoodInspectionPage {
 
         TokoController tokoController = new TokoController();
         tokoController.addViewBahan(bahan.getNamaBahan(), bahan.getNamaPenjual());
-        String descText;
+        String descText;    
         if (bahan != null && bahan.getDeskripsiBahan() != null && !bahan.getDeskripsiBahan().isEmpty()) {
             descText = bahan.getDeskripsiBahan();
         } else {

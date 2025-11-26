@@ -1354,7 +1354,7 @@ public class HomePagePenjual {
             System.out.println(imagePath);
             imageView = new ImageView(new Image(imagePath));
         } catch (Exception e) {
-            imageView = new ImageView(new Image("/Bahan/Penjual_Kedai Malam/bahan_burung_ishak.jpg"));
+            imageView = new ImageView(new Image("/Penjual/Penjual_Kedai Malam/bahan_burung_ishak.jpg"));
         }
     } else {
         imageView = loadFoodImage(imagePath);

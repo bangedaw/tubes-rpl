@@ -344,12 +344,6 @@ private void switchToHome(Stage stage, String userType, String username) {
         VBox passwordBox = createUnderlineField("Password");
         TextField passwordField = (TextField) passwordBox.getChildren().get(1);
 
-        HBox forgotRow = new HBox();
-        forgotRow.setAlignment(Pos.CENTER_RIGHT);
-        Label forgotLabel = new Label("Lupa password?");
-        forgotLabel.setStyle("-fx-font-size: 16;");
-        forgotRow.getChildren().add(forgotLabel);
-
         Button registerButton = new Button("Register");
         registerButton.setPrefWidth(170);
         registerButton.setPrefHeight(40);
@@ -446,7 +440,6 @@ private void switchToHome(Stage stage, String userType, String username) {
                 usernameBox,
                 alamatBox,
                 passwordBox,
-                forgotRow,
                 buttonBox
         );
     }

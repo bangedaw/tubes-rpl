@@ -83,21 +83,21 @@ public class TimerController {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
 
         if (pelanggan == null) {
-            return 0;
+            return -1;
         }
 
         PesananDAO pesananDAO = new PesananDAO();
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
 
         if (pesanan == null) {
-            return 0;
+            return -1;
         }
 
         PengirimanDAO pengirimanDAO = new PengirimanDAO();
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 
         if (pengiriman == null) {
-            return 0;
+            return -1;
         }
 
         if (pengiriman.getSisaTimer() == 0) {

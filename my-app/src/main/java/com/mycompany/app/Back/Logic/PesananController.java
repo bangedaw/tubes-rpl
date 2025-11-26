@@ -63,6 +63,11 @@ public class PesananController {
     public int getDetailStatusPesanan(String namaPelanggan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return -1;
+        }
+
         return pesanan.getDetailStatusPesanan();
     }
 

@@ -18,6 +18,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
+import javafx.scene.Node;                     // >>> added
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -43,10 +44,14 @@ public class DaftarPesananPage {
     private String currentUserName;
     private String currentNamaToko;
 
+    // >>> simpan stage supaya bisa dipakai untuk popup detail pesanan
+    private Stage ownerStage;
+
     public Scene getDaftarPesananScene(Stage stage, String userType, String usernameStr) {
         this.currentUserType = userType;
         this.currentUserName = usernameStr;
         this.currentNamaToko = usernameStr;   // sama seperti di HomePagePenjual (usernameStr dipakai sebagai namaToko)
+        this.ownerStage = stage;              // >>> simpan stage
 
         TimerController timerController = TimerController.createTimer();
         long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
@@ -199,8 +204,8 @@ public class DaftarPesananPage {
         leftCard.setPadding(new Insets(25));
         leftCard.setStyle(
                 "-fx-background-color: white;" +
-                "-fx-background-radius: 14;" +
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 10, 0, 0, 4);"
+                        "-fx-background-radius: 14;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 10, 0, 0, 4);"
         );
         leftCard.setPrefWidth(650);
 
@@ -249,8 +254,8 @@ public class DaftarPesananPage {
         rowsScroll.setPannable(true);
         rowsScroll.setStyle(
                 "-fx-background-color: transparent;" +
-                "-fx-background-insets: 0;" +
-                "-fx-padding: 0;"
+                        "-fx-background-insets: 0;" +
+                        "-fx-padding: 0;"
         );
         VBox.setVgrow(rowsScroll, Priority.ALWAYS);
         rowsScroll.viewportBoundsProperty().addListener((obs, oldVal, newVal) -> {
@@ -263,8 +268,8 @@ public class DaftarPesananPage {
         laporanCard.setPadding(new Insets(25));
         laporanCard.setStyle(
                 "-fx-background-color: white;" +
-                "-fx-background-radius: 16;" +
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 10, 0, 0, 4);"
+                        "-fx-background-radius: 16;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 10, 0, 0, 4);"
         );
         laporanCard.setPrefWidth(320);
         laporanCard.setAlignment(Pos.TOP_CENTER);
@@ -338,6 +343,24 @@ public class DaftarPesananPage {
         row.setAlignment(Pos.CENTER_LEFT);
         row.setSpacing(60);
         row.setPadding(new Insets(8, 0, 8, 0));
+
+        // >>> supaya kelihatan clickable
+        row.setCursor(Cursor.HAND);
+        row.setStyle("-fx-background-color: transparent;");
+        row.setOnMouseEntered(e -> row.setStyle("-fx-background-color: #f5f5f5;"));
+        row.setOnMouseExited(e -> row.setStyle("-fx-background-color: transparent;"));
+
+        // >>> klik row = buka popup detail pesanan (kecuali klik di ComboBox status)
+        row.setOnMouseClicked(e -> {
+            Node target = (Node) e.getTarget();
+            while (target != null) {
+                if (target instanceof ComboBox) {
+                    return; // kalau klik di combobox, jangan buka popup
+                }
+                target = target.getParent();
+            }
+            showOrderDetailPopup(idPesanan);
+        });
 
         Label namaLabel = new Label(namaPesanan);
         namaLabel.setStyle("-fx-font-size: 15;");
@@ -421,6 +444,175 @@ public class DaftarPesananPage {
         return row;
     }
 
+    // >>> popup detail pesanan, ambil data dari getAllBahanPesanan(idPesanan)
+   private void showOrderDetailPopup(int idPesanan) {
+    PesananController pesananController = new PesananController();
+    List<DaftarPesanan> bahanList = pesananController.getAllBahanPesanan(idPesanan);
+
+    Popup popup = new Popup();
+
+    VBox card = new VBox(16);
+    card.setPadding(new Insets(18, 22, 18, 22));
+    card.setStyle(
+            "-fx-background-color: white;" +
+            "-fx-background-radius: 18;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 18, 0, 0, 6);"
+    );
+    card.setMinWidth(460);
+
+    // === HEADER TITLE + CLOSE ===
+    HBox header = new HBox();
+    header.setAlignment(Pos.CENTER_LEFT);
+
+    Label title = new Label("Detail Pesanan #" + idPesanan);
+    title.setFont(Font.font("Century Gothic", FontWeight.BOLD, 20));
+    title.setTextFill(Color.web("#222222"));
+
+    Region spacer = new Region();
+    HBox.setHgrow(spacer, Priority.ALWAYS);
+
+    Label close = new Label("✕");
+    close.setFont(Font.font("Century Gothic", FontWeight.BOLD, 18));
+    close.setTextFill(Color.web("#999999"));
+    close.setCursor(Cursor.HAND);
+    close.setOnMouseEntered(e -> close.setTextFill(Color.web("#555555")));
+    close.setOnMouseExited(e -> close.setTextFill(Color.web("#999999")));
+    close.setOnMouseClicked(e -> popup.hide());
+
+    header.getChildren().addAll(title, spacer, close);
+
+    // === HEADER KOLOM ===
+    HBox colHeader = new HBox(10);
+    colHeader.setAlignment(Pos.CENTER_LEFT);
+    colHeader.setPadding(new Insets(6, 10, 6, 12));
+    colHeader.setStyle(
+            "-fx-background-color: #f5f5f5;" +
+            "-fx-background-radius: 10 10 0 0;"
+    );
+
+    Label namaHead = new Label("Nama Bahan");
+    namaHead.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 13));
+    namaHead.setTextFill(Color.web("#666666"));
+    namaHead.setPrefWidth(220);
+
+    Label qtyHead = new Label("Qty");
+    qtyHead.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 13));
+    qtyHead.setTextFill(Color.web("#666666"));
+    qtyHead.setPrefWidth(40);
+    qtyHead.setAlignment(Pos.CENTER_RIGHT);
+
+    Label hargaHead = new Label("Harga");
+    hargaHead.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 13));
+    hargaHead.setTextFill(Color.web("#666666"));
+    hargaHead.setPrefWidth(120);
+    hargaHead.setAlignment(Pos.CENTER_RIGHT);
+
+    colHeader.getChildren().addAll(namaHead, qtyHead, hargaHead);
+
+    // === LIST ITEM ===
+    VBox listBox = new VBox(4);
+    listBox.setFillWidth(true);
+    listBox.setPadding(new Insets(6, 10, 8, 12));
+    listBox.setStyle(
+            "-fx-background-color: #fafafa;" +
+            "-fx-background-radius: 0 0 10 10;"
+    );
+
+    DecimalFormat df = new DecimalFormat("#,###");
+    int total = 0;
+
+    if (bahanList != null && !bahanList.isEmpty()) {
+        boolean even = false;
+        for (DaftarPesanan d : bahanList) {
+            HBox itemRow = new HBox(10);
+            itemRow.setAlignment(Pos.CENTER_LEFT);
+            itemRow.setPadding(new Insets(4, 0, 4, 0));
+
+            if (even) {
+                itemRow.setStyle("-fx-background-color: #f0f0f0;");
+            }
+            even = !even;
+
+            Label nama = new Label(d.getNamaBahan());
+            nama.setFont(Font.font("Century Gothic", 13));
+            nama.setPrefWidth(220);
+
+            Label qty = new Label("x" + d.getJumlahBahan());
+            qty.setFont(Font.font("Century Gothic", 13));
+            qty.setPrefWidth(40);
+            qty.setAlignment(Pos.CENTER_RIGHT);
+
+            int harga = d.getHargaBahan();       // harga per item
+            Label hargaLabel = new Label("Rp " + df.format(harga));
+            hargaLabel.setFont(Font.font("Century Gothic", 13));
+            hargaLabel.setPrefWidth(120);
+            hargaLabel.setAlignment(Pos.CENTER_RIGHT);
+
+            itemRow.getChildren().addAll(nama, qty, hargaLabel);
+            listBox.getChildren().add(itemRow);
+
+            total += harga * d.getJumlahBahan(); // kalau hargaBahan = total, ganti jadi "total += harga;"
+        }
+
+        // garis + row total di bawah
+        Region sep = new Region();
+        sep.setPrefHeight(1);
+        sep.setStyle("-fx-background-color: #dddddd;");
+        VBox.setMargin(sep, new Insets(6, 0, 4, 0));
+
+        HBox totalRow = new HBox(10);
+        totalRow.setAlignment(Pos.CENTER_RIGHT);
+
+        Label totalText = new Label("Total:");
+        totalText.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 14));
+        totalText.setTextFill(Color.web("#555555"));
+
+        Label totalValue = new Label("Rp " + df.format(total));
+        totalValue.setFont(Font.font("Century Gothic", FontWeight.BOLD, 16));
+        totalValue.setTextFill(Color.web("#1f7a3b"));
+
+        totalRow.getChildren().addAll(totalText, totalValue);
+
+        listBox.getChildren().addAll(sep, totalRow);
+    } else {
+        Label kosong = new Label("Tidak ada data bahan untuk pesanan ini.");
+        kosong.setFont(Font.font("Century Gothic", 14));
+        kosong.setTextFill(Color.web("#777777"));
+        kosong.setPadding(new Insets(4, 0, 4, 0));
+        listBox.getChildren().add(kosong);
+    }
+
+    // ScrollPane dengan tinggi dinamis
+    ScrollPane scroll = new ScrollPane(listBox);
+    scroll.setFitToWidth(true);
+    scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+    scroll.setStyle("-fx-background-color: transparent; -fx-background-insets: 0;");
+
+    int rowCount = (bahanList == null) ? 1 : bahanList.size();
+    double prefHeight = Math.min(60 + rowCount * 32, 260);  // makin sedikit item makin pendek
+    scroll.setPrefViewportHeight(prefHeight);
+
+    card.getChildren().addAll(header, colHeader, scroll);
+
+    // biar klik di dalam card nggak nutup popup
+    card.setOnMouseClicked(e -> e.consume());
+    popup.getContent().add(card);
+    popup.setAutoHide(true);
+
+    // center di tengah stage
+    if (ownerStage != null) {
+        double popupWidth = card.getMinWidth();
+        double popupHeight = 80 + prefHeight;
+        double x = ownerStage.getX() + (ownerStage.getWidth() - popupWidth) / 2;
+        double y = ownerStage.getY() + (ownerStage.getHeight() - popupHeight) / 2;
+        popup.show(ownerStage, x, y);
+    } else {
+        popup.show(null);
+    }
+}
+
+
     private ListCell<String> createStatusCell() {
         return new ListCell<>() {
             @Override
@@ -439,10 +631,10 @@ public class DaftarPesananPage {
     private void updateStatusStyle(ComboBox<String> box, String status, int idPesanan) {
         String base =
                 "-fx-padding: 4 14 4 14;" +
-                "-fx-background-radius: 999;" +
-                "-fx-border-radius: 999;" +
-                "-fx-border-color: transparent;" +
-                "-fx-font-size: 13;";
+                        "-fx-background-radius: 999;" +
+                        "-fx-border-radius: 999;" +
+                        "-fx-border-color: transparent;" +
+                        "-fx-font-size: 13;";
 
         PesananController pesananController = new PesananController();
 
@@ -478,7 +670,7 @@ public class DaftarPesananPage {
         card.setPadding(new Insets(14, 18, 14, 18));
         card.setStyle(
                 "-fx-background-color: " + bgColor + ";" +
-                "-fx-background-radius: 12;"
+                        "-fx-background-radius: 12;"
         );
         card.setMaxWidth(Double.MAX_VALUE);
 
@@ -608,7 +800,7 @@ public class DaftarPesananPage {
         card.setMaxWidth(520);
         card.setStyle(
                 "-fx-background-color: white;" +
-                "-fx-background-radius: 18;"
+                        "-fx-background-radius: 18;"
         );
         card.setEffect(new javafx.scene.effect.DropShadow(
                 20, Color.rgb(0, 0, 0, 0.25)));
@@ -623,7 +815,6 @@ public class DaftarPesananPage {
 
         TokoController tokoController = new TokoController();
         Toko toko = tokoController.getDataToko(currentNamaToko);
-        // kalau nanti mau pakai data dari toko (alamat, tgl join, dll) tinggal tambahkan di sini
 
         textInfo.getChildren().addAll(namaLabel);
 
@@ -693,7 +884,7 @@ public class DaftarPesananPage {
         box.setPrefWidth(230);
         box.setStyle(
                 "-fx-background-color: #f7f9fb;" +
-                "-fx-background-radius: 14;"
+                        "-fx-background-radius: 14;"
         );
 
         Label titleLbl = new Label(title);

@@ -574,6 +574,7 @@ public class SaldoPage {
             for (TransaksiPesanan t : riwayatTransaksi) {
                 String title = "Pembayaran dari pesanan id #" + t.getIdPesanan();
                 String date = t.getTanggalTransaksi();
+                String metode = t.getMetodeTransaksi();   // <<< ambil metodeTransaksi
 
                 String amountText;
                 if ("Pelanggan".equalsIgnoreCase(userType)) {
@@ -583,10 +584,11 @@ public class SaldoPage {
                 }
 
                 listBox.getChildren().add(
-                        createTransactionRow(title, date, amountText)
+                createTransactionRow(title, date, amountText, metode)
                 );
             }
-        } else {
+        }
+        else {
             Label emptyLabel = new Label("Belum ada transaksi.");
             emptyLabel.setTextFill(Color.GRAY);
             emptyLabel.setFont(Font.font("Century Gothic", 13));
@@ -607,40 +609,46 @@ public class SaldoPage {
         return scene;
     }
 
-    private HBox createTransactionRow(String title, String date, String amountText) {
-        HBox row = new HBox();
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setSpacing(15);
-        row.setPadding(new Insets(12, 0, 12, 0));
-        row.setStyle("-fx-border-color: #efefef; -fx-border-width: 0 0 1 0;");
+    private HBox createTransactionRow(String title,
+                                        String date,
+                                        String amountText,
+                                        String metodeTransaksi) {
+            HBox row = new HBox();
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setSpacing(15);
+            row.setPadding(new Insets(12, 0, 12, 0));
+            row.setStyle("-fx-border-color: #efefef; -fx-border-width: 0 0 1 0;");
 
-        Circle circle = new Circle(18, Color.web("#0b8f2f"));
-        Label iconLabel = new Label("💵");
-        iconLabel.setTextFill(Color.WHITE);
-        iconLabel.setFont(Font.font(14));
-        StackPane icon = new StackPane(circle, iconLabel);
+            Circle circle = new Circle(18, Color.web("#0b8f2f"));
+            Label iconLabel = new Label("💵");
+            iconLabel.setTextFill(Color.WHITE);
+            iconLabel.setFont(Font.font(14));
+            StackPane icon = new StackPane(circle, iconLabel);
 
-        VBox textBox = new VBox(2);
-        Label titleLabel = new Label(title);
-        titleLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 15));
+            VBox textBox = new VBox(2);
 
-        Label dateLabel = new Label(date);
-        dateLabel.setFont(Font.font("Century Gothic", 12));
-        dateLabel.setTextFill(Color.GRAY);
+            Label titleLabel = new Label(title);
+            titleLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 15));
 
-        textBox.getChildren().addAll(titleLabel, dateLabel);
+            // baris kedua: metode + tanggal
+            Label metaLabel = new Label(metodeTransaksi + " • " + date);
+            metaLabel.setFont(Font.font("Century Gothic", 12));
+            metaLabel.setTextFill(Color.GRAY);
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+            textBox.getChildren().addAll(titleLabel, metaLabel);
 
-        Label amountLabel = new Label(amountText);
-        amountLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 15));
-        amountLabel.setTextFill(Color.web("#0b8f2f"));
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        row.getChildren().addAll(icon, textBox, spacer, amountLabel);
+            Label amountLabel = new Label(amountText);
+            amountLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 15));
+            amountLabel.setTextFill(Color.web("#0b8f2f"));
 
-        return row;
-    }
+            row.getChildren().addAll(icon, textBox, spacer, amountLabel);
+
+            return row;
+        }
+
 
     private Popup createProfilePopup(Stage stage,
                                      String usernameText,

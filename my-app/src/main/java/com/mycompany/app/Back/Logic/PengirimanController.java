@@ -22,10 +22,12 @@ public class PengirimanController {
     public int timerCounter(String namaPelanggan) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
-        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
-        System.out.println(String.valueOf(pelanggan.getIdPelanggan()));
-        System.out.println(String.valueOf(penjual.getIDPenjual()));
 
+        if (pesanan == null) {
+            return 0;
+        }
+
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
 
         // Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 
@@ -72,8 +74,10 @@ public class PengirimanController {
 
         double jarakX = xPelanggan - xPenjual;
         double jarakY = yPelanggan - yPenjual;
-        double jarakTotal = Math.sqrt(jarakX * jarakX + jarakY + jarakY);
-        return jarakTotal;
+        double jarakTotal = Math.hypot(jarakX, jarakY);
+        jarakTotal *= 10;
+        double jarakDuaDesimal = Math.round(jarakTotal * 100.0) / 100.0;
+        return jarakDuaDesimal;
     }
 
     /**
@@ -104,7 +108,7 @@ public class PengirimanController {
     public int createPengirimanController(String namaPelanggan, int metodePengiriman) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
         Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
-        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPesanan());
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
 
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
 
@@ -112,10 +116,12 @@ public class PengirimanController {
             return 2;
         }
         else {
-            pengirimanDAO.createPengiriman(pesanan.getIdPesanan(), metodePengiriman, pelanggan.getCoorX(), pelanggan.getCoorY(), penjual.getCoorX(), penjual.getCoorY(), Pengiriman.statusPengirimanEnum.ONGOING.ordinal(), countOngkos(namaPelanggan));
+            pengirimanDAO.createPengiriman(pesanan.getIdPesanan(), metodePengiriman, pelanggan.getCoorX(), pelanggan.getCoorY(), penjual.getCoorX(), penjual.getCoorY(), Pengiriman.statusPengirimanEnum.ONGOING.ordinal(), countOngkos(namaPelanggan), 0);
             return 1;
         }
     }
+
+    // public int createPengirimanByIDPesananController(int idPelanggan, )
 
     public int setStatusPengiriman(int idPesanan, int statusPengiriman) {
         Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(idPesanan);
@@ -123,6 +129,18 @@ public class PengirimanController {
         pengiriman.setStatusPengiriman(statusPengiriman);
         pengirimanDAO.editPengiriman(pengiriman);
         return 1;
+    }
+
+    public Pengiriman getDataPengiriman(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return null;
+        }
+
+        Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
+        return pengiriman;
     }
 
 }

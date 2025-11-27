@@ -13,6 +13,7 @@ public class UlasanController {
     PelangganDAO pelangganDAO;
     UlasanDAO ulasanDAO;
     BalasanUlasanDAO balasanUlasanDAO;
+    TokoDAO tokoDAO;
 
     public UlasanController() {
         this.pesananDAO = new PesananDAO();
@@ -20,6 +21,7 @@ public class UlasanController {
         this.pelangganDAO = new PelangganDAO();
         this.ulasanDAO = new UlasanDAO();
         this.balasanUlasanDAO = new BalasanUlasanDAO();
+        this.tokoDAO = new TokoDAO();
     }
 
     /**
@@ -60,7 +62,32 @@ public class UlasanController {
 
         ulasan.setRatingUlasan(ratingUlasan);
         ulasanDAO.editUlasan(ulasan);
-        return 1;
+
+        Pesanan pesanan = pesananDAO.searchPesananByID(idPesanan);
+        Penjual penjual = penjualDAO.searchPenjualByID(pesanan.getIdPenjual());
+        Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+        List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());
+
+        if (listUlasan == null) {
+            return 1;
+        }
+        
+        double totalRating = 0;
+        int jumlahRating = 0;
+
+        for (Ulasan u : listUlasan) {
+            totalRating += u.getRatingUlasan();
+            jumlahRating++;
+        }
+
+        if (totalRating == 0 || jumlahRating == 0) {
+            return 1;
+        }
+        else {
+            toko.setReview(totalRating / jumlahRating);
+            tokoDAO.editToko(toko);
+            return 1;
+        }
     }
 
     /**
@@ -92,6 +119,30 @@ public class UlasanController {
         DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         listUlasan.sort(Comparator.comparing((Ulasan ulasan)  -> LocalDate.parse(ulasan.getTanggalUlasan(), timeFormat)).reversed());
         return listUlasan;
+    }
+
+    public Ulasan getBestReview(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());
+
+        if (listUlasan == null || listUlasan.isEmpty()) {
+            return null;
+        }
+
+        listUlasan.sort(Comparator.comparingDouble(Ulasan::getRatingUlasan).reversed());
+        return listUlasan.get(0);
+    }
+
+    public Ulasan getWorstReview(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());
+
+        if (listUlasan == null || listUlasan.isEmpty()) {
+            return null;
+        }
+
+        listUlasan.sort(Comparator.comparingDouble(Ulasan::getRatingUlasan));
+        return listUlasan.get(0);
     }
 
     public BalasanUlasan getBalasanUlasanByIDUlasan(int idUlasan) {

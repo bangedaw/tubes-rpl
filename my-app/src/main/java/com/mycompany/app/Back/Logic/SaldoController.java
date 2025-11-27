@@ -45,26 +45,30 @@ public class SaldoController {
      * @param namaPengguna
      * @param nominal
      * @return
-     * 1 - success, 2 - over limit
+     * 1 - success, 2 - over limit, 3 - freak error
      */
     public int addSaldo(String namaPengguna, int nominal) {
         Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPengguna);
         Penjual penjual = penjualDAO.searchPenjualByName(namaPengguna);
 
-        if (nominal > 999999999) {
-            return 2;
-        }
-
         if (pelanggan != null) {
+            if (pelanggan.getSaldoPelanggan() + nominal > 999999999) {
+                return 2;
+            }
             pelanggan.setSaldoPelanggan(pelanggan.getSaldoPelanggan() + nominal);
             pelangganDAO.editPelanggan(pelanggan);
             return 1;
         }
-        else {
+
+        if (penjual != null) {
+            if (penjual.getSaldoPenjual() + nominal > 999999999) {
+                return 2;
+            }
             penjual.setSaldoPenjual(penjual.getSaldoPenjual() + nominal);
             penjualDAO.editPenjual(penjual);
             return 1;
         }
+        return 3;
     }
 
     public int getSaldoPengguna(String namaPengguna) {

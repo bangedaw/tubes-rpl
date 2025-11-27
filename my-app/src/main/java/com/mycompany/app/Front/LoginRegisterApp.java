@@ -21,8 +21,10 @@ import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
 
 import com.mycompany.app.App;
+import com.mycompany.app.Back.DAO.Penjual;
 import com.mycompany.app.Back.Logic.LoginController;
 import com.mycompany.app.Back.Logic.RegisterController;
+import com.mycompany.app.Back.Logic.TimerController;
 
 public class LoginRegisterApp {
 
@@ -101,11 +103,24 @@ public class LoginRegisterApp {
         return new Scene(root);
     }
 
-    private void switchToHome(Stage stage, String userType, String username) {
+private void switchToHome(Stage stage, String userType, String username) {
+    if ("Penjual".equalsIgnoreCase(userType)) {
+        HomePagePenjual homePenjual = new HomePagePenjual();
+        stage.setScene(
+                homePenjual.getHomePenjual(
+                        stage,
+                        userType,   
+                        username,   
+                        username,  
+                        0.0        
+                )
+        );
+    } else {
         HomePage home = new HomePage();
-        String placeholderId = "0";
         stage.setScene(home.getHomeScene(stage, userType, username));
     }
+}
+
 
     private void showLoginForm() {
         loginTitle.setStyle(TITLE_ACTIVE + "-fx-cursor: hand;");
@@ -330,12 +345,6 @@ public class LoginRegisterApp {
         VBox passwordBox = createUnderlineField("Password");
         TextField passwordField = (TextField) passwordBox.getChildren().get(1);
 
-        HBox forgotRow = new HBox();
-        forgotRow.setAlignment(Pos.CENTER_RIGHT);
-        Label forgotLabel = new Label("Lupa password?");
-        forgotLabel.setStyle("-fx-font-size: 16;");
-        forgotRow.getChildren().add(forgotLabel);
-
         Button registerButton = new Button("Register");
         registerButton.setPrefWidth(170);
         registerButton.setPrefHeight(40);
@@ -376,7 +385,7 @@ public class LoginRegisterApp {
                 resultCode = registerService.registerPenjual(
                         username,
                         password,
-                        0,
+                        Penjual.statusPenjualEnum.OPEN.ordinal(),
                         selectedLocation,
                         0
                 );
@@ -432,7 +441,6 @@ public class LoginRegisterApp {
                 usernameBox,
                 alamatBox,
                 passwordBox,
-                forgotRow,
                 buttonBox
         );
     }

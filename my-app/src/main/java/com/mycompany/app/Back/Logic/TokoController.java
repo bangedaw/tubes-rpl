@@ -10,12 +10,14 @@ public class TokoController {
     private PenjualDAO penjualDAO;
     private TokoDAO tokoDAO;
     private PesananDAO pesananDAO;
+    private UlasanDAO ulasanDAO;
     
     public TokoController() {
         this.bahanDAO = new BahanDAO();
         this.penjualDAO = new PenjualDAO();
         this.tokoDAO = new TokoDAO();
         this.pesananDAO = new PesananDAO();
+        this.ulasanDAO = new UlasanDAO();
     }
 
     // umum
@@ -68,6 +70,40 @@ public class TokoController {
         return new ArrayList<>(listBahan.subList(0, batas));
     }
 
+    public List<Toko> getTopAllToko() {
+        List<Penjual> listPenjual = penjualDAO.getAllPenjual();
+        listPenjual.removeIf(penjual -> penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal());
+
+        List<Toko> listToko = new ArrayList<>();
+        for (Penjual penjual : listPenjual) {
+            Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+            if (toko != null) {
+                listToko.add(toko);
+            }
+        }
+
+        listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
+
+        return listToko;
+    }
+
+    public List<Bahan> getTopAllBahan() {
+        List<Penjual> listPenjual = penjualDAO.getAllPenjual();
+        listPenjual.removeIf(
+            penjual -> penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal()
+        );
+
+        List<Bahan> listBahan = new ArrayList<>();
+
+        for (Penjual penjual : listPenjual) {
+            List<Bahan> listBahanTemp = bahanDAO.getAllBahanFromPenjual(penjual.getIDPenjual());
+            if (listBahanTemp != null) {
+                listBahan.addAll(listBahanTemp);
+            }
+        }
+        return listBahan;
+    }
+
 
 
     // logic ui toko
@@ -95,6 +131,28 @@ public class TokoController {
         Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
         List<Pesanan> listPesanan = pesananDAO.getPesananOngoingByIDPenjual(penjual.getIDPenjual());
         return listPesanan;
+    }
+
+    /**
+     * 
+     * @param namaPenjual
+     * @param deskripsiToko
+     * @param imagePathToko
+     * @return
+     * 1 - success, 2 - toko null
+     */
+    public int editToko(String namaPenjual, String deskripsiToko, String imagePathToko) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+
+        if (toko == null) {
+            return 2;
+        }
+
+        toko.setDescription(deskripsiToko);
+        toko.setImagePath(imagePathToko);
+        tokoDAO.editToko(toko);
+        return 1;
     }
 
     // logic isi bahan
@@ -179,6 +237,43 @@ public class TokoController {
         bahanDAO.editBahan(bahan);
         return 1;
     }
+
+    public void closeToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        penjual.setStatusPenjual(Penjual.statusPenjualEnum.CLOSED.ordinal());
+        penjualDAO.editPenjual(penjual);
+    }
+
+    public void openToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        penjual.setStatusPenjual(Penjual.statusPenjualEnum.OPEN.ordinal());
+        penjualDAO.editPenjual(penjual);
+    }
+
+    public boolean isTokoOpen(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        return penjual.getStatusPenjual() == Penjual.statusPenjualEnum.OPEN.ordinal();
+    }
+
+    public boolean isTokoClosed(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        return penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal();
+    }
+
+    // public int getAvgRatingToko(String namaPenjual) {
+    //     Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+    //     List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());
+    //     if (listUlasan == null || listUlasan.isEmpty()) {
+    //         return 0;
+    //     }
+
+    //     double totalRating = 0;
+    //     int jumlahRating = 0;
+    //     for (Ulasan ulasan : listUlasan) {
+    //         totalRating += ulasan.getRatingUlasan();
+    //         jumlahRating++;
+    //     }
+    // }
 
 
 }

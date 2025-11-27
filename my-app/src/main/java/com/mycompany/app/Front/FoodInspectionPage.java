@@ -12,22 +12,33 @@ import javafx.stage.Stage;
 import javafx.stage.Popup;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.Cursor;
+import javafx.scene.control.TextField;
+
 
 import com.mycompany.app.Back.DAO.Bahan;
 import com.mycompany.app.Back.Logic.KeranjangController;
+import com.mycompany.app.Back.Logic.PengirimanController;
+import com.mycompany.app.Back.Logic.TimerController;
+import com.mycompany.app.Back.Logic.TokoController;
 
 public class FoodInspectionPage {
+    
 
     private static final String FONT = "Century Gothic";
+    private PengirimanController pengiriman = new PengirimanController();
 
-    public static Scene getFoodInspectionScene(Stage stage,
-                                               Bahan bahan,
-                                               String usernameStr,
-                                               String userType) {
+    public Scene getFoodInspectionScene(Stage stage,
+                                        Bahan bahan,
+                                        String usernameStr,
+                                        String userType) {
 
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: white;");
-        
+        TimerController timerController = TimerController.createTimer();
+        long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
+
+
         StackPane leftPane = new StackPane();
         leftPane.setMinWidth(900);
         leftPane.setPrefWidth(900);
@@ -36,7 +47,13 @@ public class FoodInspectionPage {
         Image bgImage;
 
         if (imgPath != null && !imgPath.isEmpty()) {
-            String finalPath = imgPath.startsWith("/") ? imgPath : "/" + imgPath;
+            String finalPath;
+
+            if (imgPath.startsWith("/")) {
+                finalPath = imgPath;
+            } else {
+                finalPath = "/" + imgPath;
+            }
 
             var url = FoodInspectionPage.class.getResource(finalPath);
             if (url != null) {
@@ -46,13 +63,13 @@ public class FoodInspectionPage {
                 );
             } else {
                 bgImage = new Image(
-                        "https://via.placeholder.com/800x400?text=No+Image",
+                        "/White.png",
                         0, 0, true, true
                 );
             }
         } else {
             bgImage = new Image(
-                    "https://via.placeholder.com/800x400?text=No+Image",
+                    "/White.png",
                     0, 0, true, true
             );
         }
@@ -67,42 +84,40 @@ public class FoodInspectionPage {
 
         leftPane.setBackground(new Background(bgImg));
 
-        ImageView backIcon = new ImageView(
-                FoodInspectionPage.class.getResource("/leftArrow.png").toExternalForm()
-        );
-        backIcon.setFitWidth(22);
-        backIcon.setPreserveRatio(true);
+            ImageView backIcon = new ImageView(
+                    FoodInspectionPage.class.getResource("/leftArrow.png").toExternalForm()
+            );
+            backIcon.setFitWidth(22);
+            backIcon.setPreserveRatio(true);
 
-        Button backButton = new Button();
-        backButton.setGraphic(backIcon);
-        backButton.setPrefSize(45, 45);
-        backButton.setStyle(
-                "-fx-background-color: rgba(255,255,255,0.85);" +
-                        "-fx-background-radius: 50;" +
-                        "-fx-border-radius: 50;" +
-                        "-fx-border-color: #cccccc;" +
-                        "-fx-border-width: 1;" +
-                        "-fx-padding: 6;"
-        );
+            Button backButton = new Button();
+            backButton.setGraphic(backIcon);
+            backButton.setPrefSize(45, 45);
+            backButton.setStyle(
+                    "-fx-background-color: rgba(255,255,255,0.85);" +
+                            "-fx-background-radius: 50;" +
+                            "-fx-border-radius: 50;" +
+                            "-fx-border-color: #cccccc;" +
+                            "-fx-border-width: 1;" +
+                            "-fx-padding: 6;"
+            );
 
-        backButton.setOnAction(e -> {
-            if ("Penjual".equalsIgnoreCase(userType)) {
-                ProfilPenjualPage profilPage = new ProfilPenjualPage();
-                stage.setScene(profilPage.getProfilScene(
-                        stage,
-                        userType,      
-                        usernameStr,   
-                        200.0          
-                ));
-            } else {
-                HomePage homePage = new HomePage();
-                stage.setScene(homePage.getHomeScene(
-                        stage,
-                        userType,      
-                        usernameStr   
-                ));
-            }
-        });
+            backButton.setOnAction(e -> {
+                HomePagePenjual profilPage = new HomePagePenjual();
+                double jarak = pengiriman.hitungJarakPelangganPenjual(
+                        usernameStr,
+                        bahan.getNamaPenjual()
+                );
+                stage.setScene(
+                        profilPage.getHomePenjual(
+                                stage,
+                                userType,
+                                usernameStr,
+                                bahan.getNamaPenjual(),   
+                                jarak
+                        )
+                );
+            });
 
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(15));
@@ -122,8 +137,33 @@ public class FoodInspectionPage {
         Label restoLabel = new Label(bahan.getNamaPenjual());
         restoLabel.setFont(Font.font(FONT, 26));
         restoLabel.setTextFill(Color.GRAY);
+        restoLabel.setCursor(Cursor.HAND);
 
-        String descText;
+        restoLabel.setOnMouseEntered(e -> restoLabel.setTextFill(Color.web("#444444")));
+        restoLabel.setOnMouseExited(e -> restoLabel.setTextFill(Color.GRAY));
+
+        restoLabel.setOnMouseClicked(e -> {
+            HomePagePenjual homePenjualPage = new HomePagePenjual();
+
+            double jarak = pengiriman.hitungJarakPelangganPenjual(
+                    usernameStr,
+                    bahan.getNamaPenjual()
+            );
+
+            stage.setScene(
+                    homePenjualPage.getHomePenjual(
+                            stage,
+                            userType,                
+                            usernameStr,             
+                            bahan.getNamaPenjual(),   
+                            jarak                     
+                    )
+            );
+        });
+
+        TokoController tokoController = new TokoController();
+        tokoController.addViewBahan(bahan.getNamaBahan(), bahan.getNamaPenjual());
+        String descText;    
         if (bahan != null && bahan.getDeskripsiBahan() != null && !bahan.getDeskripsiBahan().isEmpty()) {
             descText = bahan.getDeskripsiBahan();
         } else {
@@ -163,10 +203,19 @@ public class FoodInspectionPage {
                         "-fx-background-radius: 20;"
         );
 
-        Label qtyLabel = new Label();
-        qtyLabel.setFont(Font.font(FONT, 18));
+        TextField qtyField = new TextField();
+        qtyField.setFont(Font.font(FONT, 18));
+        qtyField.setPrefWidth(60);
+        qtyField.setMaxWidth(60);
+        qtyField.setAlignment(Pos.CENTER);
 
-        qtyBox.getChildren().addAll(minusBtn, qtyLabel, plusBtn);
+        qtyField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (!newVal.matches("\\d*")) {
+                qtyField.setText(newVal.replaceAll("[^\\d]", ""));
+            }
+        });
+
+        qtyBox.getChildren().addAll(minusBtn, qtyField, plusBtn);
 
         Label totalPriceLabel = new Label();
         totalPriceLabel.setFont(Font.font(FONT, 20));
@@ -188,33 +237,77 @@ public class FoodInspectionPage {
                     bahan.getNamaBahan()
             );
         } catch (Exception ex) {
-            initialQty = 1; 
+            initialQty = 1;
         }
         if (initialQty <= 0) {
             initialQty = 1;
         }
-        qtyLabel.setText(String.valueOf(initialQty));
+        qtyField.setText(String.valueOf(initialQty));
 
-        Runnable updateTotal = () -> {
-            int v = Integer.parseInt(qtyLabel.getText());
+        Runnable normalizeAndUpdate = () -> {
+            String text = qtyField.getText().trim();
+            if (text.isEmpty()) {
+                qtyField.setText("1");
+                text = "1";
+            }
+            int v;
+            try {
+                v = Integer.parseInt(text);
+            } catch (NumberFormatException ex) {
+                v = 1;
+                qtyField.setText("1");
+            }
+            if (v <= 0) {
+                v = 1;
+                qtyField.setText("1");
+            }
             int total = v * bahan.getHarga();
             totalPriceLabel.setText("Rp " + total);
         };
 
-        updateTotal.run();
+        normalizeAndUpdate.run();
 
-        minusBtn.setOnAction(e -> {
-            int v = Integer.parseInt(qtyLabel.getText());
-            if (v > 1) {
-                qtyLabel.setText(String.valueOf(v - 1));
-                updateTotal.run();
+        qtyField.setOnAction(e -> normalizeAndUpdate.run());
+
+        qtyField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+            if (!isNowFocused) {
+                normalizeAndUpdate.run();
             }
         });
 
+
+        minusBtn.setOnAction(e -> {
+            String text = qtyField.getText().trim();
+            if (text.isEmpty()) text = "1";
+
+            int v;
+            try {
+                v = Integer.parseInt(text);
+            } catch (NumberFormatException ex) {
+                v = 1;
+            }
+
+            if (v > 1) {
+                v--;
+            }
+            qtyField.setText(String.valueOf(v));
+            normalizeAndUpdate.run();
+        });
+
         plusBtn.setOnAction(e -> {
-            int v = Integer.parseInt(qtyLabel.getText());
-            qtyLabel.setText(String.valueOf(v + 1));
-            updateTotal.run();
+            String text = qtyField.getText().trim();
+            if (text.isEmpty()) text = "1";
+
+            int v;
+            try {
+                v = Integer.parseInt(text);
+            } catch (NumberFormatException ex) {
+                v = 1;
+            }
+
+            v++;
+            qtyField.setText(String.valueOf(v));
+            normalizeAndUpdate.run();
         });
 
         Button orderButton = new Button("Tambahkan ke keranjang");
@@ -264,8 +357,24 @@ public class FoodInspectionPage {
                 return;
             }
 
-            int qty = Integer.parseInt(qtyLabel.getText());
+            if (resultCreate == 2) {
+                showPopup(stage,
+                        "Anda masih memiliki pesanan yang belum selesai",
+                        "Mohon tunggu sampai pesanan tersebut selesai sebelum membuat pesanan baru.",
+                        true);
+                return;
+            }
+
+            int qty;
+            try {
+                qty = Integer.parseInt(qtyField.getText().trim());
+            } catch (NumberFormatException ex) {
+                qty = 1;
+            }
+            if (qty < 1) qty = 1;
+
             int berhasil = 0;
+
 
             for (int iLoop = 0; iLoop < qty; iLoop++) {
                 int res = keranjangController.addBahanQuantityToKeranjang(namaPelanggan, namaBahan);

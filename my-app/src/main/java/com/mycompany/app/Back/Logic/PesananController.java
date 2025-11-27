@@ -106,4 +106,8 @@ public class PesananController {
         List<Pesanan> listPesanan = pesananDAO.getPesananByDetailStatus(Pesanan.detailEnum.PENDING.ordinal(), penjual.getIDPenjual());
         return listPesanan.size();
     }
+
+    public List<DaftarPesanan> getAllBahanPesanan(int idPesanan) {
+        return daftarPesananDAO.getAllDaftarPesananFromID(idPesanan);
+    }
 }

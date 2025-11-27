@@ -250,6 +250,16 @@ public class TokoController {
         penjualDAO.editPenjual(penjual);
     }
 
+    public boolean isTokoOpen(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        return penjual.getStatusPenjual() == Penjual.statusPenjualEnum.OPEN.ordinal();
+    }
+
+    public boolean isTokoClosed(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        return penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal();
+    }
+
     // public int getAvgRatingToko(String namaPenjual) {
     //     Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
     //     List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());

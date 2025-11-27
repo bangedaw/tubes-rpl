@@ -339,13 +339,13 @@
     String mode = filterCombo.getValue();
 
     if ("Makanan".equals(mode)) {
-        List<Bahan> list = tokoController.getTop20Bahan();
+        List<Bahan> list = tokoController.getTopAllBahan();
         for (int i = 0; i < list.size(); i++) {
             Bahan b = list.get(i);
             addFoodCard(grid, i % 4, i / 4, b, b.getNamaPenjual(), stage, userType, usernameStr);
         }
     } else {
-        List<Toko> list = tokoController.getTop20Toko();
+        List<Toko> list = tokoController.getTopAllToko();
         for (int i = 0; i < list.size(); i++) {
             Toko t = list.get(i);
             addRestaurantCard(
@@ -787,9 +787,12 @@ private void showOutOfStockPopup(Stage stage) {
     titleLbl.setTextFill(Color.web("#222222"));
 
     PengirimanController pengirimanController = new PengirimanController();
+    System.out.println(String.valueOf("Pembeli" + usernameStr));
+    System.out.println(String.valueOf("penjual" + title));
     Double jarak = pengirimanController.hitungJarakPelangganPenjual(usernameStr, title);
+    System.out.println(String.valueOf(jarak));
 
-    Label restoLbl = new Label(jarak.toString());
+    Label restoLbl = new Label(jarak.toString() + " km");
     restoLbl.setFont(Font.font("Century Gothic", 13));
     restoLbl.setTextFill(Color.GRAY);
 

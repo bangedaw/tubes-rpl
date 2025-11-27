@@ -70,6 +70,18 @@ public class TokoController {
         return new ArrayList<>(listBahan.subList(0, batas));
     }
 
+    public List<Toko> getTopAllToko() {
+        List<Toko> listToko = tokoDAO.getAllToko();
+        listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
+        return listToko;
+    }
+
+    public List<Bahan> getTopAllBahan() {
+        List<Bahan> listBahan = bahanDAO.getAllBahan();
+        listBahan.sort(Comparator.comparingInt(Bahan::getViewBahan).reversed());
+        return listBahan;
+    }
+
 
 
     // logic ui toko

@@ -48,7 +48,7 @@ public class App extends Application {
 
 
         stage.setScene(scene);
-        stage.setTitle("Login System");
+        stage.setTitle("SecondBite");
         stage.show();
     }
 

@@ -54,6 +54,8 @@ public class TransaksiController {
             return 1;
         }
         else {
+            penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesanan.getTotalHargaPesanan());
+            penjualDAO.editPenjual(penjual);
             transaksiPesananDAO.createTransaksiPesanan(pesanan.getIdPesanan(), pesanan.getTanggalPesanan(), "TUNAI", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
             return 1;
         }

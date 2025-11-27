@@ -1,0 +1,185 @@
+package com.mycompany.app.Back.Logic;
+
+import com.mycompany.app.Back.DAO.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+public class TokoController {
+    private BahanDAO bahanDAO;
+    private PenjualDAO penjualDAO;
+    private TokoDAO tokoDAO;
+    private PesananDAO pesananDAO;
+    
+    public TokoController() {
+        this.bahanDAO = new BahanDAO();
+        this.penjualDAO = new PenjualDAO();
+        this.tokoDAO = new TokoDAO();
+        this.pesananDAO = new PesananDAO();
+    }
+
+    // umum
+    /**
+     * 
+     * @param namaPenjual
+     * @return
+     * 1 - success, 2 - toko not found
+     */
+    public int addViewToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+        if (toko == null) {
+            return 2;
+        }
+        toko.setViews(toko.getViews()+1);
+        tokoDAO.editToko(toko);
+        return 1;
+    }
+
+    /**
+     * 
+     * @param namaBahan
+     * @param namaPenjual
+     * @return
+     * 1 - success, 2 - bahan null
+     */
+    public int addViewBahan(String namaBahan, String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
+        if (bahan == null) {
+            return 2;
+        }
+        bahan.setViewBahan(bahan.getViewBahan()+1);
+        bahanDAO.editBahan(bahan);
+        return 1;
+    }
+
+    public List<Toko> getTop20Toko() {
+        List<Toko> listToko = tokoDAO.getAllToko();
+        listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
+        int batas = Math.min(20, listToko.size());
+        return new ArrayList<>(listToko.subList(0, batas));
+    }
+
+    public List<Bahan> getTop20Bahan() {
+        List<Bahan> listBahan = bahanDAO.getAllBahan();
+        listBahan.sort(Comparator.comparingInt(Bahan::getViewBahan).reversed());
+        int batas = Math.min(20, listBahan.size());
+        return new ArrayList<>(listBahan.subList(0, batas));
+    }
+
+
+
+    // logic ui toko
+
+    public Bahan getDataBahan(String namaBahan, String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
+        return bahan;
+    }
+
+    public Toko getDataToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+        return toko;
+    }
+
+    public List<Bahan> getAllBahanToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Bahan> listBahan = bahanDAO.getAllBahanFromPenjual(penjual.getIDPenjual());
+        listBahan.sort(Comparator.comparingInt(Bahan::getViewBahan).reversed());
+        return listBahan;
+    }
+
+    public List<Pesanan> getAllPesananOngoingToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        List<Pesanan> listPesanan = pesananDAO.getPesananOngoingByIDPenjual(penjual.getIDPenjual());
+        return listPesanan;
+    }
+
+    // logic isi bahan
+    /**
+     * 
+     * @param namaPenjual
+     * @param namaBahan
+     * @param stok
+     * @param harga
+     * @param imagePath
+     * @param deskripsiBahan
+     * @return
+     * 1 - success, 2 - sudah ada bahan dengan nama yang sama, 3 - stok minus, 4 - bahan minus
+     */
+    public int createBahanController(String namaPenjual, String namaBahan, int stok, int harga, String imagePath, String deskripsiBahan) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
+
+        if (bahan != null) {
+            return 2;
+        }
+        else if (stok < 0) {
+            return 3;
+        }
+        else if (harga < 0) {
+            return 4;
+        }
+        else {
+            bahanDAO.createBahan(penjual.getIDPenjual(), namaPenjual, namaBahan, stok, harga, imagePath, 0, deskripsiBahan);
+            return 1;
+        }
+    }
+
+    /**
+     * 
+     * @param namaPenjual
+     * @param namaBahan
+     * @return
+     * 1 - success, 2 - bahan tidak ditemukan
+     */
+    public int deleteBahanController(String namaPenjual, String namaBahan) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
+        if (bahan == null) {
+            return 2;
+        }
+        else {
+            bahanDAO.deleteBahan(bahan.getIdBahan());
+            return 1;
+        }
+    }
+
+    /**
+     * 
+     * @param namaPenjual
+     * @param namaBahan
+     * @param stok
+     * @param harga
+     * @param imagePath
+     * @param deskripsiBahan
+     * @return
+     * 1 - success, 2 - stok minus, 3 - harga minus
+     */
+    public int editBahanController(String namaPenjual, String namaBahan, int stok, int harga, String imagePath, String deskripsiBahan) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        Bahan bahan = bahanDAO.searchBahanByNameAndIDPenjual(namaBahan, penjual.getIDPenjual());
+
+        if (stok < 0) {
+            return 2;
+        }
+        if (harga < 0) {
+            return 3;
+        }
+
+        bahan.setIdPenjual(penjual.getIDPenjual());
+        bahan.setNamaPenjual(namaPenjual);
+        bahan.setNamaBahan(namaBahan);
+        bahan.setStok(stok);
+        bahan.setHarga(harga);
+        bahan.setImagePath(imagePath);
+        bahan.setDeskripsiBahan(deskripsiBahan);
+        bahanDAO.editBahan(bahan);
+        return 1;
+    }
+
+
+}
+

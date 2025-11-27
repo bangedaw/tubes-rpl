@@ -24,7 +24,7 @@ Untuk mendapatkan kode sumber aplikasi ini, silakan clone repositori dari GitHub
 ```bash
 git clone https://github.com/alivovue/IF2150-2025-K01-G02-SecondBite.git
 ```
- q
+
 ---
 
 ## 🚀 Cara Menjalankan Aplikasi

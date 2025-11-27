@@ -21,6 +21,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
 
 import com.mycompany.app.App;
+import com.mycompany.app.Back.DAO.Penjual;
 import com.mycompany.app.Back.Logic.LoginController;
 import com.mycompany.app.Back.Logic.RegisterController;
 import com.mycompany.app.Back.Logic.TimerController;
@@ -384,7 +385,7 @@ private void switchToHome(Stage stage, String userType, String username) {
                 resultCode = registerService.registerPenjual(
                         username,
                         password,
-                        0,
+                        Penjual.statusPenjualEnum.OPEN.ordinal(),
                         selectedLocation,
                         0
                 );

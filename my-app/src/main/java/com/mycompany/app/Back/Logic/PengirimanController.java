@@ -74,8 +74,10 @@ public class PengirimanController {
 
         double jarakX = xPelanggan - xPenjual;
         double jarakY = yPelanggan - yPenjual;
-        double jarakTotal = Math.sqrt(jarakX * jarakX + jarakY + jarakY);
-        return jarakTotal;
+        double jarakTotal = Math.hypot(jarakX, jarakY);
+        jarakTotal *= 10;
+        double jarakDuaDesimal = Math.round(jarakTotal * 100.0) / 100.0;
+        return jarakDuaDesimal;
     }
 
     /**
@@ -127,6 +129,18 @@ public class PengirimanController {
         pengiriman.setStatusPengiriman(statusPengiriman);
         pengirimanDAO.editPengiriman(pengiriman);
         return 1;
+    }
+
+    public Pengiriman getDataPengiriman(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return null;
+        }
+
+        Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
+        return pengiriman;
     }
 
 }

@@ -70,6 +70,40 @@ public class TokoController {
         return new ArrayList<>(listBahan.subList(0, batas));
     }
 
+    public List<Toko> getTopAllToko() {
+        List<Penjual> listPenjual = penjualDAO.getAllPenjual();
+        listPenjual.removeIf(penjual -> penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal());
+
+        List<Toko> listToko = new ArrayList<>();
+        for (Penjual penjual : listPenjual) {
+            Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+            if (toko != null) {
+                listToko.add(toko);
+            }
+        }
+
+        listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
+
+        return listToko;
+    }
+
+    public List<Bahan> getTopAllBahan() {
+        List<Penjual> listPenjual = penjualDAO.getAllPenjual();
+        listPenjual.removeIf(
+            penjual -> penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal()
+        );
+
+        List<Bahan> listBahan = new ArrayList<>();
+
+        for (Penjual penjual : listPenjual) {
+            List<Bahan> listBahanTemp = bahanDAO.getAllBahanFromPenjual(penjual.getIDPenjual());
+            if (listBahanTemp != null) {
+                listBahan.addAll(listBahanTemp);
+            }
+        }
+        return listBahan;
+    }
+
 
 
     // logic ui toko
@@ -202,6 +236,18 @@ public class TokoController {
         bahan.setDeskripsiBahan(deskripsiBahan);
         bahanDAO.editBahan(bahan);
         return 1;
+    }
+
+    public void closeToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        penjual.setStatusPenjual(Penjual.statusPenjualEnum.CLOSED.ordinal());
+        penjualDAO.editPenjual(penjual);
+    }
+
+    public void openToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        penjual.setStatusPenjual(Penjual.statusPenjualEnum.OPEN.ordinal());
+        penjualDAO.editPenjual(penjual);
     }
 
     // public int getAvgRatingToko(String namaPenjual) {

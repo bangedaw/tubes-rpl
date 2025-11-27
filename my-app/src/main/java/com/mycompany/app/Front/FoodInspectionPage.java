@@ -47,7 +47,13 @@ public class FoodInspectionPage {
         Image bgImage;
 
         if (imgPath != null && !imgPath.isEmpty()) {
-            String finalPath = imgPath.startsWith("/") ? imgPath : "/" + imgPath;
+            String finalPath;
+
+            if (imgPath.startsWith("/")) {
+                finalPath = imgPath;
+            } else {
+                finalPath = "/" + imgPath;
+            }
 
             var url = FoodInspectionPage.class.getResource(finalPath);
             if (url != null) {
@@ -57,13 +63,13 @@ public class FoodInspectionPage {
                 );
             } else {
                 bgImage = new Image(
-                        "https://via.placeholder.com/800x400?text=No+Image",
+                        "/White.png",
                         0, 0, true, true
                 );
             }
         } else {
             bgImage = new Image(
-                    "https://via.placeholder.com/800x400?text=No+Image",
+                    "/White.png",
                     0, 0, true, true
             );
         }
@@ -78,40 +84,40 @@ public class FoodInspectionPage {
 
         leftPane.setBackground(new Background(bgImg));
 
-        ImageView backIcon = new ImageView(
-                FoodInspectionPage.class.getResource("/leftArrow.png").toExternalForm()
-        );
-        backIcon.setFitWidth(22);
-        backIcon.setPreserveRatio(true);
-
-        Button backButton = new Button();
-        backButton.setGraphic(backIcon);
-        backButton.setPrefSize(45, 45);
-        backButton.setStyle(
-                "-fx-background-color: rgba(255,255,255,0.85);" +
-                        "-fx-background-radius: 50;" +
-                        "-fx-border-radius: 50;" +
-                        "-fx-border-color: #cccccc;" +
-                        "-fx-border-width: 1;" +
-                        "-fx-padding: 6;"
-        );
-
-        backButton.setOnAction(e -> {
-            HomePagePenjual profilPage = new HomePagePenjual();
-            double jarak = pengiriman.hitungJarakPelangganPenjual(
-                    usernameStr,
-                    bahan.getNamaPenjual()
+            ImageView backIcon = new ImageView(
+                    FoodInspectionPage.class.getResource("/leftArrow.png").toExternalForm()
             );
-            stage.setScene(
-                    profilPage.getHomePenjual(
-                            stage,
-                            userType,
-                            usernameStr,
-                            bahan.getNamaPenjual(),   
-                            jarak
-                    )
+            backIcon.setFitWidth(22);
+            backIcon.setPreserveRatio(true);
+
+            Button backButton = new Button();
+            backButton.setGraphic(backIcon);
+            backButton.setPrefSize(45, 45);
+            backButton.setStyle(
+                    "-fx-background-color: rgba(255,255,255,0.85);" +
+                            "-fx-background-radius: 50;" +
+                            "-fx-border-radius: 50;" +
+                            "-fx-border-color: #cccccc;" +
+                            "-fx-border-width: 1;" +
+                            "-fx-padding: 6;"
             );
-        });
+
+            backButton.setOnAction(e -> {
+                HomePagePenjual profilPage = new HomePagePenjual();
+                double jarak = pengiriman.hitungJarakPelangganPenjual(
+                        usernameStr,
+                        bahan.getNamaPenjual()
+                );
+                stage.setScene(
+                        profilPage.getHomePenjual(
+                                stage,
+                                userType,
+                                usernameStr,
+                                bahan.getNamaPenjual(),   
+                                jarak
+                        )
+                );
+            });
 
         StackPane.setAlignment(backButton, Pos.TOP_LEFT);
         StackPane.setMargin(backButton, new Insets(15));

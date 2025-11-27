@@ -31,6 +31,8 @@ import javafx.stage.Stage;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.geometry.Rectangle2D;
+
 
 import java.io.File;
 import java.io.IOException;
@@ -1293,7 +1295,7 @@ public class HomePagePenjual {
                 "src",
                 "main",
                 "resources",
-                "Bahan",
+                "Penjual",
                 "Penjual_" + usernamePenjual
         );
 
@@ -1322,13 +1324,13 @@ public class HomePagePenjual {
         Files.copy(Paths.get(absolutePath), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
         
-        return "/Bahan/Penjual_" + usernamePenjual + "/" + fileName;
+        return "/Penjual/Penjual_" + usernamePenjual + "/" + fileName;
     }
 
 
 
     
-   private VBox createFoodCard(String namaMenu,
+private VBox createFoodCard(String namaMenu,
                             String harga,
                             String stok,
                             String deskripsi,
@@ -1347,40 +1349,66 @@ public class HomePagePenjual {
     card.setAlignment(Pos.TOP_CENTER);
     card.setPadding(new Insets(14, 14, 14, 14));
 
-    
-    
-    
-    ImageView imageView;
-    if (externalImage) {
-        try {
-            // Image img = new Image(new java.io.File(imagePath).toURI().toString());
-            System.out.println(imagePath);
-            imageView = new ImageView(new Image(imagePath));
-        } catch (Exception e) {
-            imageView = new ImageView(new Image("/Penjual/Penjual_Kedai Malam/bahan_burung_ishak.jpg"));
+    // ===== IMAGE: true "cover" pakai viewport =====
+    double targetW = 300;
+    double targetH = 240;   // kamu mau tinggi 240
+
+    Image img;
+    try {
+        if (externalImage) {
+            img = new Image(imagePath);
+        } else {
+            // kalau loadFoodImage mengembalikan ImageView
+            ImageView tmp = loadFoodImage(imagePath);
+            img = tmp.getImage();
         }
-    } else {
-        imageView = loadFoodImage(imagePath);
+    } catch (Exception e) {
+        img = new Image("/White.png");
     }
 
-    imageView.setFitWidth(300);
-    imageView.setFitHeight(170);
-    imageView.setPreserveRatio(false);
+    ImageView imageView = new ImageView(img);
+
+    double imgW = img.getWidth();
+    double imgH = img.getHeight();
+    if (imgW > 0 && imgH > 0) {
+        double viewRatio = targetW / targetH;
+        double imgRatio  = imgW / imgH;
+
+        double vw, vh, vx, vy;
+
+        if (imgRatio > viewRatio) {
+            // gambar lebih lebar → crop kiri-kanan
+            vh = imgH;
+            vw = vh * viewRatio;
+            vx = (imgW - vw) / 2;
+            vy = 0;
+        } else {
+            // gambar lebih tinggi → crop atas-bawah
+            vw = imgW;
+            vh = vw / viewRatio;
+            vx = 0;
+            vy = (imgH - vh) / 2;
+        }
+
+        imageView.setViewport(new Rectangle2D(vx, vy, vw, vh));
+    }
+
+    imageView.setFitWidth(targetW);
+    imageView.setFitHeight(targetH);
+    imageView.setPreserveRatio(true);
     imageView.setSmooth(true);
 
-    
-    Rectangle clip = new Rectangle(300, 170);
-    clip.setArcWidth(20);
-    clip.setArcHeight(20);
-    imageView.setClip(clip);
-
-    
     StackPane imageWrapper = new StackPane(imageView);
     imageWrapper.setAlignment(Pos.CENTER);
+    imageWrapper.setPrefSize(targetW, targetH);
 
-    
-    
-    
+    // rounded corner di wrapper (biar tetap rapi)
+    Rectangle clip = new Rectangle(targetW, targetH);
+    clip.setArcWidth(20);
+    clip.setArcHeight(20);
+    imageWrapper.setClip(clip);
+
+    // ===== TEXT =====
     VBox textBox = new VBox(5);
     textBox.setAlignment(Pos.TOP_LEFT);
 
@@ -1398,20 +1426,12 @@ public class HomePagePenjual {
 
     textBox.getChildren().addAll(namaLabel, hargaLabel, stokLabel);
 
-    
-    
-    
     Region spacer = new Region();
     VBox.setVgrow(spacer, Priority.ALWAYS);
 
-    
-    
-    
     card.getChildren().addAll(imageWrapper, textBox, spacer);
 
-    
-    
-    
+    // ===== CLICK BEHAVIOUR =====
     card.setCursor(Cursor.HAND);
     card.setOnMouseClicked(e -> {
         if (isPelanggan && bahanRef != null) {
@@ -1431,6 +1451,8 @@ public class HomePagePenjual {
 
     return card;
 }
+
+
 
 
 

@@ -4,8 +4,8 @@
     import com.mycompany.app.Back.DAO.Bahan;
     import com.mycompany.app.Back.DAO.Toko;
     import com.mycompany.app.Back.Logic.SearchController;
-import com.mycompany.app.Back.Logic.TimerController;
-import com.mycompany.app.Back.Logic.TokoController;
+    import com.mycompany.app.Back.Logic.TimerController;
+    import com.mycompany.app.Back.Logic.TokoController;
     import com.mycompany.app.Back.Logic.KeranjangController;
     import com.mycompany.app.Back.Logic.PengirimanController;
 
@@ -33,6 +33,7 @@ import com.mycompany.app.Back.Logic.TokoController;
     import javafx.scene.text.FontWeight;
     import javafx.stage.Popup;
     import javafx.stage.Stage;
+    import javafx.geometry.Rectangle2D;
 
     import java.util.List;
 
@@ -361,8 +362,6 @@ import com.mycompany.app.Back.Logic.TokoController;
     }
 };
 
-
-
             java.util.function.BiConsumer<String, String> refreshSearch = (mode, keyword) -> {
                 grid.getChildren().clear();
                 keyword = keyword == null ? "" : keyword.trim();
@@ -514,56 +513,113 @@ import com.mycompany.app.Back.Logic.TokoController;
                          String usernameStr) {
 
     String title = bahan.getNamaBahan();
-    String imagePath = bahan.getImagePath();  
+    String imagePath = bahan.getImagePath();
 
-    VBox card = new VBox(8);
+    int hargaInt = bahan.getHarga();     // sesuaikan getter kalau beda
+    int stokInt  = bahan.getStok();
+
+    String hargaText = "Rp " + hargaInt;
+    String stokText  = "Stok: " + stokInt + " porsi";
+
+    // === KARTU ===
+    VBox card = new VBox(10);
     card.setPadding(new Insets(10));
     card.setAlignment(Pos.TOP_CENTER);
     card.setStyle(
             "-fx-background-color: white;" +
-            "-fx-background-radius: 6;" +
+            "-fx-background-radius: 16;" +
             "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);"
     );
-    card.setPrefSize(350, 350);
+    card.setPrefWidth(330);
+    card.setPrefHeight(300);
 
-    ImageView imgView;
+    // === GAMBAR: cover pakai viewport ===
+    double targetW = 310;
+    double targetH = 200;
+
+    Image img;
     try {
-        Image img;
-
         if (imagePath != null && !imagePath.trim().isEmpty()) {
-            java.io.File file = new java.io.File(imagePath);
-            if (file.exists()) {
-                img = new Image(file.toURI().toString());
-            } else {
-                img = new Image("https://via.placeholder.com/350x200?text=No+Image");
-            }
+            img = new Image(imagePath);
         } else {
-            img = new Image("https://via.placeholder.com/350x200?text=No+Image");
+            img = new Image("/White.png");
         }
-
-        imgView = new ImageView(img);
     } catch (Exception ex) {
-        imgView = new ImageView(new Image("https://via.placeholder.com/350x200?text=No+Image"));
+        img = new Image("/White.png");
     }
 
-    imgView.setFitWidth(350);
-    imgView.setFitHeight(200);
+    ImageView imgView = new ImageView(img);
+
+    double imgW = img.getWidth();
+    double imgH = img.getHeight();
+    if (imgW > 0 && imgH > 0) {
+        double viewRatio = targetW / targetH;
+        double imgRatio  = imgW / imgH;
+
+        double vw, vh, vx, vy;
+
+        if (imgRatio > viewRatio) {
+            vh = imgH;
+            vw = vh * viewRatio;
+            vx = (imgW - vw) / 2.0;
+            vy = 0;
+        } else {
+            vw = imgW;
+            vh = vw / viewRatio;
+            vx = 0;
+            vy = (imgH - vh) / 2.0;
+        }
+
+        imgView.setViewport(new Rectangle2D(vx, vy, vw, vh));
+    }
+
+    imgView.setFitWidth(targetW);
+    imgView.setFitHeight(targetH);
     imgView.setPreserveRatio(true);
     imgView.setSmooth(true);
-    javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(350, 200);
-    clip.setArcWidth(8);
-    clip.setArcHeight(8);
-    imgView.setClip(clip);
+
+    StackPane imageWrapper = new StackPane(imgView);
+    imageWrapper.setAlignment(Pos.CENTER);
+    imageWrapper.setPrefSize(targetW, targetH);
+
+    Rectangle clip = new Rectangle(targetW, targetH);
+    clip.setArcWidth(16);
+    clip.setArcHeight(16);
+    imageWrapper.setClip(clip);
+
+    // === TEKS ===
+    VBox textBox = new VBox(4);
+    textBox.setAlignment(Pos.TOP_LEFT);
+    textBox.setPadding(new Insets(8, 6, 4, 6));
 
     Label titleLbl = new Label(title);
-    titleLbl.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 17));
+    titleLbl.setFont(Font.font("Century Gothic", FontWeight.BOLD, 15));
+    titleLbl.setTextFill(Color.web("#222222"));
+
+    Label hargaLbl = new Label(hargaText);
+    hargaLbl.setFont(Font.font("Century Gothic", FontWeight.BOLD, 17)); // lebih besar
+    hargaLbl.setTextFill(Color.web("#1f7a3b"));
+
+    // baris atas: nama kiri, harga kanan
+    HBox topRow = new HBox();
+    topRow.setAlignment(Pos.CENTER_LEFT);
+    Region spacer = new Region();
+    HBox.setHgrow(spacer, Priority.ALWAYS);
+    topRow.getChildren().addAll(titleLbl, spacer, hargaLbl);
 
     Label restoLbl = new Label(restaurant);
-    restoLbl.setFont(Font.font("Century Gothic", 15));
-    restoLbl.setTextFill(Color.GRAY);
+    restoLbl.setFont(Font.font("Century Gothic", 12));
+    restoLbl.setTextFill(Color.web("#777777"));
 
-    card.getChildren().addAll(imgView, titleLbl, restoLbl);
+    Label stokLbl = new Label(stokText);
+    stokLbl.setFont(Font.font("Century Gothic", 11));
+    stokLbl.setTextFill(Color.web("#777777"));
 
+    textBox.getChildren().addAll(topRow, restoLbl, stokLbl);
+
+    card.getChildren().addAll(imageWrapper, textBox);
+
+    // === CLICK BEHAVIOUR ===
     if ("Pelanggan".equalsIgnoreCase(userType)) {
         card.setCursor(Cursor.HAND);
 
@@ -581,6 +637,11 @@ import com.mycompany.app.Back.Logic.TokoController;
 
     grid.add(card, col, row);
 }
+
+
+
+
+
 
         private void addRestaurantCard(GridPane grid,
                                int col,

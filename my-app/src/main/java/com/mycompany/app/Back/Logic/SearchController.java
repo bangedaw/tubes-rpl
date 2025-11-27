@@ -26,6 +26,13 @@ public class SearchController {
     public List<Bahan> searchBahanControl(String namaBahan) {
         List<Bahan> listBahan = bahanDAO.searchBahanByPartialName(namaBahan);
         listBahan.sort(Comparator.comparingInt(Bahan::getViewBahan).reversed());
+
+        listBahan.removeIf(bahan -> {
+            Penjual penjual = penjualDAO.searchPenjualByID(bahan.getIdPenjual());
+            return penjual == null || penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal();
+        });
+
         return listBahan;
     }
+
 }

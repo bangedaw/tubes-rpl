@@ -211,4 +211,6 @@ Modul ini bertanggung jawab atas tampilan visual dan interaksi pengguna.
 
 ---
 
+### Notes : Folder img di spesifikasi diimplementasikan dengan menggunakan nama resources pada my-app/src/main/resources
+
 ### Dibuat oleh Kelompok 2 - RayapJava

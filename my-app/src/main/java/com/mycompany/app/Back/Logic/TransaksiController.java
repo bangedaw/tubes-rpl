@@ -13,12 +13,14 @@ public class TransaksiController {
     private PesananDAO pesananDAO;
     private PelangganDAO pelangganDAO;
     private PenjualDAO penjualDAO;
+    private PesananController pesananController;
 
     public TransaksiController () {
         this.transaksiPesananDAO = new TransaksiPesananDAO();
         this.pesananDAO = new PesananDAO();
         this.pelangganDAO = new PelangganDAO();
         this.penjualDAO = new PenjualDAO();
+        this.pesananController = new PesananController();
     }
 
     /**
@@ -47,14 +49,14 @@ public class TransaksiController {
                 return 3;
             }
             else {
-                penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesanan.getTotalHargaPesanan());
+                penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesananController.getTotalHargaBahanFromIDPesanan(pesanan.getIdPesanan()));
                 penjualDAO.editPenjual(penjual);
             }
             transaksiPesananDAO.createTransaksiPesanan(pesanan.getIdPesanan(), pesanan.getTanggalPesanan(), "SALDO", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
             return 1;
         }
         else {
-            penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesanan.getTotalHargaPesanan());
+            penjual.setSaldoPenjual(penjual.getSaldoPenjual() + pesananController.getTotalHargaBahanFromIDPesanan(pesanan.getIdPesanan()));
             penjualDAO.editPenjual(penjual);
             transaksiPesananDAO.createTransaksiPesanan(pesanan.getIdPesanan(), pesanan.getTanggalPesanan(), "TUNAI", pesanan.getTotalHargaPesanan(), "COMPLETE", pesanan.getIdPelanggan(), pelanggan.getNamaPelanggan(), pesanan.getIdPenjual(), penjual.getNamaPenjual(), TransaksiPesanan.tipePengguna.PELANGGAN.ordinal(), TransaksiPesanan.tipePengguna.PENJUAL.ordinal(), 1);
             return 1;

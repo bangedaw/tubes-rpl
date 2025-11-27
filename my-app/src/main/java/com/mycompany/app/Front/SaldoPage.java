@@ -4,6 +4,7 @@ import com.mycompany.app.Back.DAO.PelangganDAO;
 import com.mycompany.app.Back.DAO.PenjualDAO;
 import com.mycompany.app.Back.DAO.TransaksiPesanan;
 import com.mycompany.app.Back.Logic.TransaksiController;
+import com.mycompany.app.Back.Logic.PesananController;
 import com.mycompany.app.Back.Logic.SaldoController;
 import com.mycompany.app.Back.Logic.TimerController;
 
@@ -545,6 +546,7 @@ public class SaldoPage {
         listBox.setPadding(new Insets(12, 0, 0, 0));
 
         TransaksiController transaksiController = new TransaksiController();
+        PesananController pesananController = new PesananController();
 
         List<TransaksiPesanan> riwayatTransaksi = null;
         try {
@@ -562,7 +564,7 @@ public class SaldoPage {
                 if ("Pelanggan".equalsIgnoreCase(userType)) {
                     amountText = "-Rp " + t.getNominalTransaksi();
                 } else {
-                    amountText = "+Rp " + t.getNominalTransaksi();
+                    amountText = "+Rp " + pesananController.getTotalHargaBahanFromIDPesanan(t.getIdPesanan());
                 }
 
                 listBox.getChildren().add(

@@ -787,9 +787,12 @@ private void showOutOfStockPopup(Stage stage) {
     titleLbl.setTextFill(Color.web("#222222"));
 
     PengirimanController pengirimanController = new PengirimanController();
+    System.out.println(String.valueOf("Pembeli" + usernameStr));
+    System.out.println(String.valueOf("penjual" + title));
     Double jarak = pengirimanController.hitungJarakPelangganPenjual(usernameStr, title);
+    System.out.println(String.valueOf(jarak));
 
-    Label restoLbl = new Label(jarak.toString());
+    Label restoLbl = new Label(jarak.toString() + " km");
     restoLbl.setFont(Font.font("Century Gothic", 13));
     restoLbl.setTextFill(Color.GRAY);
 

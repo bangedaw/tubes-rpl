@@ -74,8 +74,10 @@ public class PengirimanController {
 
         double jarakX = xPelanggan - xPenjual;
         double jarakY = yPelanggan - yPenjual;
-        double jarakTotal = Math.sqrt(jarakX * jarakX + jarakY + jarakY);
-        return jarakTotal;
+        double jarakTotal = Math.hypot(jarakX, jarakY);
+        jarakTotal *= 10;
+        double jarakDuaDesimal = Math.round(jarakTotal * 100.0) / 100.0;
+        return jarakDuaDesimal;
     }
 
     /**

@@ -268,7 +268,7 @@
             statusCard.setAlignment(Pos.TOP_LEFT);
             statusCard.setMaxWidth(800);
             statusCard.setStyle(
-                    "-fx-background-color: #f14b18;" +
+                    "-fx-background-color: #e5431bff;" +
                             "-fx-background-radius: 20;"
             );
 

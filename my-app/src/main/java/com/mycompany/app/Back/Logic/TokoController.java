@@ -71,14 +71,36 @@ public class TokoController {
     }
 
     public List<Toko> getTopAllToko() {
-        List<Toko> listToko = tokoDAO.getAllToko();
+        List<Penjual> listPenjual = penjualDAO.getAllPenjual();
+        listPenjual.removeIf(penjual -> penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal());
+
+        List<Toko> listToko = new ArrayList<>();
+        for (Penjual penjual : listPenjual) {
+            Toko toko = tokoDAO.searchTokoByIDPenjual(penjual.getIDPenjual());
+            if (toko != null) {
+                listToko.add(toko);
+            }
+        }
+
         listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
+
         return listToko;
     }
 
     public List<Bahan> getTopAllBahan() {
-        List<Bahan> listBahan = bahanDAO.getAllBahan();
-        listBahan.sort(Comparator.comparingInt(Bahan::getViewBahan).reversed());
+        List<Penjual> listPenjual = penjualDAO.getAllPenjual();
+        listPenjual.removeIf(
+            penjual -> penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal()
+        );
+
+        List<Bahan> listBahan = new ArrayList<>();
+
+        for (Penjual penjual : listPenjual) {
+            List<Bahan> listBahanTemp = bahanDAO.getAllBahanFromPenjual(penjual.getIDPenjual());
+            if (listBahanTemp != null) {
+                listBahan.addAll(listBahanTemp);
+            }
+        }
         return listBahan;
     }
 

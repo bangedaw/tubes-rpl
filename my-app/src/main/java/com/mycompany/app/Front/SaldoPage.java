@@ -37,10 +37,9 @@ import javafx.util.Duration;
 
 public class SaldoPage {
 
-    // === FIELD UNTUK PROFILE OVERLAY PENJUAL ===
-    private StackPane rootContainer;      // wrapper utama (scene root)
-    private StackPane profileOverlay;     // overlay berisi dim layer + kartu profil
-    private Rectangle profileDimLayer;    // dim layer khusus profile
+    private StackPane rootContainer;   
+    private StackPane profileOverlay;   
+    private Rectangle profileDimLayer;   
 
     private String currentUserType;
     private String currentUserName;
@@ -50,8 +49,7 @@ public class SaldoPage {
 
         this.currentUserType = userType;
         this.currentUserName = usernameStr;
-        this.currentNamaToko = usernameStr;   // sama seperti di HomePagePenjual
-
+        this.currentNamaToko = usernameStr; 
         SaldoController saldoController = new SaldoController();
         final int[] currentSaldo = new int[1];
         final Label[] balanceValueRef = new Label[1];
@@ -59,12 +57,11 @@ public class SaldoPage {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f4f5f7;");
         StackPane wrapper = new StackPane();
-        this.rootContainer = wrapper;     // simpan wrapper sebagai rootContainer untuk overlay
+        this.rootContainer = wrapper;    
 
         TimerController timerController = TimerController.createTimer();
         long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
 
-        // === DIM & POPUP UNTUK ISI / TARIK SALDO ===
         Rectangle dimLayer = new Rectangle();
         dimLayer.setFill(Color.rgb(0, 0, 0, 0.45));
         dimLayer.widthProperty().bind(wrapper.widthProperty());
@@ -208,7 +205,6 @@ public class SaldoPage {
         popupContainer.setAlignment(Pos.CENTER);
         popupContainer.setVisible(false);
 
-        // === OVERLAY QRIS (DUMMY) ===
         StackPane qrisOverlay = new StackPane();
         qrisOverlay.setVisible(false);
 
@@ -245,7 +241,6 @@ public class SaldoPage {
         qrisBg.setOnMouseClicked(e -> qrisOverlay.setVisible(false));
         qrisCard.setOnMouseClicked(e -> e.consume());
 
-        // === ACTION UNTUK OK KEYPAD ===
         okBtn.setOnAction(ev -> {
             int nominal = 0;
             try {
@@ -261,7 +256,6 @@ public class SaldoPage {
             }
 
             if (isWithdrawMode[0]) {
-                // BACKEND TARIK SALDO: tetap seperti semula
                 int result = saldoController.withdrawSaldo(usernameStr, nominal);
 
                 if (result == 1) {
@@ -323,11 +317,6 @@ public class SaldoPage {
                 }
 
             } else {
-                // MODE ISI SALDO:
-                // 1) Panggil backend addSaldo seperti semula
-                // 2) Update label saldo
-                // 3) Tutup keypad
-                // 4) Tampilkan QRIS 5 detik (dummy)
                 int result = saldoController.addSaldo(usernameStr, nominal);
 
                 if (result == 1) {
@@ -357,7 +346,6 @@ public class SaldoPage {
         StackPane.setAlignment(popupContainer, Pos.CENTER);
         StackPane.setAlignment(qrisOverlay, Pos.CENTER);
 
-        // === NAVBAR ===
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -514,7 +502,6 @@ public class SaldoPage {
             }
         });
 
-        // === CONTENT SALDO & RIWAYAT ===
         VBox centerBox = new VBox(25);
         centerBox.setPadding(new Insets(30, 60, 40, 60));
         centerBox.setAlignment(Pos.TOP_CENTER);
@@ -771,7 +758,6 @@ public class SaldoPage {
         return popup;
     }
 
-    // === PROFILE OVERLAY UNTUK PENJUAL ===
 
     private void showProfileOverlay() {
         if (profileOverlay == null) {

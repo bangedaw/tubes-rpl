@@ -20,6 +20,11 @@ public class SearchController {
     public List<Toko> searchPenjualControl(String namaPenjual) {
         List<Toko> listToko = tokoDAO.searchTokoByPartialName(namaPenjual);
         listToko.sort(Comparator.comparingInt(Toko::getViews).reversed());
+
+        listToko.removeIf(toko -> {
+            Penjual penjual = penjualDAO.searchPenjualByID(toko.getIdPenjual());
+            return penjual == null || penjual.getStatusPenjual() == Penjual.statusPenjualEnum.CLOSED.ordinal();
+        });
         return listToko;
     }
 

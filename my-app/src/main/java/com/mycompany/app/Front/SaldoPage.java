@@ -214,8 +214,8 @@ public class SaldoPage {
 
         Rectangle qrisBg = new Rectangle();
         qrisBg.setFill(Color.rgb(0, 0, 0, 0.45));
-        qrisBg.setWidth(300);
-        qrisBg.setHeight(300);
+        qrisBg.widthProperty().bind(wrapper.widthProperty());   
+        qrisBg.heightProperty().bind(wrapper.heightProperty());
 
         VBox qrisCard = new VBox(12);
         qrisCard.setAlignment(Pos.CENTER);
@@ -228,7 +228,7 @@ public class SaldoPage {
 
         Image qrisImage = new Image(
                 SaldoPage.class.getResource("/QRIS.jpg").toExternalForm()
-        );
+        );  
         ImageView qrisView = new ImageView(qrisImage);
         qrisView.setPreserveRatio(true);
         qrisView.setFitWidth(260);

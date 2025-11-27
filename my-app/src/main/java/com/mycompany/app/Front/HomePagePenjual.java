@@ -318,24 +318,45 @@ public class HomePagePenjual {
             );
 
             final boolean[] isOpen = { true };
+            TokoController tokoController = new TokoController();
             statusBtn.setOnAction(e -> {
                 isOpen[0] = !isOpen[0];
                 if (isOpen[0]) {
-                    statusBtn.setText("Open");
-                    statusBtn.setStyle(
-                            "-fx-background-color: #28a745;" +
-                                    "-fx-background-radius: 999;" +
-                                    "-fx-padding: 6 28 6 28;"
-                    );
+                                    statusBtn.setText("Open");
+                statusBtn.setStyle(
+                        "-fx-background-color: #28a745;" +
+                                "-fx-background-radius: 999;" +
+                                "-fx-padding: 6 28 6 28;"
+                );
+                    tokoController.openToko(namaToko);
+
                 } else {
                     statusBtn.setText("Close");
-                    statusBtn.setStyle(
-                            "-fx-background-color: #ff0000;" +
-                                    "-fx-background-radius: 999;" +
-                                    "-fx-padding: 6 28 6 28;"
-                    );
+                statusBtn.setStyle(
+                        "-fx-background-color: #ff0000;" +
+                                "-fx-background-radius: 999;" +
+                                "-fx-padding: 6 28 6 28;"
+                );
+                    tokoController.closeToko(namaToko);
                 }
             });
+        
+            if (tokoController.isTokoOpen(namaToko)) {
+                statusBtn.setText("Open");
+                statusBtn.setStyle(
+                        "-fx-background-color: #28a745;" +
+                                "-fx-background-radius: 999;" +
+                                "-fx-padding: 6 28 6 28;"
+                );
+            }
+            else {
+                statusBtn.setText("Close");
+                statusBtn.setStyle(
+                        "-fx-background-color: #ff0000;" +
+                                "-fx-background-radius: 999;" +
+                                "-fx-padding: 6 28 6 28;"
+                );
+            }
 
             statusBtn.setOnMouseEntered(e -> statusBtn.setOpacity(0.9));
             statusBtn.setOnMouseExited(e -> statusBtn.setOpacity(1.0));

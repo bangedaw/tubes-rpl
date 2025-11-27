@@ -12,7 +12,6 @@ import javafx.stage.Stage;
 import com.mycompany.app.Back.DAO.Bahan;
 import com.mycompany.app.Back.DAO.BahanDAO;
 import com.mycompany.app.Back.DAO.TransaksiPesananDAO;
-import com.mycompany.app.Back.Logic.dummyDataCreator;
 import com.mycompany.app.Front.LoginRegisterApp;
 import com.mycompany.app.Front.SaldoPage;
 import com.mycompany.app.Front.FoodInspectionPage;
@@ -24,7 +23,6 @@ public class App extends Application {
     private TransaksiPesananDAO TransaksiPesananDAO;
     private BahanDAO BahanDAO;
     private BahanDAO bahanDAO = new BahanDAO();
-    // private dummyDataCreator dummyDataCreator = new dummyDataCreator();
 
     public App() {
         this.TransaksiPesananDAO = new TransaksiPesananDAO();

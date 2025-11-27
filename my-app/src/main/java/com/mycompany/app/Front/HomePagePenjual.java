@@ -33,6 +33,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.geometry.Rectangle2D;
 
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -86,7 +87,6 @@ public class HomePagePenjual {
         root.setStyle("-fx-background-color: #f4f5f7;");
         root.setAlignment(Pos.CENTER);
 
-        // NAVBAR
         HBox navbar = new HBox();
         navbar.setPadding(new Insets(10, 40, 10, 40));
         navbar.setSpacing(40);
@@ -177,7 +177,6 @@ public class HomePagePenjual {
         navbar.getChildren().addAll(leftBox, leftSpacer, menuBox, rightSpacer, rightBox);
         mainRoot.setTop(navbar);
 
-        // NAVBAR ACTIONS
         homeLabel.setCursor(isPelanggan ? Cursor.HAND : Cursor.DEFAULT);
         pesananLabel.setCursor(Cursor.HAND);
         saldoLabel.setCursor(Cursor.HAND);
@@ -229,7 +228,6 @@ public class HomePagePenjual {
             }
         });
 
-        // CENTER CONTENT
         VBox centerRoot = new VBox();
         centerRoot.setAlignment(Pos.TOP_CENTER);
         centerRoot.setPadding(new Insets(30, 0, 40, 0));
@@ -251,9 +249,9 @@ public class HomePagePenjual {
         lihatSemuaBtn.setTextFill(Color.WHITE);
         lihatSemuaBtn.setStyle(
                 "-fx-background-color: #1f7a3b;" +
-                "-fx-background-radius: 999;" +
-                "-fx-padding: 10 60 10 60;" +
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
+                        "-fx-background-radius: 999;" +
+                        "-fx-padding: 10 60 10 60;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 6, 0, 0, 2);"
         );
 
         lihatSemuaBtn.setOnMouseEntered(e -> lihatSemuaBtn.setStyle(
@@ -309,7 +307,43 @@ public class HomePagePenjual {
             clickable.setCursor(Cursor.HAND);
             clickable.setOnMouseClicked(e -> showAddMenuPopup());
 
-            addRow.getChildren().add(clickable);
+            Button statusBtn = new Button("Open");
+            statusBtn.setFont(Font.font("Century Gothic", FontWeight.BOLD, 16));
+            statusBtn.setTextFill(Color.WHITE);
+            statusBtn.setCursor(Cursor.HAND);
+            statusBtn.setStyle(
+                    "-fx-background-color: #28a745;" +
+                            "-fx-background-radius: 999;" +
+                            "-fx-padding: 6 28 6 28;"
+            );
+
+            final boolean[] isOpen = { true };
+            statusBtn.setOnAction(e -> {
+                isOpen[0] = !isOpen[0];
+                if (isOpen[0]) {
+                    statusBtn.setText("Open");
+                    statusBtn.setStyle(
+                            "-fx-background-color: #28a745;" +
+                                    "-fx-background-radius: 999;" +
+                                    "-fx-padding: 6 28 6 28;"
+                    );
+                } else {
+                    statusBtn.setText("Close");
+                    statusBtn.setStyle(
+                            "-fx-background-color: #ff0000;" +
+                                    "-fx-background-radius: 999;" +
+                                    "-fx-padding: 6 28 6 28;"
+                    );
+                }
+            });
+
+            statusBtn.setOnMouseEntered(e -> statusBtn.setOpacity(0.9));
+            statusBtn.setOnMouseExited(e -> statusBtn.setOpacity(1.0));
+
+            Region statusSpacer = new Region();
+            HBox.setHgrow(statusSpacer, Priority.ALWAYS);
+
+            addRow.getChildren().addAll(clickable, statusSpacer, statusBtn);
             contentBox.getChildren().add(addRow);
         }
 
@@ -341,8 +375,6 @@ public class HomePagePenjual {
         return scene;
     }
 
-    // ================= PROFILE CARD =================
-
     private VBox buildProfileCard(String userType) {
         VBox card = new VBox(10);
         card.setPadding(new Insets(18, 24, 18, 24));
@@ -366,29 +398,23 @@ public class HomePagePenjual {
         photoRect.setArcHeight(26);
         photoRect.setFill(Color.web("#eeeeee"));
 
+        boolean hasProfilePhoto = false;
+
         StackPane photoStack = new StackPane();
         photoStack.getChildren().add(photoRect);
 
-        // === PROFILE IMAGE AS BACKGROUND-COVER CENTER ===
+        ImageView profileImageView;
         Toko toko1 = tokoController.getDataToko(currentNamaToko);
-        boolean hasProfilePhoto;
-        Image profileImg;
-
-        try {
-            if (toko1 != null && toko1.getImagePath() != null && !toko1.getImagePath().isEmpty()) {
-                hasProfilePhoto = true;
-                profileImg = new Image(toko1.getImagePath(), false);
-            } else {
-                hasProfilePhoto = false;
-                profileImg = new Image("/White.png", false); // fallback
-            }
-        } catch (Exception ex) {
-            hasProfilePhoto = false;
-            profileImg = new Image("/White.png", false);
+        if (toko1.getImagePath() != null && !toko1.getImagePath().isEmpty()) {
+            Image img = new Image(toko1.getImagePath());
+            profileImageView = new ImageView(img);
+            applyCoverCenter(profileImageView, 130, 130);   
+        } else {
+            profileImageView = new ImageView();
+            profileImageView.setFitWidth(130);
+            profileImageView.setFitHeight(130);
         }
 
-        ImageView profileImageView = new ImageView();
-        applySquareCover(profileImageView, profileImg, 130);
 
         Rectangle clip = new Rectangle(130, 130);
         clip.setArcWidth(26);
@@ -397,7 +423,6 @@ public class HomePagePenjual {
 
         photoStack.getChildren().add(profileImageView);
 
-        // Plus icon
         StackPane plusIcon = new StackPane();
         Circle plusCircle = new Circle(14);
         plusCircle.setFill(Color.web("#28a745"));
@@ -434,15 +459,14 @@ public class HomePagePenjual {
                     Image img;
                     try {
                         img = new Image(
-                                getClass().getResource(relativeImagePath).toExternalForm(),
-                                false
+                                getClass().getResource(relativeImagePath).toExternalForm()
                         );
                     } catch (Exception ex) {
-                        img = new Image(chosenFile.toURI().toString(), false);
+                        img = new Image(chosenFile.toURI().toString());
                     }
 
-                    // apply cover-center lagi
-                    applySquareCover(profileImageView, img, 130);
+                    profileImageView.setImage(img);
+                    applyCoverCenter(profileImageView, 130, 130);
 
                     plusIcon.setVisible(false);
 
@@ -459,8 +483,9 @@ public class HomePagePenjual {
                 } catch (Exception ex) {
                     ex.printStackTrace();
 
-                    Image fallbackImg = new Image(chosenFile.toURI().toString(), false);
-                    applySquareCover(profileImageView, fallbackImg, 130);
+                    Image fallbackImg = new Image(chosenFile.toURI().toString());
+                    profileImageView.setImage(fallbackImg);
+                    applyCoverCenter(profileImageView, 130, 130);
 
                     plusIcon.setVisible(false);
                     photoStack.setOnMouseEntered(ev -> {
@@ -481,10 +506,12 @@ public class HomePagePenjual {
             photoStack.setOnMouseExited(e -> photoStack.setCursor(Cursor.DEFAULT));
         } else {
             plusIcon.setVisible(false);
+
             photoStack.setOnMouseEntered(e -> {
                 plusIcon.setVisible(true);
                 photoStack.setCursor(Cursor.HAND);
             });
+
             photoStack.setOnMouseExited(e -> {
                 plusIcon.setVisible(false);
                 photoStack.setCursor(Cursor.DEFAULT);
@@ -517,10 +544,12 @@ public class HomePagePenjual {
                 }
                 jumlahUlasan = ulasanController.getListUlasan(currentNamaToko).size();
                 ratingToko = toko.getReview();
+
             }
-            if ("Pelanggan".equalsIgnoreCase(userType)) {
+            if (userType == "Pelanggan") {
                 tokoController.addViewToko(currentNamaToko);
             }
+
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -560,7 +589,6 @@ public class HomePagePenjual {
             descLabel.setStyle("");
             isPlaceholderDesc[0] = false;
         }
-
         if (!isPelanggan) {
             descLabel.setCursor(Cursor.HAND);
             descLabel.setOnMouseClicked(e -> {
@@ -604,6 +632,7 @@ public class HomePagePenjual {
                             descLabel.setTextFill(Color.web("#555555"));
                             descLabel.setStyle("");
                             isPlaceholderDesc[0] = false;
+
                         }
                         Toko toko = tokoController.getDataToko(currentNamaToko);
                         tokoController.editToko(currentNamaToko, newText, toko.getImagePath());
@@ -757,6 +786,7 @@ public class HomePagePenjual {
 
             box.getChildren().addAll(nameLabel, logoutLabel);
         } else {
+
             Label profileLabel = new Label("Profile");
             profileLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 20));
             profileLabel.setTextFill(Color.web("#0077cc"));
@@ -939,7 +969,7 @@ public class HomePagePenjual {
         bottomRow.setAlignment(Pos.CENTER_RIGHT);
         bottomRow.getChildren().add(replyBtn);
 
-        if (adaBalasanAwal || "Pelanggan".equalsIgnoreCase(userType)) {
+        if (adaBalasanAwal || userType == "Pelanggan") {
             replyBtn.setVisible(false);
             replyBtn.setManaged(false);
         }
@@ -1179,6 +1209,7 @@ public class HomePagePenjual {
 
             int result;
             try {
+
                 String relativeImagePath = copyImageToResources(
                         selectedImagePath[0],
                         currentUserName,
@@ -1270,43 +1301,6 @@ public class HomePagePenjual {
         Files.copy(Paths.get(absolutePath), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
         return "/Penjual/Penjual_" + usernamePenjual + "/" + fileName;
-    }
-
-    // ===== Helper untuk background cover-center kotak =====
-    private void applySquareCover(ImageView imageView, Image img, double size) {
-        if (img == null) return;
-
-        double imgW = img.getWidth();
-        double imgH = img.getHeight();
-
-        imageView.setImage(img);
-
-        if (imgW > 0 && imgH > 0) {
-            double viewRatio = 1.0; // kotak
-            double imgRatio = imgW / imgH;
-
-            double vw, vh, vx, vy;
-            if (imgRatio > viewRatio) {
-                // gambar lebih lebar → crop kiri-kanan
-                vh = imgH;
-                vw = vh * viewRatio;
-                vx = (imgW - vw) / 2.0;
-                vy = 0;
-            } else {
-                // gambar lebih tinggi → crop atas-bawah
-                vw = imgW;
-                vh = vw / viewRatio;
-                vx = 0;
-                vy = (imgH - vh) / 2.0;
-            }
-
-            imageView.setViewport(new Rectangle2D(vx, vy, vw, vh));
-        }
-
-        imageView.setFitWidth(size);
-        imageView.setFitHeight(size);
-        imageView.setPreserveRatio(true);
-        imageView.setSmooth(true);
     }
 
     private VBox createFoodCard(String namaMenu,
@@ -1739,6 +1733,41 @@ public class HomePagePenjual {
         return new ImageView(image);
     }
 
+    private void applyCoverCenter(ImageView imageView, double targetW, double targetH) {
+        Image img = imageView.getImage();
+        if (img == null || img.getWidth() <= 0 || img.getHeight() <= 0) {
+            imageView.setFitWidth(targetW);
+            imageView.setFitHeight(targetH);
+            return;
+        }
+
+        double imgW = img.getWidth();
+        double imgH = img.getHeight();
+
+        double viewRatio = targetW / targetH;
+        double imgRatio = imgW / imgH;
+
+        double vw, vh, vx, vy;
+        if (imgRatio > viewRatio) {
+            vh = imgH;
+            vw = vh * viewRatio;
+            vx = (imgW - vw) / 2;
+            vy = 0;
+        } else {
+            vw = imgW;
+            vh = vw / viewRatio;
+            vx = 0;
+            vy = (imgH - vh) / 2;
+        }
+
+        imageView.setViewport(new Rectangle2D(vx, vy, vw, vh));
+        imageView.setFitWidth(targetW);
+        imageView.setFitHeight(targetH);
+        imageView.setPreserveRatio(false);
+        imageView.setSmooth(true);
+    }
+
+
     private static class CircleIcon extends StackPane {
         public CircleIcon(double size) {
             Image userImg = new Image(HomePagePenjual.class.getResource("/User.jpg").toExternalForm());
@@ -1780,6 +1809,7 @@ public class HomePagePenjual {
     }
 
     private void buildProfileOverlay() {
+
         profileDimLayer = new Rectangle();
         profileDimLayer.setFill(Color.rgb(0, 0, 0, 0.45));
         profileDimLayer.widthProperty().bind(rootContainer.widthProperty());
@@ -1900,6 +1930,7 @@ public class HomePagePenjual {
         }
 
         try {
+
             String baseDir = System.getProperty("user.dir");
 
             Path targetDir = Paths.get(baseDir, "Bahan", "Penjual" + idPenjual);

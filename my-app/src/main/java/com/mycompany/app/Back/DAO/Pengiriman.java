@@ -19,6 +19,7 @@ public class Pengiriman {
     }
 
     // status pengiriman : 1 - ongoing, 2 - selesai
+    // metode pengiriman : 2 - diantar, 1 - diambil
 
     public Pengiriman(int idPengiriman, int idPesanan, int metodePengiriman, double coorXPelanggan, double coorYPelanggan, double coorXPenjual, double coorYPenjual, int statusPengiriman, int ongkosPengiriman, long sisaTimer) {
         this.idPengiriman = idPengiriman;

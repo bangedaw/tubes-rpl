@@ -59,6 +59,11 @@ public class TimerController {
             return 3;
         }
 
+        if (pengiriman.getMetodePengiriman() == 2) {
+            pengiriman.setSisaTimer(System.currentTimeMillis()/1000);
+            pengirimanDAO.editPengiriman(pengiriman);
+        }
+
         PelangganDAO pelangganDAO = new PelangganDAO();
         Pelanggan pelanggan = pelangganDAO.searchPelangganByID(pesanan.getIdPelanggan());
 

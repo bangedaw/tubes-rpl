@@ -352,10 +352,13 @@ public class DaftarPesananPage {
         ComboBox<String> statusBox = new ComboBox<>();
         statusBox.setPrefWidth(140);
 
+        PengirimanDAO pengirimanDAO = new PengirimanDAO();
+        Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(idPesanan);
+
         if ("Pending".equals(initialStatus)) {
             statusBox.getItems().setAll("Pending", "Dimasak");
         } else if ("Dimasak".equals(initialStatus)) {
-            statusBox.getItems().setAll("Dimasak", "OTW");
+                statusBox.getItems().setAll("Dimasak", "OTW");
         } else if ("OTW".equals(initialStatus)) {
             statusBox.getItems().setAll("OTW");
             statusBox.setDisable(true);
@@ -370,7 +373,11 @@ public class DaftarPesananPage {
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText(item);
+                    String display = item;
+                    if (pengiriman.getMetodePengiriman() == 2 && "OTW".equals(item)) {
+                        display = "Diambil";
+                    }
+                    setText(display);
                 }
             }
         });
@@ -385,18 +392,25 @@ public class DaftarPesananPage {
                     setManaged(true);
                 } else {
                     String selected = statusBox.getValue();
+
+                    String display = item;
+                    if (pengiriman.getMetodePengiriman() == 2 && "OTW".equals(item)) {
+                        display = "Diambil";
+                    }
+
                     if (item.equals(selected)) {
                         setText(null);
                         setVisible(false);
                         setManaged(false);
                     } else {
-                        setText(item);
+                        setText(display);
                         setVisible(true);
                         setManaged(true);
                     }
                 }
             }
         });
+
 
         updateStatusStyle(statusBox, initialStatus, idPesanan);
 

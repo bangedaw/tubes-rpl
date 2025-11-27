@@ -129,4 +129,16 @@ public class PengirimanController {
         return 1;
     }
 
+    public Pengiriman getDataPengiriman(String namaPelanggan) {
+        Pelanggan pelanggan = pelangganDAO.searchPelangganByName(namaPelanggan);
+        Pesanan pesanan = pesananDAO.getPesananOngoingByIDPelanggan(pelanggan.getIdPelanggan());
+
+        if (pesanan == null) {
+            return null;
+        }
+
+        Pengiriman pengiriman = pengirimanDAO.searchPengirimanByIdPesanan(pesanan.getIdPesanan());
+        return pengiriman;
+    }
+
 }

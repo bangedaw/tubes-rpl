@@ -238,6 +238,18 @@ public class TokoController {
         return 1;
     }
 
+    public void closeToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        penjual.setStatusPenjual(Penjual.statusPenjualEnum.CLOSED.ordinal());
+        penjualDAO.editPenjual(penjual);
+    }
+
+    public void openToko(String namaPenjual) {
+        Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
+        penjual.setStatusPenjual(Penjual.statusPenjualEnum.OPEN.ordinal());
+        penjualDAO.editPenjual(penjual);
+    }
+
     // public int getAvgRatingToko(String namaPenjual) {
     //     Penjual penjual = penjualDAO.searchPenjualByName(namaPenjual);
     //     List<Ulasan> listUlasan = ulasanDAO.searchUlasanByIdPenjual(penjual.getIDPenjual());

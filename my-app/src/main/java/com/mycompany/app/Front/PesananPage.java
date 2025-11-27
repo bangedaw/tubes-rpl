@@ -285,7 +285,6 @@
             long duration = 0;
             try {
                 TimerController timer = TimerController.createTimer();
-                // timer.startTimerPelanggan(usernameStr, pengirimanController.timerCounter(usernameStr));
                 duration = timer.getSecondTimerPelanggan(usernameStr);
                 System.out.println(String.valueOf("duration : " + duration));
                 System.out.println(String.valueOf(System.currentTimeMillis()/1000));
@@ -317,40 +316,32 @@
             Pengiriman pengirimanInit = pengirimanController.getDataPengiriman(usernameStr);
             
 
-            // default: hide map & time
             mapWrapper.setVisible(true);
             mapWrapper.setManaged(true);
             timeLabel.setVisible(false);
 
-            // pilih progress image default (diterima)
             Image imgDefault = loadImageSafe(diterimaPath);
             if (imgDefault != null) progressView.setImage(imgDefault);
 
-            // ===== STATUS HANDLING =====
             if (status == -1 || status == 0) {
-                // Tidak ada pesanan
                 mapWrapper.setVisible(false);
                 mapWrapper.setManaged(false);
                 statusLabel.setText("Tidak ada pesanan saat ini");
 
             } else if (status == 1) {
-                // Menunggu toko terima
                 statusLabel.setText("Menunggu pesanan diterima toko");
 
             } else if (status == 2) {
-                // Masak
                 statusLabel.setText("Pesananmu sedang dimasak toko");
 
             } else if (status == 3 && pengirimanInit != null) {
                 if (pengirimanInit.getMetodePengiriman() == 1) {
-                    // DIANTAR → masih pakai fase "sedang diantar"
                     statusLabel.setText("Pesananmu sedang diantar oleh kurir");
                     timeLabel.setVisible(true);
 
                     Image img = loadImageSafe(diantarPath);
                     if (img != null) progressView.setImage(img);
                 } else {
-                    // DIAMBIL → langsung dianggap selesai
                     mapWrapper.setVisible(false);
                     mapWrapper.setManaged(false);
 
@@ -381,11 +372,9 @@
                     if (pengiriman.getStatusPengiriman() == Pengiriman.statusPengirimanEnum.DONE.ordinal() && !isDoneFlag[0]) {
                         isDoneFlag[0] = true; 
 
-                        // Hide map
                         mapWrapper.setVisible(false);
                         mapWrapper.setManaged(false);
 
-                        // Update label
                         if (pengiriman.getMetodePengiriman() == 1) {
                             statusLabel.setText("Hore! Pesananmu sudah sampai!");
                         }
@@ -394,12 +383,10 @@
                         }
                         
 
-                        // progress selesai
                         Image img = loadImageSafe(selesaiPath);
                         if (img != null) {
                             progressView.setImage(img);
                         }
-                        // sembunyikan timer
                         timeLabel.setVisible(false);
                     }
                 }
@@ -409,7 +396,6 @@
         checkTimerTimeline.setCycleCount(Timeline.INDEFINITE);
         checkTimerTimeline.play();
            
-            // ========== TIMER ONLY IF STATUS 3 ==========
         if (status == 3) {
                 IntegerProperty remainingSeconds = new SimpleIntegerProperty(totalSeconds);
 
@@ -427,17 +413,14 @@
                             return;
                         }
 
-                        // update label
                         timeLabel.setText(formatSecondsToMMSS(current));
 
-                        // Ubah progress image setelah 60 detik berjalan
                         int elapsed = finalTotal - current;
                         if (elapsed == 60) {
                             Image img = loadImageSafe(diantarPath);
                             if (img != null) progressView.setImage(img);
                         }
 
-                        // timer habis → set image selesai
                         if (current == 0) {
                             Image img = loadImageSafe(selesaiPath);
                             if (img != null) progressView.setImage(img);
@@ -451,7 +434,6 @@
             }
 
 
-            // ====== BUILD LAYOUT (harus dipasang lagi!) ======
             topRow.getChildren().addAll(statusLabel, topSpacer, timeLabel);
             statusCard.getChildren().addAll(topRow, progressView);
             centerBox.getChildren().addAll(mapWrapper, statusCard);

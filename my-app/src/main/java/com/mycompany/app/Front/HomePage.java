@@ -521,7 +521,6 @@
     String hargaText = "Rp " + hargaInt;
     String stokText  = "Stok: " + stokInt + " porsi";
 
-    // === KARTU ===
     VBox card = new VBox(10);
     card.setPadding(new Insets(10));
     card.setAlignment(Pos.TOP_CENTER);
@@ -533,7 +532,6 @@
     card.setPrefWidth(330);
     card.setPrefHeight(300);
 
-    // === GAMBAR: cover pakai viewport ===
     double targetW = 310;
     double targetH = 200;
 
@@ -587,7 +585,6 @@
     clip.setArcHeight(16);
     imageWrapper.setClip(clip);
 
-    // === TEKS ===
     VBox textBox = new VBox(4);
     textBox.setAlignment(Pos.TOP_LEFT);
     textBox.setPadding(new Insets(8, 6, 4, 6));
@@ -618,14 +615,11 @@
 
     card.getChildren().addAll(imageWrapper, textBox);
 
-    // === CLICK BEHAVIOUR + GREY-OUT JIKA HABIS ===
     if ("Pelanggan".equalsIgnoreCase(userType)) {
         if (stokInt <= 0) {
-            // stok habis → grey out & popup saja
             card.setOpacity(0.45);
             card.setCursor(Cursor.DEFAULT);
 
-            // warna teks sedikit lebih pudar
             titleLbl.setTextFill(Color.web("#999999"));
             hargaLbl.setTextFill(Color.web("#999999"));
             restoLbl.setTextFill(Color.web("#aaaaaa"));
@@ -633,7 +627,6 @@
 
             card.setOnMouseClicked(e -> showOutOfStockPopup(stage));
         } else {
-            // stok masih ada → normal
             card.setCursor(Cursor.HAND);
             card.setOnMouseClicked(e -> {
                 FoodInspectionPage foodPage = new FoodInspectionPage();
@@ -710,7 +703,7 @@ private void showOutOfStockPopup(Stage stage) {
                                PengirimanController pengiriman) {
 
     String title = toko.getNamaPenjual();
-    String imagePath = toko.getImagePath();   // path foto toko
+    String imagePath = toko.getImagePath();  
 
     VBox card = new VBox(10);
     card.setPadding(new Insets(10));
@@ -723,8 +716,7 @@ private void showOutOfStockPopup(Stage stage) {
     card.setPrefWidth(330);
     card.setPrefHeight(300);
 
-    // ==== IMAGE COVER ala food card ====
-    double targetW = 310;   // dalam card, setelah padding
+    double targetW = 310;
     double targetH = 200;
 
     Image img;
@@ -748,13 +740,11 @@ private void showOutOfStockPopup(Stage stage) {
 
         double vw, vh, vx, vy;
         if (imgRatio > viewRatio) {
-            // gambar lebih lebar → crop kiri–kanan
             vh = imgH;
             vw = vh * viewRatio;
             vx = (imgW - vw) / 2.0;
             vy = 0;
         } else {
-            // gambar lebih tinggi → crop atas–bawah
             vw = imgW;
             vh = vw / viewRatio;
             vx = 0;
@@ -777,7 +767,6 @@ private void showOutOfStockPopup(Stage stage) {
     clip.setArcHeight(16);
     imageWrapper.setClip(clip);
 
-    // ==== TEXT ====
     VBox textBox = new VBox(4);
     textBox.setAlignment(Pos.TOP_LEFT);
     textBox.setPadding(new Insets(8, 6, 4, 6));
@@ -800,7 +789,6 @@ private void showOutOfStockPopup(Stage stage) {
 
     card.getChildren().addAll(imageWrapper, textBox);
 
-    // ==== CLICK BEHAVIOUR ====
     card.setCursor(Cursor.HAND);
     card.setOnMouseClicked(e -> {
         HomePagePenjual profilPage = new HomePagePenjual();

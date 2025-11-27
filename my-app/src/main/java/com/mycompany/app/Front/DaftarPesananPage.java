@@ -18,7 +18,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
-import javafx.scene.Node;                     // >>> added
+import javafx.scene.Node;          
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -36,27 +36,25 @@ import javafx.stage.Stage;
 
 public class DaftarPesananPage {
 
-    private StackPane rootContainer;       // untuk overlay
-    private StackPane profileOverlay;      // kartu profil
-    private Rectangle profileDimLayer;     // dim layer hitam transparan
+    private StackPane rootContainer;   
+    private StackPane profileOverlay;  
+    private Rectangle profileDimLayer;   
 
     private String currentUserType;
     private String currentUserName;
     private String currentNamaToko;
 
-    // >>> simpan stage supaya bisa dipakai untuk popup detail pesanan
     private Stage ownerStage;
 
     public Scene getDaftarPesananScene(Stage stage, String userType, String usernameStr) {
         this.currentUserType = userType;
         this.currentUserName = usernameStr;
-        this.currentNamaToko = usernameStr;   // sama seperti di HomePagePenjual (usernameStr dipakai sebagai namaToko)
-        this.ownerStage = stage;              // >>> simpan stage
+        this.currentNamaToko = usernameStr;   
+        this.ownerStage = stage;       
 
         TimerController timerController = TimerController.createTimer();
         long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
 
-        // root utama pakai StackPane supaya bisa ditumpuki overlay
         StackPane root = new StackPane();
         this.rootContainer = root;
         BorderPane mainRoot = new BorderPane();
@@ -246,7 +244,6 @@ public class DaftarPesananPage {
             );
         }
 
-        // Scrollable list
         ScrollPane rowsScroll = new ScrollPane(rowsBox);
         rowsScroll.setFitToWidth(true);
         rowsScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -344,18 +341,16 @@ public class DaftarPesananPage {
         row.setSpacing(60);
         row.setPadding(new Insets(8, 0, 8, 0));
 
-        // >>> supaya kelihatan clickable
         row.setCursor(Cursor.HAND);
         row.setStyle("-fx-background-color: transparent;");
         row.setOnMouseEntered(e -> row.setStyle("-fx-background-color: #f5f5f5;"));
         row.setOnMouseExited(e -> row.setStyle("-fx-background-color: transparent;"));
 
-        // >>> klik row = buka popup detail pesanan (kecuali klik di ComboBox status)
         row.setOnMouseClicked(e -> {
             Node target = (Node) e.getTarget();
             while (target != null) {
                 if (target instanceof ComboBox) {
-                    return; // kalau klik di combobox, jangan buka popup
+                    return;
                 }
                 target = target.getParent();
             }
@@ -458,7 +453,6 @@ public class DaftarPesananPage {
         return row;
     }
 
-    // >>> popup detail pesanan, ambil data dari getAllBahanPesanan(idPesanan)
    private void showOrderDetailPopup(int idPesanan) {
     PesananController pesananController = new PesananController();
     List<DaftarPesanan> bahanList = pesananController.getAllBahanPesanan(idPesanan);
@@ -474,7 +468,6 @@ public class DaftarPesananPage {
     );
     card.setMinWidth(460);
 
-    // === HEADER TITLE + CLOSE ===
     HBox header = new HBox();
     header.setAlignment(Pos.CENTER_LEFT);
 
@@ -495,7 +488,6 @@ public class DaftarPesananPage {
 
     header.getChildren().addAll(title, spacer, close);
 
-    // === HEADER KOLOM ===
     HBox colHeader = new HBox(10);
     colHeader.setAlignment(Pos.CENTER_LEFT);
     colHeader.setPadding(new Insets(6, 10, 6, 12));
@@ -523,7 +515,6 @@ public class DaftarPesananPage {
 
     colHeader.getChildren().addAll(namaHead, qtyHead, hargaHead);
 
-    // === LIST ITEM ===
     VBox listBox = new VBox(4);
     listBox.setFillWidth(true);
     listBox.setPadding(new Insets(6, 10, 8, 12));
@@ -556,7 +547,7 @@ public class DaftarPesananPage {
             qty.setPrefWidth(40);
             qty.setAlignment(Pos.CENTER_RIGHT);
 
-            int harga = d.getHargaBahan();       // harga per item
+            int harga = d.getHargaBahan();      
             Label hargaLabel = new Label("Rp " + df.format(harga));
             hargaLabel.setFont(Font.font("Century Gothic", 13));
             hargaLabel.setPrefWidth(120);
@@ -565,10 +556,9 @@ public class DaftarPesananPage {
             itemRow.getChildren().addAll(nama, qty, hargaLabel);
             listBox.getChildren().add(itemRow);
 
-            total += harga * d.getJumlahBahan(); // kalau hargaBahan = total, ganti jadi "total += harga;"
+            total += harga * d.getJumlahBahan();
         }
 
-        // garis + row total di bawah
         Region sep = new Region();
         sep.setPrefHeight(1);
         sep.setStyle("-fx-background-color: #dddddd;");
@@ -596,7 +586,6 @@ public class DaftarPesananPage {
         listBox.getChildren().add(kosong);
     }
 
-    // ScrollPane dengan tinggi dinamis
     ScrollPane scroll = new ScrollPane(listBox);
     scroll.setFitToWidth(true);
     scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -604,17 +593,15 @@ public class DaftarPesananPage {
     scroll.setStyle("-fx-background-color: transparent; -fx-background-insets: 0;");
 
     int rowCount = (bahanList == null) ? 1 : bahanList.size();
-    double prefHeight = Math.min(60 + rowCount * 32, 260);  // makin sedikit item makin pendek
+    double prefHeight = Math.min(60 + rowCount * 32, 260); 
     scroll.setPrefViewportHeight(prefHeight);
 
     card.getChildren().addAll(header, colHeader, scroll);
 
-    // biar klik di dalam card nggak nutup popup
     card.setOnMouseClicked(e -> e.consume());
     popup.getContent().add(card);
     popup.setAutoHide(true);
 
-    // center di tengah stage
     if (ownerStage != null) {
         double popupWidth = card.getMinWidth();
         double popupHeight = 80 + prefHeight;
@@ -777,7 +764,6 @@ public class DaftarPesananPage {
         return popup;
     }
 
-    // === PROFILE OVERLAY (SAMA KONSEPNYA DENGAN HomePagePenjual) ===
 
     private void showProfileOverlay() {
         if (profileOverlay == null) {
@@ -799,7 +785,6 @@ public class DaftarPesananPage {
     }
 
     private void buildProfileOverlay() {
-        // dim layer
         profileDimLayer = new Rectangle();
         profileDimLayer.setFill(Color.rgb(0, 0, 0, 0.45));
         profileDimLayer.widthProperty().bind(rootContainer.widthProperty());
@@ -807,7 +792,6 @@ public class DaftarPesananPage {
         profileDimLayer.setVisible(false);
         profileDimLayer.setOnMouseClicked(e -> hideProfileOverlay());
 
-        // kartu profil
         VBox card = new VBox(18);
         card.setPadding(new Insets(22, 26, 22, 26));
         card.setAlignment(Pos.TOP_LEFT);

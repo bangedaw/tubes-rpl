@@ -9,11 +9,12 @@ import com.mycompany.app.Back.Logic.TransaksiController;
 import com.mycompany.app.Back.Logic.PesananController;
 import com.mycompany.app.Back.Logic.SaldoController;
 import com.mycompany.app.Back.Logic.TimerController;
-import com.mycompany.app.Back.Logic.PesananController;
 import com.mycompany.app.Back.Logic.TokoController;
 
 import java.util.List;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,6 +33,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public class SaldoPage {
 
@@ -62,7 +64,7 @@ public class SaldoPage {
         TimerController timerController = TimerController.createTimer();
         long tumbal = timerController.getSecondTimerPelanggan(usernameStr);
 
-        // === DIM & POPUP UNTUK ISI / TARIK SALDO (SUDAH ADA) ===
+        // === DIM & POPUP UNTUK ISI / TARIK SALDO ===
         Rectangle dimLayer = new Rectangle();
         dimLayer.setFill(Color.rgb(0, 0, 0, 0.45));
         dimLayer.widthProperty().bind(wrapper.widthProperty());
@@ -103,9 +105,9 @@ public class SaldoPage {
         HBox headerPopup = new HBox(10, rpLabel, headerSpacerLeft, amountLabel, headerSpacerRight, closeLabel);
         headerPopup.setAlignment(Pos.CENTER_LEFT);
 
-        Region separator = new Region();
-        separator.setPrefHeight(1);
-        separator.setStyle("-fx-background-color: #dddddd;");
+        Region separatorPopup = new Region();
+        separatorPopup.setPrefHeight(1);
+        separatorPopup.setStyle("-fx-background-color: #dddddd;");
 
         GridPane keypad = new GridPane();
         keypad.setHgap(12);
@@ -200,12 +202,50 @@ public class SaldoPage {
         keypadBox.setAlignment(Pos.CENTER);
         keypadBox.setPadding(new Insets(10, 0, 0, 0));
 
-        popupCard.getChildren().addAll(headerPopup, separator, keypadBox);
+        popupCard.getChildren().addAll(headerPopup, separatorPopup, keypadBox);
 
         StackPane popupContainer = new StackPane(popupCard);
         popupContainer.setAlignment(Pos.CENTER);
         popupContainer.setVisible(false);
 
+        // === OVERLAY QRIS (DUMMY) ===
+        StackPane qrisOverlay = new StackPane();
+        qrisOverlay.setVisible(false);
+
+        Rectangle qrisBg = new Rectangle();
+        qrisBg.setFill(Color.rgb(0, 0, 0, 0.45));
+        qrisBg.setWidth(300);
+        qrisBg.setHeight(300);
+
+        VBox qrisCard = new VBox(12);
+        qrisCard.setAlignment(Pos.CENTER);
+        qrisCard.setPadding(new Insets(20));
+        qrisCard.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 16;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 20, 0, 0, 6);"
+        );
+
+        Image qrisImage = new Image(
+                SaldoPage.class.getResource("/QRIS.jpg").toExternalForm()
+        );
+        ImageView qrisView = new ImageView(qrisImage);
+        qrisView.setPreserveRatio(true);
+        qrisView.setFitWidth(260);
+
+        Label qrisLabel = new Label("Scan QRIS untuk mengisi saldo");
+        qrisLabel.setFont(Font.font("Century Gothic", FontWeight.SEMI_BOLD, 16));
+        qrisLabel.setTextFill(Color.web("#333333"));
+
+        qrisCard.getChildren().addAll(qrisView, qrisLabel);
+
+        qrisOverlay.getChildren().addAll(qrisBg, qrisCard);
+        StackPane.setAlignment(qrisCard, Pos.CENTER);
+
+        qrisBg.setOnMouseClicked(e -> qrisOverlay.setVisible(false));
+        qrisCard.setOnMouseClicked(e -> e.consume());
+
+        // === ACTION UNTUK OK KEYPAD ===
         okBtn.setOnAction(ev -> {
             int nominal = 0;
             try {
@@ -221,6 +261,7 @@ public class SaldoPage {
             }
 
             if (isWithdrawMode[0]) {
+                // BACKEND TARIK SALDO: tetap seperti semula
                 int result = saldoController.withdrawSaldo(usernameStr, nominal);
 
                 if (result == 1) {
@@ -282,13 +323,26 @@ public class SaldoPage {
                 }
 
             } else {
+                // MODE ISI SALDO:
+                // 1) Panggil backend addSaldo seperti semula
+                // 2) Update label saldo
+                // 3) Tutup keypad
+                // 4) Tampilkan QRIS 5 detik (dummy)
                 int result = saldoController.addSaldo(usernameStr, nominal);
 
                 if (result == 1) {
                     currentSaldo[0] += nominal;
                     balanceValueRef[0].setText("Rp " + currentSaldo[0]);
+
                     dimLayer.setVisible(false);
                     popupContainer.setVisible(false);
+
+                    qrisOverlay.setVisible(true);
+                    Timeline t = new Timeline(
+                            new KeyFrame(Duration.seconds(5), ev2 -> qrisOverlay.setVisible(false))
+                    );
+                    t.setCycleCount(1);
+                    t.play();
                 }
             }
         });
@@ -298,9 +352,10 @@ public class SaldoPage {
             popupContainer.setVisible(false);
         });
 
-        wrapper.getChildren().addAll(root, dimLayer, popupContainer);
+        wrapper.getChildren().addAll(root, dimLayer, popupContainer, qrisOverlay);
         StackPane.setAlignment(root, Pos.CENTER);
         StackPane.setAlignment(popupContainer, Pos.CENTER);
+        StackPane.setAlignment(qrisOverlay, Pos.CENTER);
 
         // === NAVBAR ===
         HBox navbar = new HBox();
@@ -574,7 +629,7 @@ public class SaldoPage {
             for (TransaksiPesanan t : riwayatTransaksi) {
                 String title = "Pembayaran dari pesanan id #" + t.getIdPesanan();
                 String date = t.getTanggalTransaksi();
-                String metode = t.getMetodeTransaksi();   // <<< ambil metodeTransaksi
+                String metode = t.getMetodeTransaksi();
 
                 String amountText;
                 if ("Pelanggan".equalsIgnoreCase(userType)) {
@@ -584,11 +639,10 @@ public class SaldoPage {
                 }
 
                 listBox.getChildren().add(
-                createTransactionRow(title, date, amountText, metode)
+                        createTransactionRow(title, date, amountText, metode)
                 );
             }
-        }
-        else {
+        } else {
             Label emptyLabel = new Label("Belum ada transaksi.");
             emptyLabel.setTextFill(Color.GRAY);
             emptyLabel.setFont(Font.font("Century Gothic", 13));
@@ -610,44 +664,43 @@ public class SaldoPage {
     }
 
     private HBox createTransactionRow(String title,
-                                        String date,
-                                        String amountText,
-                                        String metodeTransaksi) {
-            HBox row = new HBox();
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.setSpacing(15);
-            row.setPadding(new Insets(12, 0, 12, 0));
-            row.setStyle("-fx-border-color: #efefef; -fx-border-width: 0 0 1 0;");
+                                      String date,
+                                      String amountText,
+                                      String metodeTransaksi) {
+        HBox row = new HBox();
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setSpacing(15);
+        row.setPadding(new Insets(12, 0, 12, 0));
+        row.setStyle("-fx-border-color: #efefef; -fx-border-width: 0 0 1 0;");
 
-            Circle circle = new Circle(18, Color.web("#0b8f2f"));
-            Label iconLabel = new Label("💵");
-            iconLabel.setTextFill(Color.WHITE);
-            iconLabel.setFont(Font.font(14));
-            StackPane icon = new StackPane(circle, iconLabel);
+        Circle circle = new Circle(18, Color.web("#0b8f2f"));
+        Label iconLabel = new Label("💵");
+        iconLabel.setTextFill(Color.WHITE);
+        iconLabel.setFont(Font.font(14));
+        StackPane icon = new StackPane(circle, iconLabel);
 
-            VBox textBox = new VBox(2);
+        VBox textBox = new VBox(2);
 
-            Label titleLabel = new Label(title);
-            titleLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 15));
+        Label titleLabel = new Label(title);
+        titleLabel.setFont(Font.font("Century Gothic", FontWeight.NORMAL, 15));
 
-            // baris kedua: metode + tanggal
-            Label metaLabel = new Label(metodeTransaksi + " • " + date);
-            metaLabel.setFont(Font.font("Century Gothic", 12));
-            metaLabel.setTextFill(Color.GRAY);
+        Label metaLabel = new Label(metodeTransaksi + " • " + date);
+        metaLabel.setFont(Font.font("Century Gothic", 12));
+        metaLabel.setTextFill(Color.GRAY);
 
-            textBox.getChildren().addAll(titleLabel, metaLabel);
+        textBox.getChildren().addAll(titleLabel, metaLabel);
 
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-            Label amountLabel = new Label(amountText);
-            amountLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 15));
-            amountLabel.setTextFill(Color.web("#0b8f2f"));
+        Label amountLabel = new Label(amountText);
+        amountLabel.setFont(Font.font("Century Gothic", FontWeight.BOLD, 15));
+        amountLabel.setTextFill(Color.web("#0b8f2f"));
 
-            row.getChildren().addAll(icon, textBox, spacer, amountLabel);
+        row.getChildren().addAll(icon, textBox, spacer, amountLabel);
 
-            return row;
-        }
+        return row;
+    }
 
 
     private Popup createProfilePopup(Stage stage,
@@ -696,7 +749,7 @@ public class SaldoPage {
                     profileLabel.setTextFill(Color.web("#0077cc")));
             profileLabel.setOnMouseClicked(e -> {
                 popup.hide();
-                showProfileOverlay();   // === buka overlay seperti di HomePagePenjual ===
+                showProfileOverlay();
             });
 
             Label logoutLabel = new Label("Logout");
@@ -718,7 +771,7 @@ public class SaldoPage {
         return popup;
     }
 
-    // === PROFILE OVERLAY UNTUK PENJUAL (COPY DARI HomePagePenjual) ===
+    // === PROFILE OVERLAY UNTUK PENJUAL ===
 
     private void showProfileOverlay() {
         if (profileOverlay == null) {
@@ -769,14 +822,6 @@ public class SaldoPage {
 
         TokoController tokoController = new TokoController();
         Toko toko = tokoController.getDataToko(currentNamaToko);
-        // kalau nanti mau pakai data tgl join / alamat, tinggal isi dari objek toko
-
-        // contoh komentar asli:
-        // String tglJoin = "";
-        // String alamat  = "";
-        // Label tglLabel = new Label("Tanggal bergabung: " + tglJoin);
-        // ...
-        // textInfo.getChildren().addAll(namaLabel, tglLabel, alamatLabel);
         textInfo.getChildren().addAll(namaLabel);
 
         Region spacer = new Region();
